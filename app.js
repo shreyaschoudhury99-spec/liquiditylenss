@@ -99,11 +99,9 @@ const seasonalData = [
 ];
 
 const marketingNav = [
-  ["/platform", "Platform"],
-  ["/features", "Features"],
-  ["/solutions", "Solutions"],
+  ["/platform", "Product"],
   ["/resources", "Resources"],
-  ["/security", "Security"],
+  ["/about", "About"],
 ];
 
 const companyLinks = {
@@ -907,42 +905,47 @@ function notificationsPanel() {
 
 function marketingLayout(content) {
   const signedIn = auth();
-  return `<div class="marketing-site">
-    <div class="ambient-product-backdrop" aria-hidden="true"><span></span><span></span><span></span></div>
+  return `<div class="marketing-site marketing-minimal">
+    <a class="marketing-skip-link" href="#main-content">Skip to content</a>
     <header class="marketing-header">
-      <a class="marketing-brand" href="/" data-route="/">${logo()}</a>
-      <button class="btn-ghost marketing-menu-button" data-marketing-menu type="button" aria-expanded="${state.marketingMenuOpen ? "true" : "false"}">${icon("menu")}Menu</button>
-      <div class="marketing-menu ${state.marketingMenuOpen ? "open" : ""}">
+      <a class="marketing-brand" href="/" data-route="/" aria-label="LiquidityLink home">${logo()}</a>
+      <button class="btn-ghost marketing-menu-button" data-marketing-menu type="button" aria-controls="website-menu" aria-expanded="${state.marketingMenuOpen ? "true" : "false"}">${icon(state.marketingMenuOpen ? "x" : "menu")}${state.marketingMenuOpen ? "Close" : "Menu"}</button>
+      <div id="website-menu" class="marketing-menu ${state.marketingMenuOpen ? "open" : ""}">
         <nav class="marketing-nav" aria-label="Website navigation">
-          ${marketingNav.map(([path, label]) => `<a href="${path}" data-route="${path}" class="${state.path === path ? "active" : ""}">${label}</a>`).join("")}
+          ${marketingNav.map(([path, label]) => `<a href="${path}" data-route="${path}" ${state.path === path ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
         </nav>
         <div class="marketing-actions">
-          <button class="btn-icon" data-theme type="button" aria-label="Switch to ${currentTheme() === "light" ? "dark" : "light"} theme">${icon(currentTheme() === "light" ? "moon" : "sun")}</button>
           <a class="btn-ghost" href="${signedIn ? "/dashboard" : "/login"}" ${signedIn ? 'data-route="/dashboard"' : ""}>${signedIn ? "Open app" : "Sign in"}</a>
-          <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book demo</a>
+          <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo</a>
         </div>
       </div>
     </header>
-    <main class="marketing-main">${rebrandBanner()}${content}</main>
+    <main id="main-content" tabindex="-1" class="marketing-main">${rebrandBanner()}${content}</main>
     <footer class="marketing-footer">
-      <div>
+      <div class="footer-intro">
         ${logo()}
-        <p>Predictive inventory intelligence for retailers that need fewer surprises, cleaner cash flow, and faster replenishment decisions.</p>
-        <div class="footer-contact-links">
-          <a href="mailto:${companyLinks.email}">${icon("mail")}${companyLinks.email}</a>
-          <a href="${companyLinks.linkedin}" target="_blank" rel="noreferrer">${icon("linkedin")}LinkedIn</a>
-          <a href="${companyLinks.instagram}" target="_blank" rel="noreferrer">${icon("instagram")}Instagram</a>
-        </div>
+        <p>Inventory planning, made clearer.</p>
+        <a href="mailto:${companyLinks.email}">${companyLinks.email}</a>
       </div>
-      <div class="marketing-footer-links">
-        ${["Platform", "Integrations", "Security", "Documentation", "Contact"].map(label => {
-          const path = label === "Documentation" ? "/docs" : `/${label.toLowerCase()}`;
-          return `<a href="${path}" data-route="${path}">${label}</a>`;
-        }).join("")}
-      </div>
-      <div class="marketing-footer-links seo-footer-links">
-        ${seoLandingPaths.map(path => `<a href="${path}" data-route="${path}">${esc(routes[path])}</a>`).join("")}
-        <a href="${publicWebsite ? attr(publicWebsite.appOrigin) : ""}/?edit=1">Website editor</a>
+      <nav class="footer-main-links" aria-label="Footer navigation">
+        <a href="/integrations" data-route="/integrations">Integrations</a>
+        <a href="/security" data-route="/security">Security</a>
+        <a href="/contact" data-route="/contact">Contact</a>
+        <details class="footer-more">
+          <summary>More</summary>
+          <div>
+            <a href="/features" data-route="/features">Features</a>
+            <a href="/solutions" data-route="/solutions">Solutions</a>
+            <a href="/pricing" data-route="/pricing">Work with us</a>
+            <a href="/docs" data-route="/docs">Documentation</a>
+            ${seoLandingPaths.map(path => `<a href="${path}" data-route="${path}">${esc(routes[path])}</a>`).join("")}
+            <a href="${publicWebsite ? attr(publicWebsite.appOrigin) : ""}/?edit=1">Website editor</a>
+          </div>
+        </details>
+      </nav>
+      <div class="footer-social-links">
+        <a href="${companyLinks.linkedin}" target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href="${companyLinks.instagram}" target="_blank" rel="noreferrer">Instagram</a>
       </div>
     </footer>
   </div>`;
@@ -1424,8 +1427,7 @@ function pageHero(eyebrow, title, copy, art, mood = "") {
       <h1>${esc(title)}</h1>
       <p>${esc(copy)}</p>
       <div class="hero-actions">
-        <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book demo</a>
-        <a class="btn-ghost" href="/login">Open app</a>
+        <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo</a>
       </div>
       ${heroSignal ? `<div class="page-hero-signal">${heroSignal.map(item => `<span>${esc(item)}</span>`).join("")}</div>` : ""}
     </div>
@@ -1435,7 +1437,7 @@ function pageHero(eyebrow, title, copy, art, mood = "") {
 
 function marketingPage(title, copy, cards, eyebrow = "LiquidityLink") {
   return `${pageHero(eyebrow, title, copy, "", eyebrow.toLowerCase().replace(/\s+/g, "-"))}
-  <section class="mixed-card-band">${cards.map((card, index) => insightCard(card, index % 3 === 0 ? "bars" : index % 3 === 1 ? "gauge" : "rows")).join("")}</section>`;
+  <section class="marketing-section">${marketingCards(cards)}</section>`;
 }
 
 function insightCard(card, visual = "bars") {
@@ -1498,15 +1500,13 @@ function executiveMockup() {
 function businessCollaboration() {
   return `<section class="business-collaboration" aria-labelledby="business-collaboration-title">
     <figure class="business-collaboration-photo">
-      <img src="/assets/retail-collaboration.jpg" alt="Four people standing together inside a clothing and gift boutique" width="1800" height="1350" loading="lazy" decoding="async" />
-      <figcaption>Better inventory decisions start with a conversation.</figcaption>
+      <img src="/assets/retail-collaboration.jpg" alt="The team meeting retailers in a clothing and gift boutique" width="1800" height="1350" loading="lazy" decoding="async" />
     </figure>
     <div class="business-collaboration-copy">
-      <p class="eyebrow">Business collaboration</p>
-      <h2 id="business-collaboration-title">Real stores. Real conversations.</h2>
-      <p>Every business has its own rhythm. Understanding what happens on the shop floor is where better inventory planning begins.</p>
-      <p>Our approach brings retailers into the conversation: explore everyday challenges, identify opportunities, and shape a focused pilot together.</p>
-      <a class="btn-primary" href="/book-demo" data-route="/book-demo">Explore a pilot with us</a>
+      <p class="eyebrow">Built with retailers</p>
+      <h2 id="business-collaboration-title">It starts on the shop floor.</h2>
+      <p>We work with local retailers to understand their stock challenges and build a pilot around the decisions they make every day.</p>
+      <a class="text-link" href="/about" data-route="/about">Meet LiquidityLink <span aria-hidden="true">↗</span></a>
     </div>
   </section>`;
 }
@@ -1514,113 +1514,105 @@ function businessCollaboration() {
 function homePage() {
   return `<section class="marketing-hero">
     <div class="marketing-hero-copy">
-      <p class="eyebrow">Inventory intelligence for enterprise retail</p>
-      <h1>Prevent stockouts, overstocks, and cash-flow surprises before they happen.</h1>
-      <p>LiquidityLink gives retail leaders a predictive operating layer for demand, inventory risk, replenishment, supplier exposure, and marketplace coordination.</p>
+      <p class="eyebrow">Retail inventory planning</p>
+      <h1>Less guesswork.<br>Better stocked.</h1>
+      <p>Know what to reorder, what to move, and what can wait. LiquidityLink turns sales and stock data into a clearer plan.</p>
       <div class="hero-actions">
-        <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book demo</a>
-        <a class="btn-ghost" href="/platform" data-route="/platform">See platform</a>
+        <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="/platform" data-route="/platform">Explore the product</a>
       </div>
-      <div class="proof-strip">
-        <span>Built for supply chain teams</span>
-        <span>POS and commerce data</span>
-        <span>Executive-ready reporting</span>
-      </div>
+      <p class="hero-data-note">Works with Shopify, Clover, and CSV exports.</p>
     </div>
-    <div class="hero-command-surface" aria-label="Live action queue preview">
-      <div class="surface-label"><span>Live action queue</span><b>Planner preview</b></div>
-      ${glassCommandOverlay()}
-      <div class="hero-interactive">${queuePanel()}<div class="hero-forecast">${forecastMockup()}</div></div>
-    </div>
+    ${inventoryPreview()}
   </section>
+  ${productOverview()}
   ${businessCollaboration()}
-  ${inventoryTopicLinks()}
-  ${tractionBand({
-    eyebrow: "Live statistics",
-    title: "July momentum, refreshed from live channels where possible.",
-    copy: "The homepage now shows the July launch proof investors and pilots ask for first: audience growth, retailer interest, recruiting support, and LinkedIn reach.",
-    live: true,
-  })}
-  ${pageInteractive("A planner can move between shortage risk and excess recovery.", "The full-width queue demonstrates the same operating motion inside the app: switch the mode, review the ranked SKUs, then act with context.", "understock")}
-  ${signalPlayground()}
   ${enterpriseFaq()}
   <section class="marketing-cta">
-    <p class="eyebrow">Get started</p>
-    <h2>Run a focused inventory intelligence pilot.</h2>
-    <p>Connect one data source, pick a category, and measure the value of better replenishment decisions.</p>
-    <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book demo</a>
+    <div><h2>Start with your store.</h2><p>Bring one inventory challenge. We’ll help scope a focused pilot.</p></div>
+    <a class="btn-primary" href="/book-demo" data-route="/book-demo">Let’s talk <span aria-hidden="true">↗</span></a>
+  </section>`;
+}
+
+function inventoryPreview() {
+  return `<figure class="inventory-preview" aria-labelledby="inventory-preview-title">
+    <div class="inventory-preview-top"><span class="preview-brand">${icon("boxes")} Inventory overview</span><span class="sample-label">Sample data</span></div>
+    <div class="inventory-preview-heading"><div><p class="eyebrow">This week</p><h2 id="inventory-preview-title">A few things to look at.</h2></div><span class="preview-count">3 items</span></div>
+    <table class="inventory-preview-table">
+      <thead><tr><th scope="col">Product</th><th scope="col">Stock cover</th><th scope="col">Next step</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Trail running shoes<span>TRS-M10</span></th><td><span class="stock-cover stock-cover--low">8 days</span></td><td><span class="preview-action preview-action--reorder">Reorder</span></td></tr>
+        <tr><th scope="row">Insulated bottle<span>IWB-32</span></th><td><span class="stock-cover stock-cover--excess">64 days</span></td><td><span class="preview-action">Move stock</span></td></tr>
+        <tr><th scope="row">Trail socks<span>TS3-M</span></th><td><span class="stock-cover">28 days</span></td><td><span class="preview-action preview-action--hold">On track</span></td></tr>
+      </tbody>
+    </table>
+    <figcaption><span class="preview-status-dot" aria-hidden="true"></span> The next step, with the stock context behind it.</figcaption>
+  </figure>`;
+}
+
+function productOverview() {
+  return `<section class="product-overview" aria-labelledby="product-overview-title">
+    <div class="product-overview-heading"><p class="eyebrow">A simpler daily review</p><h2 id="product-overview-title">See what needs attention.<br>Decide what happens next.</h2></div>
+    <div class="product-overview-list">
+      ${[
+        ["01", "Plan ahead", "Review demand by product and location before placing your next order."],
+        ["02", "Catch imbalances", "Spot low stock and slow movers, then consider a reorder or transfer."],
+        ["03", "Keep the context", "See stock, forecast confidence, and cash exposure alongside each recommendation."],
+      ].map(([number, title, copy]) => `<article><span class="overview-number">${number}</span><div><h3>${title}</h3><p>${copy}</p></div></article>`).join("")}
+    </div>
   </section>`;
 }
 
 function enterpriseFaq() {
-  return marketingSection("FAQ", "Answers for enterprise buyers.", "Clear responses to the objections that slow down evaluations.", `<div class="marketing-faq">
-    ${enterpriseFaqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
-  </div>`);
+  const questions = [
+    ["What data do I need?", "Start with sales history and current stock from Shopify, Clover, or a CSV export. We’ll review the data and flag gaps before you rely on a forecast."],
+    ["How does a pilot work?", "Choose one store or category, agree on a planning question, and review recommendations with your team. Scope and timing depend on your data."],
+    ["Does LiquidityLink place orders for me?", "No. Your team reviews the recommendations and stays in control of purchasing and stock transfers."],
+  ];
+  return `<section class="compact-faq" aria-labelledby="faq-title"><div><p class="eyebrow">Before you start</p><h2 id="faq-title">A few common questions.</h2></div><div class="marketing-faq">
+    ${questions.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
+  </div></section>`;
 }
 
 function platformPage() {
-  return `${pageHero("Platform", "A predictive operating layer for retail inventory.", "Unify sales, inventory, and supplier signals so every team can work from the same forward-looking plan.", productFrame("Shopify mirror", syncMirrorVisual(), "Product, variant, inventory, order, and location data in one planning surface."), "platform")}
-  ${pageInteractive("Switch from shortage response to overstock recovery.", "The same operating layer can move from urgent replenishment to cash-release planning without changing tools.", "overstock")}
-  ${marketingSection("Operating model", "From source data to decision queue.", "LiquidityLink normalizes commerce and POS data, models forward demand, then ranks the actions most likely to protect revenue and cash.", `<div class="process-lane">${["Connect", "Normalize", "Forecast", "Prioritize", "Report"].map((step, i) => `<div><b>${String(i + 1).padStart(2, "0")}</b><strong>${step}</strong><span>${["Shopify, Clover, Square, CSV", "SKU, location, cost, price", "Demand bands and confidence", "Buy, sell, hold, transfer", "Executive-ready summaries"][i]}</span></div>`).join("")}</div>`)}
-  ${statBand([["8-week", "forecast horizon"], ["SKU + location", "planning grain"], ["Buy/sell/transfer", "action model"]])}`;
+  return `${pageHero("The product", "Your stock. A clearer plan.", "Connect sales and inventory data, review what needs attention, and decide what to do next.", inventoryPreview(), "platform")}
+  ${productOverview()}
+  ${marketingSection("Getting started", "From your data to a daily review.", "Start with one store or category.", `<ol class="minimal-steps"><li><h3>Connect</h3><p>Import from Shopify, Clover, or a CSV export.</p></li><li><h3>Review</h3><p>Check forecasts, stock cover, and the data behind each recommendation.</p></li><li><h3>Decide</h3><p>Prioritize reorders and transfers with your team.</p></li></ol><a class="text-link" href="/integrations" data-route="/integrations">View integrations <span aria-hidden="true">↗</span></a>`)}
+  ${enterpriseFaq()}`;
 }
 
 function featuresPage() {
-  const features = [
-    ["Stockout prediction", "Identify items likely to miss demand before they become revenue leakage.", inventoryMockup()],
-    ["Overstock detection", "Rank excess inventory by value, carrying cost, and markdown urgency.", skuActionRows()],
-    ["Forecast confidence", "Show planners when history is thin and when the model has enough evidence to be precise.", forecastMockup()],
-    ["Marketplace signals", "Surface nearby retail partners and transfer opportunities when internal stock is imbalanced.", marketplaceMockup()],
-  ];
-  return `${pageHero("Features", "Features that turn inventory data into action.", "Everything is organized around decisions: what to buy, what to move, what to reduce, and where cash is exposed.", productFrame("Forecast lab", cleanForecastVisual(), "A cleaner model lab with inspectable forecasts and risk signals."), "features")}
-  ${pageInteractive("Compare actions before planners commit.", "Use the queue mode to switch between lost-sales prevention and markdown/cash-release workflows.", "understock")}
-  <section class="feature-zigzag">${features.map(([title, copy, art], i) => `<article class="${i % 2 ? "flip" : ""}"><div><p class="eyebrow">Feature ${i + 1}</p><h2>${esc(title)}</h2><p>${esc(copy)}</p></div>${productFrame(title, art)}</article>`).join("")}</section>`;
+  return `${pageHero("Features", "The essentials for better stock decisions.", "Forecast demand, spot imbalances, and review your next steps in one place.", "", "features")}
+  ${marketingSection("What you can do", "Less time piecing things together.", "Keep the information you need close to the decision.", marketingCards([
+    { title: "Demand forecasts", copy: "Review expected demand by SKU and location, with confidence bands for uncertain periods." },
+    { title: "Stock alerts", copy: "Find products at risk of running out and excess stock tying up cash." },
+    { title: "Transfer opportunities", copy: "Compare shortages and available surplus across locations." },
+    { title: "Inventory reports", copy: "Share a summary of inventory health and the actions your team is reviewing." },
+  ]))}`;
 }
 
 function solutionsPage() {
-  const cards = [
-    { title: "Supply Chain Managers", copy: "Prioritize risk by location, SKU, supplier, and forecast window.", kicker: "Operator", metric: "61", measure: "Network Risk Score", caption: "Lower scores indicate more urgent location and supplier exposure." },
-    { title: "Inventory Planners", copy: "Move from spreadsheet checks to daily exception management.", kicker: "Operator", rows: queueRows("understock") },
-    { title: "Operations Directors", copy: "See regional exposure and coordinate stores before stockouts spread.", kicker: "Operator", metric: "73", measure: "Regional Service Score", caption: "This score tracks store-level fulfillment readiness out of 100." },
-    { title: "CFOs", copy: "Quantify working-capital impact, carrying cost, and avoidable revenue leakage.", kicker: "Executive" },
-    { title: "Chief Supply Chain Officers", copy: "Standardize planning intelligence across banners, categories, and geographies.", kicker: "Executive" },
-    { title: "CEOs", copy: "Understand inventory health as a growth, margin, and customer experience driver.", kicker: "Executive" },
-  ];
-  return `${pageHero("Solutions", "Solutions for every inventory decision maker.", "LiquidityLink gives each role the level of detail they need without forcing everyone into the same dashboard.", productFrame("Role-based workspace", roleWorkspaceVisual()), "solutions")}
-  ${pageInteractive("Each role can inspect the same signal differently.", "Switch the action queue to see how planners and executives move between shortage and surplus priorities.", "understock")}
-  <section class="role-matrix">${cards.map((card, i) => insightCard(card, i === 3 ? "cash" : i === 4 ? "routes" : i === 5 ? "growth" : i % 3 === 0 ? "gauge" : i % 3 === 1 ? "rows" : "bars")).join("")}</section>`;
+  return `${pageHero("For your team", "One stock picture. Shared decisions.", "Give planners, store operators, and finance teams a common view of inventory.", "", "solutions")}
+  ${marketingSection("Who it helps", "The detail each team needs.", "Start with the people making your day-to-day stock decisions.", marketingCards([
+    { title: "Planning & operations", copy: "Review demand, prioritize low-stock items, and coordinate replenishment across stores." },
+    { title: "Finance & leadership", copy: "Understand cash tied up in stock and track the effect of inventory decisions." },
+  ]))}`;
 }
 
 function resourcesPage() {
   const guides = [
-    ["/inventory-forecasting-software", "Inventory forecasting guide", "Understand the data inputs, lead-time demand, and reorder-point example behind a buying decision."],
-    ["/stockout-prevention", "Stockout prevention guide", "Compare days of cover with the next delivery and evaluate transfer or replenishment options."],
-    ["/retail-demand-forecasting", "Retail demand forecasting guide", "Account for missing stock, promotions, and uncertainty when reviewing sales history."],
-    ["/inventory-optimization", "Inventory optimization guide", "Balance availability, markdown exposure, and cash invested in stock."],
-    ["/retail-inventory-analytics", "Inventory analytics guide", "Choose consistent measures for availability, inventory value, and action follow-through."],
+    ["/inventory-forecasting-software", "Inventory forecasting", "Data, lead times, and a worked reorder example."],
+    ["/stockout-prevention", "Preventing stockouts", "Compare stock cover with your next delivery."],
+    ["/retail-demand-forecasting", "Understanding demand", "Account for promotions, missing stock, and uncertainty."],
+    ["/inventory-optimization", "Balancing stock", "Review availability, excess inventory, and cash exposure."],
+    ["/retail-inventory-analytics", "Measuring progress", "Choose consistent metrics for your planning review."],
   ];
-  return `${pageHero("Retail inventory resources", "Practical guides for your first inventory planning pilot.", "Prepare your data, choose a manageable scope, and decide how to evaluate inventory recommendations before expanding a pilot.", "", "resources")}
-  ${marketingSection("Start with a question", "Choose a guide for the decision you need to make.", "Each guide includes practical checks for a retail planning review. Worked examples use illustrative assumptions, not customer results.",
-    `<div class="marketing-card-grid">${guides.map(([path, title, copy]) => `<article class="marketing-card"><h3><a href="${path}" data-route="${path}">${esc(title)}</a></h3><p>${esc(copy)}</p></article>`).join("")}</div>`, "resources-guides")}
-  <section class="marketing-section" id="pilot-playbook" aria-labelledby="pilot-playbook-title">
-    <div class="marketing-section-head"><p class="eyebrow">Pilot playbook</p><h2 id="pilot-playbook-title">Plan a focused 30-day inventory pilot.</h2><p>This is a suggested evaluation schedule. Data access, supplier cycles, and your team's capacity may require a longer window; 30 days is not a promised implementation time or a guarantee of measurable savings.</p></div>
-    ${marketingCards([
-      { kicker: "Days 1–7", title: "Agree on scope and a baseline", copy: "Choose one store or category and one decision, such as reviewing products likely to run out before replenishment. Name a planner who can check recommendations. Record the current planning method and the metrics you will compare; do not change the definition halfway through the pilot." },
-      { kicker: "Days 8–14", title: "Check records before comparing forecasts", copy: "Confirm that product identifiers match across sales and stock records. Check units, dates, location names, duplicate rows, and missing periods. Identify promotions, returns, and stockout days. Keep a copy of the original data so corrections can be reviewed." },
-      { kicker: "Days 15–21", title: "Review recommendations with a planner", copy: "Compare proposed actions with available stock, confirmed inbound orders, supplier timing, and store constraints. Record which suggestions were accepted, changed, or rejected and why. Keep purchase and transfer approval with the person responsible for those decisions." },
-      { kicker: "Days 22–30", title: "Review evidence and decide what comes next", copy: "Compare completed periods with the baseline using the same scope and definitions. Separate forecast errors from late deliveries or actions that were never executed. If sales volume or lead times make the sample too small, extend the evaluation before drawing a conclusion." },
-    ])}
-    <p>For measurement definitions, use the <a href="/retail-inventory-analytics" data-route="/retail-inventory-analytics">retail inventory analytics guide</a>. To discuss an evaluation for your store, <a href="/book-demo" data-route="/book-demo">scope an inventory pilot with LiquidityLink</a>.</p>
-  </section>
-  <section class="marketing-section" id="data-checklist" aria-labelledby="data-checklist-title">
-    <div class="marketing-section-head"><p class="eyebrow">Data preparation checklist</p><h2 id="data-checklist-title">Prepare sales and stock records that can be compared.</h2><p>This checklist describes planning inputs. Exact import fields and connection requirements should be confirmed for your selected data source before uploading.</p></div>
-    ${marketingCards([
-      { kicker: "Sales history", title: "Use consistent product, date, and location records", copy: "Prepare SKU identifiers, sale dates, quantities, and locations. State whether returns are negative quantities or separate records, and whether dates use local time. Preserve periods with no sales so missing data can be distinguished from an actual zero." },
-      { kicker: "Stock position", title: "Date the inventory snapshot", copy: "Record current stock by SKU and location with a snapshot date. Identify reserved, damaged, or otherwise unavailable units. Keep confirmed incoming orders separate from stock already available to sell, with expected receipt dates where known." },
-      { kicker: "Operating context", title: "Make constraints and exceptions visible", copy: "Note supplier lead times, order minimums, pack sizes, promotions, and assortment changes. Flag limited history and periods when stock was unavailable. Share only information needed for the evaluation; customer payment details are not needed for these planning checks." },
-    ])}
-    <p>Review the <a href="/integrations" data-route="/integrations">available data connections</a> and <a href="/docs" data-route="/docs">implementation notes</a> before choosing an import route.</p>
-  </section>`;
+  return `${pageHero("Resources", "A little guidance for your next decision.", "Practical reading for retail teams planning their first inventory pilot.", "", "resources")}
+  <section class="guide-list" aria-label="Inventory planning guides">${guides.map(([path, title, copy]) => `<a href="${path}" data-route="${path}"><div><h2>${title}</h2><p>${copy}</p></div><span aria-hidden="true">↗</span></a>`).join("")}</section>
+  <section class="compact-faq" aria-labelledby="pilot-notes-title"><div><p class="eyebrow">Pilot notes</p><h2 id="pilot-notes-title">Before connecting your data.</h2></div><div class="marketing-faq">
+    <details id="pilot-playbook"><summary>How to scope a pilot</summary><p>Pick one store or category and one decision to improve. Record your current process and a baseline, check the imported data, then review recommendations with a planner. Compare results using the same definitions. Timing depends on your data and supplier cycles; extend the pilot if the sample is too small.</p></details>
+    <details id="data-checklist"><summary>What to include in your data</summary><p>Prepare consistent SKUs, dates, sales quantities, and locations, plus a dated inventory snapshot. Flag returns, stockout periods, promotions, and missing records. Keep incoming orders separate from available stock, and note supplier lead times and order minimums. Confirm import fields in the <a href="/docs" data-route="/docs">documentation</a>.</p></details>
+  </div></section>`;
 }
 
 function blogPage() {
@@ -1649,111 +1641,52 @@ function securityPage() {
     { title: "Enterprise roadmap", copy: "SSO, SOC 2 readiness, custom retention, private deployments, and procurement workflows can be prioritized for larger accounts.", status: "Planned" },
     { title: "Transparent models", copy: "Forecast pages show inputs, assumptions, confidence ranges, comparison models, and recommended actions.", status: "Active" },
   ];
-  return `${pageHero("Security", "Security built for enterprise evaluation.", "LiquidityLink is structured so procurement, IT, and operations can understand how data is handled before a pilot expands.", productFrame("Security control center", securityControlsVisual()), "security")}
-  <section class="security-assurance">
-    <div class="assurance-summary">
-      <p class="eyebrow">Security posture</p>
-      <h2>Controls are shown as operating evidence, not decorative badges.</h2>
-      <p>Use this page to explain how LiquidityLink protects connected retail data during a pilot: who can access it, where credentials live, and what activity is reviewable.</p>
-      <div class="assurance-metrics">
-        <span><strong>0</strong><em>secrets exposed in browser</em></span>
-        <span><strong>3</strong><em>workspace roles</em></span>
-        <span><strong>6</strong><em>review areas</em></span>
-      </div>
-    </div>
-    <div class="assurance-list">
-      ${controls.map(card => `<article>
-        <span>${icon("shield")}</span>
-        <div><h3>${esc(card.title)}</h3><p>${esc(card.copy)}</p></div>
-        <b class="${card.status === "Planned" ? "planned" : ""}">${esc(card.status)}</b>
-      </article>`).join("")}
-    </div>
+  return `${pageHero("Security", "A clear view of your data and access.", "Review the controls and planned capabilities before starting a pilot.", "", "security")}
+  <section class="security-control-list" aria-label="Security controls">
+    ${controls.map(card => `<article><div><h2>${esc(card.title)}</h2><p>${esc(card.copy)}</p></div><span class="control-status ${card.status === "Planned" ? "planned" : ""}">${esc(card.status)}</span></article>`).join("")}
   </section>`;
 }
 
 function integrationsPage() {
-  return `${marketingPage("Connect Shopify and retail inventory data to better planning.", "Bring sales history and current stock into LiquidityLink, then review forecasts and inventory risks by product and location. Start with Shopify, Clover, or a sales CSV; Square is planned.", [
-    { title: "CSV upload", copy: "Start a pilot with exported sales history and current inventory. Check dates, units, SKU identifiers, and location names before importing." },
-    { title: "Shopify", copy: "Connect a store through Shopify authorization to import product variants, recent orders, location stock, and available unit costs. Run Sync now to refresh the data." },
-    { title: "Clover", copy: "Connect POS merchant data for item, order, and inventory signals. Availability depends on the merchant account and granted permissions." },
-    { title: "Square — planned", copy: "Square is a planned connection. Use CSV exports for a pilot while a direct connection is being developed." },
-    { title: "Enterprise APIs", copy: "Discuss a private integration for ERPs, OMS, WMS, or data warehouses. Scope and availability must be agreed before a pilot." },
-    { title: "Marketplace data", copy: "Public business listings support outreach. Private store inventory requires a participating retailer's authorization." },
-  ], "Integrations")}
-  <section class="marketing-section" id="shopify-inventory-integration" aria-labelledby="shopify-integration-title">
-    <div class="marketing-section-head"><p class="eyebrow">Shopify inventory planning</p><h2 id="shopify-integration-title">What happens when you connect your Shopify store?</h2><p>The Shopify connector reads store data for analysis. It does not create orders, change product prices, or adjust stock in Shopify.</p></div>
-    <div class="marketing-card-grid">
-      <article class="marketing-card"><h3>1. Authorize read-only access</h3><p>Sign in to LiquidityLink, open Connect Store, and enter your store's .myshopify.com domain. Shopify authorization uses read_products, read_orders, read_inventory, and read_locations. Access tokens are stored on the server; expiring tokens are renewed there.</p></article>
-      <article class="marketing-card"><h3>2. Import and check the result</h3><p>Click Sync now. Confirm the successful sync time and imported order, sales-row, and inventory-item counts. A saved connection alone does not prove that a fresh import succeeded. Resolve any authorization or permission error before trusting the analysis.</p></article>
-      <article class="marketing-card"><h3>3. Review a focused forecast</h3><p>Compare imported SKUs, quantities, and locations with Shopify. Start with one category, check unusual results, and review recommendations with a planner before making purchasing or transfer decisions.</p></article>
-    </div>
-    <h3>Know the data limits before your pilot</h3>
-    <p>Sync is manual, rather than a real-time stock feed. The current connector reads up to 250 orders and 250 products per sync; it does not yet paginate larger catalogs or order histories. Shopify's standard read_orders access covers the most recent 60 days. Thin history, incomplete costs, missing SKUs, or duplicate SKU values can limit the usefulness of a forecast. Use a curated CSV or discuss a larger import before evaluating a full catalog.</p>
-    <p>Prepare your files with the <a href="/resources#data-checklist">retail data checklist</a>, learn how to interpret <a href="/retail-inventory-analytics" data-route="/retail-inventory-analytics">inventory analytics</a>, or <a href="/book-demo" data-route="/book-demo">plan a Shopify inventory pilot</a>.</p>
-  </section>`;
+  return `${pageHero("Integrations", "Start with the data you have.", "Bring sales and stock records into one inventory review.", "", "integrations")}
+  ${marketingSection("Available connections", "Three ways to get started.", "Choose the source that fits your store.", marketingCards([
+    { title: "Shopify", copy: "Import product variants, recent orders, location stock, and available costs. Refresh with Sync now." },
+    { title: "Clover", copy: "Connect merchant item, order, and inventory data, subject to your account permissions." },
+    { title: "CSV", copy: "Use exported sales history and current stock. Check dates, quantities, SKUs, and locations before importing." },
+  ]))}
+  <section class="compact-faq" aria-labelledby="integration-notes-title"><div><p class="eyebrow">Connection notes</p><h2 id="integration-notes-title">Know what’s included.</h2></div><div class="marketing-faq">
+    <details id="shopify-inventory-integration"><summary>Shopify setup and current limits</summary><p>Open Connect Store in LiquidityLink and enter your .myshopify.com domain. Authorize read-only product, order, inventory, and location access. Click Sync now and check the successful timestamp and imported counts against your store.</p><p>Sync is manual and currently reads up to 250 orders and 250 products, without pagination. Standard order access covers the latest 60 days. The connector does not change Shopify stock, prices, or orders. Thin history, missing costs, or duplicate SKUs can limit forecast usefulness.</p></details>
+    <details><summary>Other systems and private inventory</summary><p>Square is planned. For now, use a CSV export. ERP, warehouse, and private API connections require agreed scope before a pilot. Public business listings support outreach; private retailer inventory requires the retailer’s authorization.</p></details>
+  </div></section>`;
 }
 
 function aboutPage() {
-  return marketingPage("Built for retailers that cannot afford reactive inventory planning.", "LiquidityLink exists to make inventory decisions earlier, clearer, and easier to defend.", [
-    { title: "Mission", copy: "Help retailers convert operational uncertainty into measurable inventory action." },
-    { title: "Advisor program", copy: "A structured path for operators, supply chain leaders, and finance executives to shape the product." },
-    { title: "Customer success", copy: "Pilots focus on one category, one measurable target, and one executive readout." },
-    { title: "Competition wins", copy: "Where BI reports stop at visibility, LiquidityLink prioritizes decisions and action." },
-  ], "About");
+  return `${pageHero("About LiquidityLink", "Built around everyday retail.", "We’re building a clearer way for retailers to plan stock, with input from the people running the stores.", "", "about")}
+  ${businessCollaboration()}
+  ${marketingSection("How we work", "Start small. Learn from the shop floor.", "Each pilot starts with a real inventory question and a team who can review the results.", marketingCards([
+    { title: "Listen first", copy: "Understand your stock challenges, your existing process, and the decisions you want to improve." },
+    { title: "Make it useful", copy: "Work with a focused set of data and review recommendations together before expanding." },
+  ]))}`;
 }
 
 function contactPage() {
-  return `${pageHero("Contact", "Talk to the LiquidityLink team.", "Use this page for enterprise evaluations, security reviews, partner integrations, or pilot scoping.", "", "contact")}
-  <section class="contact-band">
-    <div>
-      <p class="eyebrow">Direct contact</p>
-      <h2>Reach us where you already are.</h2>
-      <p>Email us for pilots, retailer partnerships, product feedback, security questions, or integration planning. We will route the conversation to the right person.</p>
-    </div>
-    ${socialLinkStrip()}
-  </section>
-  <section class="contact-routing">
-    ${[
-      ["Sales", "Discuss pricing, rollout scope, category priorities, and pilot timing.", "Book demo"],
-      ["Security", "Review data handling, access controls, credentials, and enterprise requirements.", "Email us"],
-      ["Partnerships", "Explore integrations, marketplace participation, and private data connections.", "Email us"],
-    ].map(([title, copy, action]) => `<article><span>${icon("mail")}</span><h3>${esc(title)}</h3><p>${esc(copy)}</p><a href="${action === "Book demo" ? "/book-demo" : "mailto:liquiditylink@gmail.com"}" ${action === "Book demo" ? 'data-route="/book-demo"' : ""}>${esc(action)}</a></article>`).join("")}
-  </section>`;
+  return `<section class="marketing-page-hero marketing-page-hero--no-art contact-hero"><div><p class="eyebrow">Contact</p><h1>Let’s talk inventory.</h1><p>For pilots, partnerships, or a question about LiquidityLink.</p><a class="contact-email" href="mailto:${companyLinks.email}">${companyLinks.email}</a><div class="hero-actions"><a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo</a></div></div></section>
+  <section class="contact-band"><div><h2>Find us elsewhere.</h2></div><div class="footer-social-links"><a href="${companyLinks.linkedin}" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="${companyLinks.instagram}" target="_blank" rel="noreferrer">Instagram ↗</a></div></section>`;
 }
 
 function bookDemoPage() {
-  return `<section class="marketing-page-hero demo-hero">
-    <div>
-      <p class="eyebrow">Book demo</p>
-      <h1>Plan an inventory intelligence pilot.</h1>
-      <p>Tell us your retail footprint, core inventory pain, and data source. We will shape the first pilot around measurable business impact.</p>
-    </div>
-    <div class="demo-hero-visual">${forecastMockup()}</div>
-  </section>
+  return `<section class="marketing-page-hero marketing-page-hero--no-art demo-hero"><div><p class="eyebrow">Book a demo</p><h1>Start with your store.</h1><p>Tell us a little about your business and what you’d like to improve.</p></div></section>
   <section class="marketing-demo-grid">
     <form class="marketing-form" data-demo-form>
       <input class="hidden" name="website" tabindex="-1" autocomplete="off" />
-      <label>Work email<input class="input" name="email" type="email" required placeholder="you@company.com" /></label>
-      <label>Company<input class="input" name="company" required placeholder="Retail organization" /></label>
-      <label>Store count<select class="input" name="stores" required><option value="">Choose range</option><option>1-5 stores</option><option>5-50 stores</option><option>50+ stores</option><option>Enterprise network</option></select></label>
-      <label>What do you want to improve?<textarea class="input" name="goal" rows="5" required placeholder="Stockouts, excess inventory, cash flow, replenishment, marketplace coordination..."></textarea></label>
-      <button class="btn-primary" type="submit" ${state.demoBusy ? "disabled" : ""}>${state.demoBusy ? spinner("Sending...") : "Request demo"}</button>
-      ${state.demoMessage ? `<p class="form-status form-status--${esc(state.demoMessageType)}">${esc(state.demoMessage)}</p>` : ""}
+      <label>Work email<input class="input" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /></label>
+      <label>Company<input class="input" name="company" required autocomplete="organization" placeholder="Company name" /></label>
+      <label>Number of stores<select class="input" name="stores" required><option value="">Select a range</option><option>1-5 stores</option><option>5-50 stores</option><option>50+ stores</option><option>Enterprise network</option></select></label>
+      <label>What would you like to improve?<textarea class="input" name="goal" rows="3" required placeholder="For example, fewer stockouts or less excess stock."></textarea></label>
+      <button class="btn-primary" type="submit" ${state.demoBusy ? "disabled" : ""}>${state.demoBusy ? spinner("Sending...") : "Request a demo"}</button>
+      ${state.demoMessage ? `<p role="status" class="form-status form-status--${esc(state.demoMessageType)}">${esc(state.demoMessage)}</p>` : ""}
     </form>
-    <article class="marketing-card pilot-structure-card">
-      <div class="pilot-card-logo">
-        <img src="/assets/liquiditylink-logo.png?v=9" alt="" aria-hidden="true" />
-        <span>LiquidityLink</span>
-      </div>
-      <p class="eyebrow">Pilot structure</p>
-      <h3>One data source. One category. One executive readout.</h3>
-      <p>We recommend starting with a narrow operating question, then measuring forecast quality, avoidable stockout risk, and inventory cost exposure.</p>
-      <div class="pilot-steps" aria-label="Pilot steps">
-        <span>Connect data</span>
-        <span>Model risk</span>
-        <span>Review actions</span>
-      </div>
-    </article>
+    <aside class="demo-note"><h2>A focused first conversation.</h2><p>We’ll discuss your current process, check which data you have, and agree on a useful starting point.</p><p>Prefer email?<br><a href="mailto:${companyLinks.email}">${companyLinks.email}</a></p></aside>
   </section>`;
 }
 
@@ -3307,7 +3240,17 @@ function bind() {
   document.querySelector("[data-workspace-rename]")?.addEventListener("submit", renameWorkspace);
   document.querySelector("[data-marketing-menu]")?.addEventListener("click", () => {
     state.marketingMenuOpen = !state.marketingMenuOpen;
-    render();
+    const menu = document.getElementById("website-menu");
+    const toggle = document.querySelector("[data-marketing-menu]");
+    menu?.classList.toggle("open", state.marketingMenuOpen);
+    toggle?.setAttribute("aria-expanded", String(state.marketingMenuOpen));
+    if (toggle) toggle.innerHTML = `${icon(state.marketingMenuOpen ? "x" : "menu")}${state.marketingMenuOpen ? "Close" : "Menu"}`;
+  });
+  document.getElementById("website-menu")?.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !state.marketingMenuOpen) return;
+    event.preventDefault();
+    document.querySelector("[data-marketing-menu]")?.click();
+    document.querySelector("[data-marketing-menu]")?.focus();
   });
   document.querySelectorAll("[data-security-control]").forEach(el => el.addEventListener("click", () => {
     state.securityControlMode = el.dataset.securityControl;
@@ -3376,7 +3319,6 @@ function bind() {
   document.querySelector("[data-disable-mfa]")?.addEventListener("click", disableMfa);
   document.querySelectorAll("[data-accordion]").forEach(el => el.addEventListener("click", () => el.closest(".accordion-item").classList.toggle("open")));
   bindWebsiteEditor();
-  bindMarketingBackground();
   loadLiveStatistics().then(applyWebsiteCopy);
   setupReveals();
   bindChartTips();
@@ -3412,6 +3354,7 @@ async function loadLiveStatistics() {
 }
 
 function setupReveals() {
+  if (document.querySelector(".marketing-minimal")) return;
   const targets = [...document.querySelectorAll(".marketing-main > section, .marketing-main > .feature-zigzag > article, .marketing-card, .product-frame, .chart, .chart-block, .screen-chart, .hero-forecast")];
   if (!targets.length) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
