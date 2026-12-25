@@ -1,4 +1,5 @@
 const publicWebsite = window.LIQUIDITY_PUBLIC_SITE || null;
+const integrationCallbackOrigin = window.LIQUIDITY_INTEGRATION_CALLBACK_ORIGIN || location.origin;
 let websiteCopy = {};
 let websiteCopyAvailable = false;
 let websiteCanEdit = false;
@@ -2067,7 +2068,7 @@ function integrationPanel() {
       </details>
       <div class="card connection-help">
         <p class="eyebrow">Required Shopify scopes</p>
-        <p>In the Shopify developer dashboard for the LiquidityLink integration, enable <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>. The callback URL must be <code>/api/integrations/shopify/callback</code> on this site.</p>
+        <p>In the Shopify developer dashboard for the LiquidityLink integration, enable <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>. The registered callback URL is <code>${integrationCallbackOrigin}/api/integrations/shopify/callback</code>.</p>
       </div>
       <div class="card connection-help">
         <p class="eyebrow">Pilot fallback</p>
@@ -2095,7 +2096,7 @@ function integrationPanel() {
       <details class="connection-instructions">
         <summary>${icon("help")}<span>How do I connect Clover?</span></summary>
         <ol class="instruction-list">
-          <li>Create a Clover developer app and add the redirect URL <code>${location.origin}/api/integrations/clover/callback</code>.</li>
+          <li>Create a Clover developer app and add the redirect URL <code>${integrationCallbackOrigin}/api/integrations/clover/callback</code>.</li>
           <li>Add <code>CLOVER_CLIENT_ID</code>, <code>CLOVER_CLIENT_SECRET</code>, and <code>CLOVER_ENV</code> to Render environment variables.</li>
           <li>Paste your Clover merchant ID if you have it, or leave the field blank and choose the merchant on Clover's authorization screen.</li>
           <li>Press <strong>Connect Clover</strong>, approve the app, then return here and press <strong>Sync now</strong>.</li>
@@ -2182,7 +2183,7 @@ function socialSignalsPage() {
           <span><strong>FACEBOOK_CLIENT_ID</strong><em>Optional page connection</em></span>
           <span><strong>FACEBOOK_CLIENT_SECRET</strong><em>Optional page connection</em></span>
         </div>
-        <p class="muted">Callback URLs use this pattern: <span class="mono">${location.origin}/api/integrations/social/:provider/callback</span></p>
+        <p class="muted">Callback URLs use this pattern: <span class="mono">${integrationCallbackOrigin}/api/integrations/social/:provider/callback</span></p>
       </article>
     </section>
     <article class="card">

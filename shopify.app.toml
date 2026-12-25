@@ -1,6 +1,6 @@
 name = "LiquidityLink"
 client_id = "b56cbb51dac7c5101410dc4950c82708"
-application_url = "https://liquiditylens-f536.onrender.com"
+application_url = "https://liquiditylink-app.onrender.com"
 embedded = false
 handle = "liquiditylink"
 

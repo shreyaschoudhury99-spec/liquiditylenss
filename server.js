@@ -5107,6 +5107,7 @@ function renderShell(req) {
     ${moveToCanonical}
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('ll_theme')==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}</script>
+    <script>window.LIQUIDITY_INTEGRATION_CALLBACK_ORIGIN=${JSON.stringify(new URL(process.env.INTEGRATION_CALLBACK_BASE_URL || appBaseUrl).origin).replace(/</g,'\\u003c')};</script>
     <script>window.LIQUIDITY_MAP_TILE_URL=${JSON.stringify(process.env.MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png').replace(/</g,'\\u003c')};</script>
     <title>${htmlAttr(title)}</title>
     <meta name="description" content="${htmlAttr(description)}" />
@@ -5120,17 +5121,17 @@ function renderShell(req) {
     <meta name="google-site-verification" content="hACdu8dNNbQ3uvcgqv4Hux00TU1oxYM8nw8RiBgEoj0" />
     <link rel="canonical" href="${htmlAttr(canonical)}" />
     <link rel="icon" href="/assets/liquiditylink-logo.png" />
-    <link rel="stylesheet" href="/styles.css?v=52" />
-    <link rel="stylesheet" href="/marketing.css?v=52" />
-    <link rel="stylesheet" href="/workspace.css?v=52" />
-    <link rel="stylesheet" href="/design-system.css?v=52" />
+    <link rel="stylesheet" href="/styles.css?v=53" />
+    <link rel="stylesheet" href="/marketing.css?v=53" />
+    <link rel="stylesheet" href="/workspace.css?v=53" />
+    <link rel="stylesheet" href="/design-system.css?v=53" />
     ${structuredData}
   </head>
   <body>
     <div id="toastRoot" class="toast-container" aria-live="polite"></div>
     <div id="modalRoot"></div>
     <div id="app"><main class="ssr-fallback"><h1>${htmlAttr(title.split(" | ")[0])}</h1><p>${htmlAttr(description)}</p><ul><li>SKU-level demand forecasts</li><li>Stockout and overstock risk signals</li><li>Transfer marketplace and executive reports</li></ul></main></div>
-    <script src="/app.js?v=52"></script>
+    <script src="/app.js?v=53"></script>
   </body>
 </html>`;
 }
@@ -5191,7 +5192,7 @@ app.get("*", asyncRoute(async (req, res) => {
     const user = result.rows[0];
     if (!user) return res.redirect(302, signIn);
     if (!user.email_verified || normalizeEmail(user.email) !== demoRequestOwnerEmail) {
-      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=52"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
+      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=53"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
     }
   }
   if (publicSeoPaths.includes(req.path) && req.query.edit !== "1") {

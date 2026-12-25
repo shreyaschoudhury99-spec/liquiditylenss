@@ -71,9 +71,9 @@ Edits apply to matching text on the current page and are stored in Postgres, so 
 
 ## Free public website hosting
 
-The public marketing pages can deploy separately as a Render Static Site using `node scripts/build-public-site.mjs` and publish directory `dist-public`. Set `SKIP_INSTALL_DEPS=true`; the exporter uses only Node built-ins. Render's `RENDER_EXTERNAL_URL` supplies the canonical origin; `PUBLIC_SITE_URL` overrides it for a custom domain. `APP_ORIGIN` defaults to the existing Render app.
+The public marketing pages can deploy separately as a Render Static Site using `node scripts/build-public-site.mjs` and publish directory `dist-public`. Set `SKIP_INSTALL_DEPS=true`; the exporter uses only Node built-ins. Render's `RENDER_EXTERNAL_URL` supplies the canonical origin; `PUBLIC_SITE_URL` overrides it for a custom domain. `APP_ORIGIN` defaults to `https://liquiditylink-app.onrender.com`.
 
-Add Render **Rewrite** rules for `/api/site-content`, `/api/live-statistics`, and `/api/demo-request`, each targeting the same path on `https://liquiditylens-f536.onrender.com`. This keeps public contact forms, live channel data, and saved website text connected to the original backend. Authentication and app links open the existing app directly. The footer's **Website editor** link opens the owner editor on that app; saved copy appears on the public host when reloaded. Public HTML, styles, images, robots.txt, and sitemap remain available even while the backend sleeps. Forms and content refreshes can take longer when the backend must wake up.
+Add Render **Rewrite** rules for `/api/site-content`, `/api/live-statistics`, and `/api/demo-request`, each targeting the same path on `https://liquiditylens-f536.onrender.com`. This keeps public contact forms, live channel data, and saved website text connected to the original backend. Authentication and app links open the branded app gateway. Owner editing starts at `https://liquiditylink-app.onrender.com/?edit=1` and requires the verified website owner account; saved content appears on the public host when reloaded. Public HTML, styles, images, robots.txt, and sitemap remain available even while the backend sleeps. Forms and content refreshes can take longer when the backend must wake up.
 
 Public routes export full HTML, so search engines can read the marketing content without JavaScript or the app database. Adding a new public route requires adding it to the shared app route/view map. The generator stops with an error if the app/template structure no longer supports a complete export.
 
@@ -108,3 +108,17 @@ This is a deliberate choice for a moderate-traffic retail application, not a gen
 `NOMINATIM_BASE_URL` can point to a Nominatim-compatible provider. `MAP_TILE_URL` sets the public, OSM-compatible tile template sent to the browser (do not place a server-only secret in it). Default tiles: `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. Honor the tile service policy, including attribution, normal browser caching, accurate Referer and no bulk/prefetch/offline tile feature: https://operations.osmfoundation.org/policies/tiles/. Changing providers or adding tracking requires a privacy/cookie review.
 
 The first signed-in workspace entry asks for a starting preference and stores it locally per account. It never changes server authorization or workspace roles. Profile account settings can reopen the chooser.
+
+
+## Branded app URL
+
+The public website remains `https://liquiditylink-public.onrender.com`. All app navigation uses `https://liquiditylink-app.onrender.com`, including `/marketplace`, `/dashboard`, `/login`, and owner editing. The original backend service and database remain in place; do not delete or suspend them.
+
+The Render Static Site `liquiditylink-app` publishes `app-gateway` using `node scripts/build-app-gateway.mjs`. A Render **Rewrite** from `/*` to `https://liquiditylens-f536.onrender.com/*` forwards app requests to the existing backend. Do not add an `index.html` to this directory: existing static files take precedence over Render rewrites. The gateway has no credentials, database, or duplicate backend process. API and app HTML responses carry `private, no-store`; the gateway robots file disallows indexing private app pages.
+
+Backend settings:
+- `APP_BASE_URL=https://liquiditylink-app.onrender.com` for Google sign-in, account emails and canonical URLs.
+- `APP_CANONICAL_ORIGIN=https://liquiditylink-app.onrender.com` moves old browser app bookmarks to the branded origin while preserving the path, query and fragment.
+- `INTEGRATION_CALLBACK_BASE_URL=https://liquiditylens-f536.onrender.com` retains existing Shopify, Clover and social provider registrations. If a provider returns to that legacy URL without its host-only session cookie, it redirects to the same app's branded `/callback/complete` handler. That handler performs the unchanged signed-cookie, state and provider validation. It uses the original registered redirect URI for token exchange. No tokens or credentials are put in a redirect URL.
+
+Google's existing OAuth client has the new `/api/auth/oauth/google/callback` URL registered in addition to the previous callback. Existing store tokens and account records are unchanged. A new hostname requires signing in once; browser storage and host-only session cookies do not transfer from the old hostname. The public marketing host and its SEO canonical URLs are unchanged.
