@@ -111,7 +111,7 @@ const companyLinks = {
 };
 
 const juneJulyMetrics = [
-  { key: "instagramFollowers", value: "350", label: "Instagram followers", detail: "Followers since the first LiquidityLink Instagram launch posts in July." },
+  { key: "instagramFollowers", value: "350", label: "Instagram followers", detail: "Followers since the first LiquidityLens Instagram launch posts in July." },
   { key: "retailers", value: "5", label: "Local retailers connected", detail: "Retailers ready to kick-start the pilot program." },
   { key: "interns", value: "12", label: "Interns recruited", detail: "Supporting outreach, marketing, website development, and business administration." },
   { key: "linkedinImpressions", value: "500+", label: "LinkedIn impressions", detail: "Since the company page was created on 7/22." },
@@ -121,7 +121,7 @@ const buyerQuestions = [
   {
     question: "Why should I care?",
     headline: "Inventory mistakes are cash-flow mistakes.",
-    copy: "LiquidityLink helps retailers prevent stockouts, reduce excess inventory, and make replenishment decisions before margin is lost.",
+    copy: "LiquidityLens helps retailers prevent stockouts, reduce excess inventory, and make replenishment decisions before margin is lost.",
     visual: "A risk board showing forecasted demand, inventory exposure, and recommended actions by SKU.",
   },
   {
@@ -133,7 +133,7 @@ const buyerQuestions = [
   {
     question: "Why is AI better?",
     headline: "Forecasts improve when models see the full operating context.",
-    copy: "Instead of a static reorder point, LiquidityLink blends observed velocity, seasonality, confidence bands, inventory on hand, and price exposure.",
+    copy: "Instead of a static reorder point, LiquidityLens blends observed velocity, seasonality, confidence bands, inventory on hand, and price exposure.",
     visual: "Forecast bands comparing baseline, adjusted, and ensemble demand.",
   },
   {
@@ -146,13 +146,13 @@ const buyerQuestions = [
 
 const enterpriseFaqs = [
   ["How quickly can a retailer start seeing value?", "Most teams can run a pilot from CSV or Shopify data in days. Enterprise rollouts usually start with one region, one category, or one banner before expanding."],
-  ["Do we need perfect historical data?", "No. LiquidityLink flags limited history, widens confidence bands, and separates measured signals from assumptions so planners know where the model is certain."],
+  ["Do we need perfect historical data?", "No. LiquidityLens flags limited history, widens confidence bands, and separates measured signals from assumptions so planners know where the model is certain."],
   ["Does this replace planners?", "No. It gives planners earlier warnings, quantified risk, and clear action queues so they can spend less time hunting through reports."],
   ["Can executives trust the numbers?", "Every forecast is tied back to observed demand, inventory position, model confidence, and the business rule used to produce the recommendation."],
   ["What integrations are supported?", "CSV upload, Shopify, Clover, and Square are the current connection paths. The architecture is ready for ERPs, data warehouses, and private APIs."],
   ["How do pilots work?", "We define a target outcome, connect a limited data set, measure forecast accuracy and working-capital impact, then present an executive readout with expansion options."],
   ["What about data security?", "The product uses server-side secrets, authenticated sessions, access controls, and audit-oriented operational pages. Enterprise SSO, SOC 2 readiness, and custom retention policies can be added for larger deployments."],
-  ["How is LiquidityLink different from a BI dashboard?", "BI tools explain what already happened. LiquidityLink turns inventory data into forward-looking decisions, ranked risks, and replenishment actions."],
+  ["How is LiquidityLens different from a BI dashboard?", "BI tools explain what already happened. LiquidityLens turns inventory data into forward-looking decisions, ranked risks, and replenishment actions."],
 ];
 
 const providerFields = {
@@ -334,7 +334,7 @@ function icon(name) {
 }
 
 function logo() {
-  return `<div class="logo"><img class="logo-mark" src="/assets/liquiditylink-logo.png?v=9" alt="" aria-hidden="true" /><span class="logo-title">LiquidityLink</span></div>`;
+  return `<div class="logo"><img class="logo-mark" src="/assets/liquiditylink-logo.png?v=9" alt="" aria-hidden="true" /><span class="logo-title">LiquidityLens</span></div>`;
 }
 
 function esc(value) {
@@ -540,42 +540,12 @@ function shopifyOperatingHub(products) {
   const locations = new Set(state.inventoryItems.map(item => item.location).filter(Boolean)).size;
   const connected = shopify.status === "connected";
   const rows = products.slice(0, 6);
-  return `<section class="shopify-hub">
-    <article class="card shopify-hub-overview">
-      <div class="toolbar-spread">
-        <div>
-          <p class="eyebrow">Shopify data mirror</p>
-          <h2 class="text-lg">${connected ? esc(displayNameFromShopifyAccount(shopify.externalAccount) || "Connected Shopify store") : "Connect Shopify to replace back-and-forth reporting"}</h2>
-          <p class="muted">Products, variants, inventory levels, locations, and order rows sync into LiquidityLink so the app acts as the planning view on top of Shopify.</p>
-        </div>
-        <span class="badge badge--${connected ? "success" : "info"}">${esc((shopify.status || "not connected").replaceAll("_", " "))}</span>
-      </div>
-      <div class="shopify-hub-kpis">
-        <span><strong>${fmt(products.length)}</strong><em>analyzed SKUs</em></span>
-        <span><strong>${fmt(inventoryRecords)}</strong><em>inventory records</em></span>
-        <span><strong>${fmt(salesRows)}</strong><em>order rows</em></span>
-        <span><strong>${fmt(locations)}</strong><em>locations</em></span>
-      </div>
-    </article>
-    <article class="card shopify-hub-table">
-      <div class="toolbar-spread">
-        <div><p class="eyebrow">Operating table</p><h2 class="text-lg">Shopify SKUs with LiquidityLink decisions</h2></div>
-        <a class="btn-ghost" href="/inventory" data-route="/inventory">View all inventory</a>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Product</th><th>On hand</th><th>30-day demand</th><th>Stockout</th><th>Overstock</th><th>Action</th></tr></thead>
-          <tbody>${rows.length ? rows.map(item => `<tr>
-            <td><strong>${esc(item.product || item.sku)}</strong><br><span class="mono muted">${esc(item.sku)}</span></td>
-            <td class="mono">${fmt(item.current)}</td>
-            <td class="mono">${fmt(item.forecast)}</td>
-            <td class="mono ${severity(item.stockout)}">${fmtDecimal(item.stockout, 1)}%</td>
-            <td class="mono ${severity(item.overstock)}">${fmtDecimal(item.overstock, 1)}%</td>
-            <td>${actionBadge(item.action)}</td>
-          </tr>`).join("") : `<tr><td colspan="6" class="muted">No Shopify products synced yet.</td></tr>`}</tbody>
-        </table>
-      </div>
-    </article>
+  return `<section class="card inventory-review" aria-labelledby="inventory-review-title">
+    <div class="toolbar-spread"><h2 id="inventory-review-title" class="text-lg">Inventory review</h2><a class="workspace-text-link" href="/inventory" data-route="/inventory">View all inventory</a></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Product</th><th>On hand</th><th>30-day demand</th><th>Stockout</th><th>Overstock</th><th>Action</th></tr></thead>
+      <tbody>${rows.length ? rows.map(item => `<tr><td><strong>${esc(item.product || item.sku)}</strong><br><span class="mono muted">${esc(item.sku)}</span></td><td class="mono">${fmt(item.current)}</td><td class="mono">${fmt(item.forecast)}</td><td class="mono ${severity(item.stockout)}">${fmtDecimal(item.stockout, 1)}%</td><td class="mono ${severity(item.overstock)}">${fmtDecimal(item.overstock, 1)}%</td><td>${actionBadge(item.action)}</td></tr>`).join("") : `<tr><td colspan="6" class="muted">No Shopify products synced yet.</td></tr>`}</tbody>
+    </table></div>
+    <details class="source-details"><summary><span>Source details</span><span class="source-summary">Shopify · ${esc((shopify.status || "not connected").replaceAll("_", " "))}</span></summary><div><p><strong>${connected ? esc(displayNameFromShopifyAccount(shopify.externalAccount) || "Connected Shopify store") : "Shopify not connected"}</strong></p><p>Products, variants, stock, locations, and order rows are used for inventory planning.</p><dl class="source-counts"><div><dt>Analyzed SKUs</dt><dd>${fmt(products.length)}</dd></div><div><dt>Inventory records</dt><dd>${fmt(inventoryRecords)}</dd></div><div><dt>Order rows</dt><dd>${fmt(salesRows)}</dd></div><div><dt>Locations</dt><dd>${fmt(locations)}</dd></div></dl><a href="/connect" data-route="/connect" class="workspace-text-link">Manage connections</a></div></details>
   </section>`;
 }
 
@@ -852,41 +822,50 @@ function layout(content) {
   const unread = state.notifications.some(n => !n.read);
   const name = workspaceName();
   const initials = workspaceInitials();
-  const workspaceOptions = state.enterprise.workspaces?.length > 1
-    ? `<label class="workspace-switcher"><span>Workspace</span><select class="select" data-workspace-switch>${state.enterprise.workspaces.map(workspace => `<option value="${attr(workspace.id)}" ${workspace.id === state.enterprise.activeWorkspaceId ? "selected" : ""}>${esc(workspace.name)}</option>`).join("")}</select></label>`
-    : "";
+  const workspaces = state.enterprise.workspaces || [];
   const pendingCount = state.enterprise.pendingInvites?.length || 0;
-  return `
+  const groups = [
+    ["Planning", ["/dashboard", "/inventory", "/forecasts", "/analytics"]],
+    ["Network", ["/marketplace", "/social", "/community"]],
+    ["Manage", ["/connect", "/reports", "/admin", "/profile"]],
+  ];
+  return `<div class="workspace-shell">
+    <a class="workspace-skip" href="#workspace-main">Skip to workspace</a>
     ${state.sidebarOpen ? `<div class="drawer-overlay" data-close-sidebar></div>` : ""}
-    <aside class="sidebar ${state.sidebarOpen ? "open" : ""}">
-      <div class="sidebar-top">${logo()}</div>
-      <div class="store-row"><div class="store-name">${esc(name)}</div><div class="online"><span class="dot"></span>online ${pendingCount ? `· ${fmt(pendingCount)} invite${pendingCount === 1 ? "" : "s"}` : ""}</div>${workspaceOptions}</div>
-      <nav class="sidebar-nav" aria-label="Primary">${navItems.map(([path, label, name]) => `<a href="${path}" class="nav-link ${state.path === path ? "active" : ""}" data-route="${path}"><span class="nav-icon">${icon(name)}</span>${label}</a>`).join("")}</nav>
+    <aside id="workspace-navigation" class="sidebar ${state.sidebarOpen ? "open" : ""}">
+      <div class="sidebar-top"><a href="/dashboard" data-route="/dashboard" aria-label="LiquidityLens dashboard">${logo()}</a><button class="btn-icon sidebar-close" data-close-sidebar type="button" aria-label="Close navigation">${icon("x")}</button></div>
+      <div class="store-row">
+        ${workspaces.length > 1 ? `<label class="workspace-switcher"><span>Workspace</span><select class="select" data-workspace-switch>${workspaces.map(workspace => `<option value="${attr(workspace.id)}" ${workspace.id === state.enterprise.activeWorkspaceId ? "selected" : ""}>${esc(workspace.name)}</option>`).join("")}</select></label>` : `<p class="workspace-caption">Workspace</p><div class="store-name">${esc(name)}</div>`}
+        ${pendingCount ? `<a class="workspace-invites" href="/admin" data-route="/admin">${fmt(pendingCount)} pending invite${pendingCount === 1 ? "" : "s"}</a>` : ""}
+      </div>
+      <nav class="sidebar-nav" aria-label="Primary">
+        ${groups.map(([label, paths]) => `<section class="nav-group" aria-label="${label}"><h2>${label}</h2>${paths.map(path => {
+          const [, title, symbol] = navItems.find(item => item[0] === path);
+          return `<a href="${path}" class="nav-link ${state.path === path ? "active" : ""}" data-route="${path}" ${state.path === path ? 'aria-current="page"' : ""}><span class="nav-icon">${icon(symbol)}</span><span>${title}</span></a>`;
+        }).join("")}</section>`).join("")}
+      </nav>
       <div class="sidebar-bottom">
-        <a class="bottom-link bottom-link--public" href="/" data-route="/">${icon("globe-2")}<span>Public site</span></a>
+        <a class="bottom-link bottom-link--public" href="/" data-route="/">${icon("globe-2")}<span>Website</span></a>
         <button class="btn-icon bottom-link" data-how type="button">${icon("help")}<span>How this works</span></button>
         <button class="btn-icon bottom-link" data-signout type="button">${icon("signout")}<span>Sign out</span></button>
       </div>
     </aside>
     <header class="topbar">
-      <button class="btn-icon hamburger" data-menu type="button" aria-label="Open navigation">${icon("menu")}</button>
-      <div class="breadcrumb">${routes[state.path]}</div>
+      <button class="btn-icon hamburger" data-menu type="button" aria-label="Open navigation" aria-controls="workspace-navigation" aria-expanded="${state.sidebarOpen}">${icon("menu")}</button>
+      <div class="topbar-search">
+        <span class="workspace-search-icon" aria-hidden="true">${icon("search")}</span>
+        <input class="input" data-global-search type="search" value="${esc(state.search)}" placeholder="Search products, partners…" aria-label="Search products and partners" />
+        ${state.searchOpen ? searchDropdown() : ""}
+      </div>
       <div class="topbar-actions">
-        <div class="topbar-search">
-          <input class="input" data-global-search type="search" value="${esc(state.search)}" placeholder="Search products, partners..." aria-label="Search products and partners" />
-          ${state.searchOpen ? searchDropdown() : ""}
-        </div>
-        <div class="notification-wrap">
-          <button class="btn-icon" data-notifications type="button" aria-label="Notifications">${icon("bell")}${unread ? '<span class="unread-dot"></span>' : ""}</button>
-          ${state.notificationsOpen ? notificationsPanel() : ""}
-        </div>
+        <div class="notification-wrap"><button class="btn-icon" data-notifications type="button" aria-label="Notifications">${icon("bell")}${unread ? '<span class="unread-dot"></span>' : ""}</button>${state.notificationsOpen ? notificationsPanel() : ""}</div>
         <button class="btn-icon" data-theme type="button" aria-label="Switch to ${currentTheme() === "light" ? "dark" : "light"} theme">${icon(currentTheme() === "light" ? "moon" : "sun")}</button>
-        <button class="btn-ghost" data-download type="button" ${state.reportBusy ? "disabled" : ""}>${state.reportBusy ? spinner("Exporting...") : `${icon("file-text")}<span class="download-label">Download report</span>`}</button>
-        <div class="avatar" aria-label="${esc(name)}">${esc(initials)}</div>
+        <button class="btn-ghost workspace-export" data-download type="button" aria-label="Download report" ${state.reportBusy ? "disabled" : ""}>${state.reportBusy ? spinner("Exporting…") : `${icon("file-text")}<span class="download-label">Export report</span>`}</button>
+        <a class="avatar" href="/profile" data-route="/profile" aria-label="Profile: ${esc(name)}">${esc(initials)}</a>
       </div>
     </header>
-    <main class="main ${state.syncing ? "syncing" : ""}">${rebrandBanner()}${content}</main>
-  `;
+    <main id="workspace-main" tabindex="-1" class="main ${state.syncing ? "syncing" : ""}">${content}</main>
+  </div>`;
 }
 
 function searchDropdown() {
@@ -908,7 +887,7 @@ function marketingLayout(content) {
   return `<div class="marketing-site marketing-minimal">
     <a class="marketing-skip-link" href="#main-content">Skip to content</a>
     <header class="marketing-header">
-      <a class="marketing-brand" href="/" data-route="/" aria-label="LiquidityLink home">${logo()}</a>
+      <a class="marketing-brand" href="/" data-route="/" aria-label="LiquidityLens home">${logo()}</a>
       <button class="btn-ghost marketing-menu-button" data-marketing-menu type="button" aria-controls="website-menu" aria-expanded="${state.marketingMenuOpen ? "true" : "false"}">${icon(state.marketingMenuOpen ? "x" : "menu")}${state.marketingMenuOpen ? "Close" : "Menu"}</button>
       <div id="website-menu" class="marketing-menu ${state.marketingMenuOpen ? "open" : ""}">
         <nav class="marketing-nav" aria-label="Website navigation">
@@ -959,7 +938,7 @@ function socialLinkStrip() {
   </div>`;
 }
 
-function tractionBand({ eyebrow = "June-July check", title = "Early traction is already turning into pilot momentum.", copy = "In the first operating push, LiquidityLink moved from social launch to retailer conversations, recruiting support, and measurable audience growth.", live = false } = {}) {
+function tractionBand({ eyebrow = "June-July check", title = "Early traction is already turning into pilot momentum.", copy = "In the first operating push, LiquidityLens moved from social launch to retailer conversations, recruiting support, and measurable audience growth.", live = false } = {}) {
   return `<section class="traction-band" aria-label="${attr(eyebrow)}"${live ? " data-live-statistics" : ""}>
     <div>
       <p class="eyebrow">${esc(eyebrow)}</p>
@@ -1020,25 +999,25 @@ const seoLandingPages = {
   "/inventory-forecasting-software": {
     eyebrow: "Inventory forecasting software",
     title: "Inventory forecasting software for modern retailers.",
-    copy: "LiquidityLink is retail inventory forecasting software for reviewing demand by SKU and location, spotting shortage or excess-stock risk, and deciding what to buy, hold, sell, or transfer.",
+    copy: "LiquidityLens is retail inventory forecasting software for reviewing demand by SKU and location, spotting shortage or excess-stock risk, and deciding what to buy, hold, sell, or transfer.",
     signal: ["Demand forecasts", "Confidence bands", "SKU actions"],
     cards: [
       { kicker: "Forecasting", title: "Forecast demand by SKU and location", copy: "Model expected demand across the next planning window so buyers know which items need attention before stockouts or overstocks appear." },
       { kicker: "Confidence", title: "Show when the model is strong enough to trust", copy: "Forecast bands help teams separate high-confidence replenishment signals from cases that need more history or planner review." },
-      { kicker: "Action", title: "Move from forecast to recommendation", copy: "LiquidityLink connects forecast output to buy, sell, hold, and transfer recommendations instead of leaving teams with another static report." },
+      { kicker: "Action", title: "Move from forecast to recommendation", copy: "LiquidityLens connects forecast output to buy, sell, hold, and transfer recommendations instead of leaving teams with another static report." },
     ],
     faqs: [
       ["What data does inventory forecasting software need?", "Start with dated sales quantities, consistent SKU and location identifiers, and current available inventory. Unit costs and realistic lead times improve the context for margin and replenishment decisions. Inventory without sales history is not enough to establish demand."],
       ["Can I use Shopify data or a CSV for a pilot?", "Yes. Review the integrations guide for Shopify's read-only access and manual sync limits, or begin with prepared CSV records. Verify both inventory and sales imports before interpreting the forecast."],
-      ["Does LiquidityLink automatically place purchase orders?", "No. Recommendations support an operator's review; they are not automatically executed purchases or confirmed transfers. Check supplier timing and stock availability before acting."],
+      ["Does LiquidityLens automatically place purchase orders?", "No. Recommendations support an operator's review; they are not automatically executed purchases or confirmed transfers. Check supplier timing and stock availability before acting."],
       ["How should I evaluate forecast accuracy?", "Save predictions before the period occurs, then compare them with actual results and a simple recent-sales baseline over matching periods. Review errors by SKU and location, and account for stockouts and limited history. No accuracy percentage or savings outcome is guaranteed."],
-      ["How is this different from an inventory spreadsheet?", "A spreadsheet can be a useful baseline. LiquidityLink brings imported sales, current inventory, forecast indicators, and ranked inventory actions into one review workflow so teams can investigate exceptions together."],
+      ["How is this different from an inventory spreadsheet?", "A spreadsheet can be a useful baseline. LiquidityLens brings imported sales, current inventory, forecast indicators, and ranked inventory actions into one review workflow so teams can investigate exceptions together."],
     ],
   },
   "/stockout-prevention": {
     eyebrow: "Stockout prevention",
     title: "Prevent retail stockouts before revenue is lost.",
-    copy: "LiquidityLink surfaces items at risk of missing demand, ranks urgency, and gives planners the operating context needed to replenish or transfer inventory in time.",
+    copy: "LiquidityLens surfaces items at risk of missing demand, ranks urgency, and gives planners the operating context needed to replenish or transfer inventory in time.",
     signal: ["Stockout risk", "Lost sales exposure", "Transfer candidates"],
     cards: [
       { kicker: "Risk scoring", title: "Detect shortage risk early", copy: "Identify SKUs with high demand, low cover, supplier timing gaps, or location-level shortages before customers feel the miss." },
@@ -1046,7 +1025,7 @@ const seoLandingPages = {
       { kicker: "Resolution", title: "Recommend the next move", copy: "Route planners toward a replenishment buy, store transfer, hold, or exception review with the signal behind the recommendation." },
     ],
     faqs: [
-      ["How does LiquidityLink help prevent stockouts?", "It combines observed demand, current inventory, forecast range, and operational context to rank products likely to run short."],
+      ["How does LiquidityLens help prevent stockouts?", "It combines observed demand, current inventory, forecast range, and operational context to rank products likely to run short."],
       ["Can it support multi-location retailers?", "Yes. The product is designed around SKU and location-level planning so teams can compare where stock is needed and where excess may exist."],
       ["What data is needed to start?", "A pilot can begin with sales history and current inventory from CSV, Shopify, Clover, or another connected system."],
     ],
@@ -1054,7 +1033,7 @@ const seoLandingPages = {
   "/retail-demand-forecasting": {
     eyebrow: "Retail demand forecasting",
     title: "Retail demand forecasting built for operating decisions.",
-    copy: "LiquidityLink gives retail operators demand forecasts that connect directly to replenishment, inventory health, and executive reporting.",
+    copy: "LiquidityLens gives retail operators demand forecasts that connect directly to replenishment, inventory health, and executive reporting.",
     signal: ["8-week demand", "Seasonality", "Model comparison"],
     cards: [
       { kicker: "Planning", title: "Forecast demand across products and stores", copy: "See expected demand by SKU and planning horizon so teams can act before the next buying or transfer cycle closes." },
@@ -1064,13 +1043,13 @@ const seoLandingPages = {
     faqs: [
       ["Who uses retail demand forecasting?", "Inventory planners, supply chain managers, operations leaders, and finance teams use it to plan buys, transfers, and markdowns."],
       ["Why does forecast confidence matter?", "Confidence bands show when history is thin or volatile, helping teams avoid overreacting to weak signals."],
-      ["Can LiquidityLink forecast from Shopify data?", "Yes. Shopify orders and product inventory can be used as a starting data source for a focused forecasting pilot."],
+      ["Can LiquidityLens forecast from Shopify data?", "Yes. Shopify orders and product inventory can be used as a starting data source for a focused forecasting pilot."],
     ],
   },
   "/inventory-optimization": {
     eyebrow: "Inventory optimization",
     title: "Inventory optimization that balances availability and cash.",
-    copy: "LiquidityLink helps retailers reduce excess inventory, protect availability, and make working-capital decisions with SKU-level evidence.",
+    copy: "LiquidityLens helps retailers reduce excess inventory, protect availability, and make working-capital decisions with SKU-level evidence.",
     signal: ["Excess cost", "Service level", "Working capital"],
     cards: [
       { kicker: "Balance", title: "Reduce stockouts and overstocks together", copy: "Optimize inventory by seeing both shortage risk and excess exposure in one operating view." },
@@ -1079,14 +1058,14 @@ const seoLandingPages = {
     ],
     faqs: [
       ["What is inventory optimization?", "It is the process of matching inventory levels to expected demand while protecting margin, service level, and working capital."],
-      ["How does LiquidityLink reduce excess inventory?", "It identifies slow-moving or over-covered products and recommends markdown, hold, or transfer actions based on operational context."],
+      ["How does LiquidityLens reduce excess inventory?", "It identifies slow-moving or over-covered products and recommends markdown, hold, or transfer actions based on operational context."],
       ["Is this only for enterprise retailers?", "No. The workflow can start with smaller retailers and scale into multi-store or enterprise networks."],
     ],
   },
   "/retail-inventory-analytics": {
     eyebrow: "Retail inventory analytics",
     title: "Retail inventory analytics for planners and executives.",
-    copy: "LiquidityLink brings forecasting, risk scoring, stock health, and executive inventory reporting into one decision layer.",
+    copy: "LiquidityLens brings forecasting, risk scoring, stock health, and executive inventory reporting into one decision layer.",
     signal: ["Risk score", "Executive reports", "Planning metrics"],
     cards: [
       { kicker: "Visibility", title: "Unify inventory health metrics", copy: "Track demand, current inventory, revenue at risk, service level, carrying cost, and recommendation status in one place." },
@@ -1095,7 +1074,7 @@ const seoLandingPages = {
     ],
     faqs: [
       ["What metrics should retail inventory analytics include?", "Useful analytics include demand forecast, current stock, stockout risk, overstock risk, revenue exposure, carrying cost, and service level."],
-      ["How is LiquidityLink different from BI?", "BI often reports what happened. LiquidityLink focuses on what inventory action should happen next."],
+      ["How is LiquidityLens different from BI?", "BI often reports what happened. LiquidityLens focuses on what inventory action should happen next."],
       ["Can analytics support procurement reviews?", "Yes. The product is built to explain inputs, model context, controls, and outcomes for operational and executive review."],
     ],
   },
@@ -1169,7 +1148,7 @@ function inventoryTopicLinks() {
 function forecastingPilotWorkflow() {
   return `${marketingSection("Forecasting workflow", "From store data to a weekly inventory review.", "Start with a small group of products and compare recommendations with the decisions your team makes today.", marketingCards([
     { kicker: "1. Prepare", title: "Match sales history to the stock you can sell", copy: "Keep SKU identifiers and location names consistent across dated sales quantities and current inventory. Add unit costs where available so margin metrics have a reliable input. Review missing dates and unusual promotions before interpreting a trend." },
-    { kicker: "2. Review", title: "Read demand and stock together", copy: "LiquidityLink presents an eight-week outlook alongside inventory risk and suggested buy, sell, or hold actions. Review the selected store, recent sales history, available units, and lead-time assumptions before accepting a recommendation. The public preview uses illustrative data; your signed-in workspace uses imported records." },
+    { kicker: "2. Review", title: "Read demand and stock together", copy: "LiquidityLens presents an eight-week outlook alongside inventory risk and suggested buy, sell, or hold actions. Review the selected store, recent sales history, available units, and lead-time assumptions before accepting a recommendation. The public preview uses illustrative data; your signed-in workspace uses imported records." },
     { kicker: "3. Follow up", title: "Compare the next decision with what happened", copy: "Record the forecast, the action you chose, and the actual units sold over the same period. Compare against a simple recent-sales baseline. Review forecast errors alongside availability: a product that sold out cannot reveal all the demand you missed." },
   ]), "seo-section")}
   ${marketingSection("Before you rely on a forecast", "Know what the inputs can and cannot tell you.", "Forecasts support planner judgment. They do not guarantee sales, availability, or savings.", marketingCards([
@@ -1219,7 +1198,7 @@ function glassCommandOverlay() {
   return `<div class="glass-command-overlay" aria-label="Inventory command overlay">
     <div class="glass-command-copy">
       <span class="glass-kicker">Predictive command layer</span>
-      <strong>LiquidityLink Control Center</strong>
+      <strong>LiquidityLens Control Center</strong>
       <p>Forecast, risk, and transfer signals summarized for the next replenishment decision.</p>
     </div>
     <div class="glass-command-metrics">
@@ -1435,7 +1414,7 @@ function pageHero(eyebrow, title, copy, art, mood = "") {
   </section>`;
 }
 
-function marketingPage(title, copy, cards, eyebrow = "LiquidityLink") {
+function marketingPage(title, copy, cards, eyebrow = "LiquidityLens") {
   return `${pageHero(eyebrow, title, copy, "", eyebrow.toLowerCase().replace(/\s+/g, "-"))}
   <section class="marketing-section">${marketingCards(cards)}</section>`;
 }
@@ -1506,7 +1485,7 @@ function businessCollaboration() {
       <p class="eyebrow">Built with retailers</p>
       <h2 id="business-collaboration-title">It starts on the shop floor.</h2>
       <p>We work with local retailers to understand their stock challenges and build a pilot around the decisions they make every day.</p>
-      <a class="text-link" href="/about" data-route="/about">Meet LiquidityLink <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href="/about" data-route="/about">Meet LiquidityLens <span aria-hidden="true">↗</span></a>
     </div>
   </section>`;
 }
@@ -1516,7 +1495,7 @@ function homePage() {
     <div class="marketing-hero-copy">
       <p class="eyebrow">Retail inventory planning</p>
       <h1>Less guesswork.<br>Better stocked.</h1>
-      <p>Know what to reorder, what to move, and what can wait. LiquidityLink turns sales and stock data into a clearer plan.</p>
+      <p>Know what to reorder, what to move, and what can wait. LiquidityLens turns sales and stock data into a clearer plan.</p>
       <div class="hero-actions">
         <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo <span aria-hidden="true">↗</span></a>
         <a class="text-link" href="/platform" data-route="/platform">Explore the product</a>
@@ -1567,7 +1546,7 @@ function enterpriseFaq() {
   const questions = [
     ["What data do I need?", "Start with sales history and current stock from Shopify, Clover, or a CSV export. We’ll review the data and flag gaps before you rely on a forecast."],
     ["How does a pilot work?", "Choose one store or category, agree on a planning question, and review recommendations with your team. Scope and timing depend on your data."],
-    ["Does LiquidityLink place orders for me?", "No. Your team reviews the recommendations and stays in control of purchasing and stock transfers."],
+    ["Does LiquidityLens place orders for me?", "No. Your team reviews the recommendations and stays in control of purchasing and stock transfers."],
   ];
   return `<section class="compact-faq" aria-labelledby="faq-title"><div><p class="eyebrow">Before you start</p><h2 id="faq-title">A few common questions.</h2></div><div class="marketing-faq">
     ${questions.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
@@ -1637,7 +1616,7 @@ function securityPage() {
     { title: "Access control", copy: "Authenticated sessions, role-based workspaces, protected app routes, and admin-only team management.", status: "Active" },
     { title: "Credential handling", copy: "Provider secrets, API keys, OAuth tokens, and email credentials stay server-side in environment variables.", status: "Active" },
     { title: "Audit readiness", copy: "Connection status, sync errors, imports, invitations, and admin activity are organized for operational review.", status: "Active" },
-    { title: "Data minimization", copy: "LiquidityLink uses SKU, order, location, and inventory signals needed for planning instead of broad customer profiles.", status: "Active" },
+    { title: "Data minimization", copy: "LiquidityLens uses SKU, order, location, and inventory signals needed for planning instead of broad customer profiles.", status: "Active" },
     { title: "Enterprise roadmap", copy: "SSO, SOC 2 readiness, custom retention, private deployments, and procurement workflows can be prioritized for larger accounts.", status: "Planned" },
     { title: "Transparent models", copy: "Forecast pages show inputs, assumptions, confidence ranges, comparison models, and recommended actions.", status: "Active" },
   ];
@@ -1655,13 +1634,13 @@ function integrationsPage() {
     { title: "CSV", copy: "Use exported sales history and current stock. Check dates, quantities, SKUs, and locations before importing." },
   ]))}
   <section class="compact-faq" aria-labelledby="integration-notes-title"><div><p class="eyebrow">Connection notes</p><h2 id="integration-notes-title">Know what’s included.</h2></div><div class="marketing-faq">
-    <details id="shopify-inventory-integration"><summary>Shopify setup and current limits</summary><p>Open Connect Store in LiquidityLink and enter your .myshopify.com domain. Authorize read-only product, order, inventory, and location access. Click Sync now and check the successful timestamp and imported counts against your store.</p><p>Sync is manual and currently reads up to 250 orders and 250 products, without pagination. Standard order access covers the latest 60 days. The connector does not change Shopify stock, prices, or orders. Thin history, missing costs, or duplicate SKUs can limit forecast usefulness.</p></details>
+    <details id="shopify-inventory-integration"><summary>Shopify setup and current limits</summary><p>Open Connect Store in LiquidityLens and enter your .myshopify.com domain. Authorize read-only product, order, inventory, and location access. Click Sync now and check the successful timestamp and imported counts against your store.</p><p>Sync is manual and currently reads up to 250 orders and 250 products, without pagination. Standard order access covers the latest 60 days. The connector does not change Shopify stock, prices, or orders. Thin history, missing costs, or duplicate SKUs can limit forecast usefulness.</p></details>
     <details><summary>Other systems and private inventory</summary><p>Square is planned. For now, use a CSV export. ERP, warehouse, and private API connections require agreed scope before a pilot. Public business listings support outreach; private retailer inventory requires the retailer’s authorization.</p></details>
   </div></section>`;
 }
 
 function aboutPage() {
-  return `${pageHero("About LiquidityLink", "Built around everyday retail.", "We’re building a clearer way for retailers to plan stock, with input from the people running the stores.", "", "about")}
+  return `${pageHero("About LiquidityLens", "Built around everyday retail.", "We’re building a clearer way for retailers to plan stock, with input from the people running the stores.", "", "about")}
   ${businessCollaboration()}
   ${marketingSection("How we work", "Start small. Learn from the shop floor.", "Each pilot starts with a real inventory question and a team who can review the results.", marketingCards([
     { title: "Listen first", copy: "Understand your stock challenges, your existing process, and the decisions you want to improve." },
@@ -1670,7 +1649,7 @@ function aboutPage() {
 }
 
 function contactPage() {
-  return `<section class="marketing-page-hero marketing-page-hero--no-art contact-hero"><div><p class="eyebrow">Contact</p><h1>Let’s talk inventory.</h1><p>For pilots, partnerships, or a question about LiquidityLink.</p><a class="contact-email" href="mailto:${companyLinks.email}">${companyLinks.email}</a><div class="hero-actions"><a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo</a></div></div></section>
+  return `<section class="marketing-page-hero marketing-page-hero--no-art contact-hero"><div><p class="eyebrow">Contact</p><h1>Let’s talk inventory.</h1><p>For pilots, partnerships, or a question about LiquidityLens.</p><a class="contact-email" href="mailto:${companyLinks.email}">${companyLinks.email}</a><div class="hero-actions"><a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo</a></div></div></section>
   <section class="contact-band"><div><h2>Find us elsewhere.</h2></div><div class="footer-social-links"><a href="${companyLinks.linkedin}" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="${companyLinks.instagram}" target="_blank" rel="noreferrer">Instagram ↗</a></div></section>`;
 }
 
@@ -1693,11 +1672,11 @@ function bookDemoPage() {
 function loginPage() {
   const mode = state.authMode;
   const title = ({ signin: "Sign in", signup: "Create an account", forgot: "Reset your password", reset: "Choose a new password", mfa: "Check your verification code" })[mode];
-  const copy = ({ signin: "Continue to your inventory workspace.", signup: "Set up your LiquidityLink workspace.", forgot: "We’ll email you a link to reset your password.", reset: "Use at least 8 characters, including an uppercase letter, a number, and a symbol.", mfa: `Enter the 6-digit code sent to ${state.mfaDestination || "your verification method"}.` })[mode];
+  const copy = ({ signin: "Continue to your inventory workspace.", signup: "Set up your LiquidityLens workspace.", forgot: "We’ll email you a link to reset your password.", reset: "Use at least 8 characters, including an uppercase letter, a number, and a symbol.", mfa: `Enter the 6-digit code sent to ${state.mfaDestination || "your verification method"}.` })[mode];
   const hasSocialAuth = mode === "signin" || mode === "signup";
   return `<div class="marketing-site marketing-minimal auth-minimal">
     <header class="auth-minimal-header">
-      <a class="marketing-brand" href="/" aria-label="LiquidityLink home">${logo()}</a>
+      <a class="marketing-brand" href="/" aria-label="LiquidityLens home">${logo()}</a>
       <a class="auth-back-link" href="/">Back to website <span aria-hidden="true">↗</span></a>
     </header>
     <main class="auth-minimal-main">
@@ -1708,10 +1687,10 @@ function loginPage() {
         ${authForm(mode)}
         ${!canUseAppRoutes() ? `<p role="status" class="auth-message auth-message--warning">${esc(authUnavailableMessage())}</p>` : ""}
         ${state.authMessage ? `<p role="status" class="auth-message">${esc(state.authMessage)}</p>` : ""}
-        ${hasSocialAuth ? `<p class="auth-switch">${mode === "signin" ? 'New to LiquidityLink? <button class="auth-link" data-auth-mode="signup" type="button">Create an account</button>' : 'Already have an account? <button class="auth-link" data-auth-mode="signin" type="button">Sign in</button>'}</p>` : ""}
+        ${hasSocialAuth ? `<p class="auth-switch">${mode === "signin" ? 'New to LiquidityLens? <button class="auth-link" data-auth-mode="signup" type="button">Create an account</button>' : 'Already have an account? <button class="auth-link" data-auth-mode="signin" type="button">Sign in</button>'}</p>` : ""}
       </section>
     </main>
-    <footer class="auth-minimal-footer">LiquidityLink · Inventory planning, made clearer.</footer>
+    <footer class="auth-minimal-footer">LiquidityLens · Inventory planning, made clearer.</footer>
   </div>`;
 }
 
@@ -1878,43 +1857,51 @@ function skeletonPage(kind = "cards") {
 }
 
 function dashboard() {
-  if (state.loading) return pageShell("Dashboard", "Inventory risk, transfer opportunity, and executive KPIs.", skeletonPage());
+  if (state.loading) return pageShell("Dashboard", "Your inventory at a glance.", skeletonPage());
   const products = activeSkuData();
   const hasLiveData = Boolean(state.salesRecords.length || state.inventoryItems.length);
   const dataSourceCopy = state.salesRecords.length
-    ? `${state.salesRecords.length} imported sales rows and ${products.length} analyzed SKUs from ${state.inventoryItems.length} Shopify inventory records powering this view.`
+    ? `${fmt(state.salesRecords.length)} sales rows · ${fmt(products.length)} analyzed SKUs · ${fmt(state.inventoryItems.length)} inventory records`
     : state.inventoryItems.length
-      ? `${products.length} analyzed SKUs from ${state.inventoryItems.length} Shopify inventory records. Sync orders or upload CSV history to forecast demand.`
-    : "Import CSV sales data or sync Shopify to replace the starter sample.";
+      ? `${fmt(products.length)} analyzed SKUs · ${fmt(state.inventoryItems.length)} inventory records · Add sales history to forecast demand`
+      : "Sample workspace · Connect a store or import CSV data to get started";
   const importedMetrics = hasLiveData ? importedDashboardMetrics(products) : null;
   const quality = state.advancedAnalytics?.summary || {};
-  const qualityBanners = hasLiveData ? `${quality.sampleCatalogDetected ? `<div class="data-warning"><strong>Sample catalog detected.</strong> ${fmt(quality.excludedSampleSkus)} Shopify default product${quality.excludedSampleSkus === 1 ? " was" : "s were"} excluded from analysis.</div>` : ""}${quality.enoughData === false ? `<div class="data-warning"><strong>Not enough data for reliable forecasting.</strong> Current outputs are directional only. Import at least 20 transactions across 3 selling SKUs.</div>` : ""}` : "";
   const cards = importedMetrics?.cards || [
     ["Inventory Risk Score", state.riskScore, "HIGH RISK", "↑ 8pts vs last week", "3 transfers recommended to reduce to medium.", "bad", "accent", "high"],
     ["Total Inventory Value", "$12.8M", "", "↑ 2.1%", "Across all connected stores.", "good", "", "success"],
     ["Revenue at Risk", `$${Math.round(state.revenueRisk / 1000)}K`, "9 SKUs", "↑ $48K", "Likely stockout loss this week.", "bad", "", "warning"],
     ["Excess Cost", "$312K", "", "↓ $12K", "Markdown and carrying cost.", "good", "", "success"],
   ];
+  const refresh = `<button class="btn-ghost" data-refresh type="button" ${state.refreshing ? "disabled" : ""}>${state.refreshing ? spinner("Refreshing…") : `${icon("chart-line")}Refresh analysis`}</button>`;
   const chartData = importedForecastData(products);
   return pageShell("Dashboard", state.lastUpdated, `
-    ${qualityBanners}
-    <div class="toolbar-spread"><p class="muted">${esc(dataSourceCopy)}</p><button class="btn-primary" data-refresh type="button" ${state.refreshing ? "disabled" : ""}>${state.refreshing ? spinner("Refreshing...") : `${icon("chart-line")}Refresh analysis`}</button></div>
-    <section class="kpi-grid">${cards.map((c, i) => kpiCard(c, i)).join("")}</section>
-    ${shopifyOperatingHub(products)}
-    <section class="grid-2">
-      <article class="card"><div class="toolbar-spread"><div><p class="eyebrow">Forecast</p><h2 class="text-lg">8-week demand outlook</h2></div><div class="legend"><span><i style="background:var(--accent)"></i>Ensemble</span><span><i style="background:var(--blue)"></i>XGBoost</span><span><i style="background:var(--text-muted)"></i>ARIMA</span></div></div><div class="chart">${lineChart(chartData, 820, 280)}</div><p class="chart-caption"><strong>Demand forecast</strong> Weekly unit projection by model; the shaded band shows lower and upper confidence bounds.</p></article>
-      <article class="card"><p class="eyebrow">Recommendations</p><h2 class="text-lg">Action queue</h2><div class="report-list">${products.slice(0, 5).map(s => `<div class="report-row"><span>${esc(s.product)}</span><span class="badge badge--${s.action}">${s.action}</span></div>`).join("")}</div></article>
+    ${hasLiveData ? dataQualityNotice(quality) : ""}
+    <p class="workspace-data-line">${esc(dataSourceCopy)}</p>
+    <section class="kpi-grid" aria-label="Inventory summary">${cards.map((c, i) => kpiCard(c, i)).join("")}</section>
+    <section class="grid-2 dashboard-planning">
+      <article class="card"><div class="toolbar-spread"><h2 class="text-lg">Demand outlook</h2><span class="muted text-sm">Next 8 weeks</span></div><div class="chart">${lineChart(chartData, 640, 250)}</div><div class="legend"><span><i style="background:var(--accent)"></i>Ensemble</span><span><i style="background:var(--blue)"></i>XGBoost</span><span><i style="background:var(--text-muted)"></i>ARIMA</span></div><p class="chart-caption">Weekly unit forecast. The shaded band shows the confidence range.</p></article>
+      <article class="card"><div class="toolbar-spread"><h2 class="text-lg">Action queue</h2><a class="workspace-text-link" href="/inventory" data-route="/inventory">View inventory</a></div><div class="report-list">${products.slice(0, 5).map(s => `<div class="report-row"><span>${esc(s.product)}</span><span class="badge badge--${s.action}">${s.action}</span></div>`).join("")}</div></article>
     </section>
-  `);
+    ${shopifyOperatingHub(products)}
+  `, "", refresh);
+}
+
+function dataQualityNotice(quality) {
+  const issues = [];
+  if (quality.sampleCatalogDetected) issues.push(`${fmt(quality.excludedSampleSkus)} sample Shopify products were excluded from analysis.`);
+  if (quality.enoughData === false) issues.push("Not enough data for reliable forecasting. Outputs are directional only. Import at least 20 transactions across 3 selling SKUs.");
+  if (!issues.length) return "";
+  return `<details class="data-health"><summary><span class="data-health-icon">${icon("help")}</span><strong>${quality.enoughData === false ? "Forecasts are directional" : "Sample products excluded"}</strong><span>${issues.length} data check${issues.length === 1 ? "" : "s"} to review</span></summary><div class="data-health-body"><ul>${issues.map(issue => `<li>${esc(issue)}</li>`).join("")}</ul><a class="workspace-text-link" href="/connect" data-route="/connect">Review data sources</a></div></details>`;
 }
 
 function kpiCard([label, value, badge, trend, subtext, trendClass, accent, badgeTone], index) {
-  if (state.refreshing) return `<article class="card kpi-card ${accent ? "card--accent" : ""}"><div class="skeleton skel-line"></div><div class="skeleton skel-line" style="height:38px;width:70%"></div><div class="skeleton skel-line" style="width:85%"></div></article>`;
+  if (state.refreshing) return `<article class="card kpi-card"><div class="skeleton skel-line"></div><div class="skeleton skel-line" style="height:38px;width:70%"></div></article>`;
   const tone = badgeTone || (index === 0 ? "high" : "warning");
-  return `<article class="card kpi-card ${accent ? "card--accent" : ""}">
-    <div class="kpi-top"><p class="eyebrow">${label}</p>${badge ? `<span class="badge badge--${tone}">${badge}</span>` : ""}</div>
-    ${index === 0 ? `<div class="risk-layout">${riskGauge(value)}<span class="trend ${trendClass}">${trend}</span></div>` : `<div class="toolbar-spread"><div class="metric-value">${value}</div><span class="trend ${trendClass}">${trend}</span></div>`}
-    <p class="kpi-subtext">${subtext}</p>
+  return `<article class="card kpi-card">
+    <div class="kpi-top"><h2 class="kpi-label">${label}</h2>${badge ? `<span class="badge badge--${tone}">${badge}</span>` : ""}</div>
+    ${index === 0 ? `<div class="risk-layout">${riskGauge(value)}<span class="trend ${trendClass}">${trend}</span></div>` : `<div class="metric-value ${String(value).length > 14 ? "metric-value--text" : ""}">${value}</div><span class="trend ${trendClass}">${trend}</span>`}
+    <details class="metric-detail"><summary>About this metric</summary><p>${subtext}</p></details>
   </article>`;
 }
 
@@ -1924,20 +1911,19 @@ function riskGauge(score) {
   return `<svg width="112" height="112" viewBox="0 0 112 112"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--bg-subtle)" stroke-width="8"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-dasharray="${dash} ${c - dash}" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="var(--text-primary)" font-size="22" font-weight="700" font-family="var(--font-mono)">${score}</text><text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--text-muted)" font-size="10" letter-spacing="0.06em">/ 100</text></svg>`;
 }
 
-function pageShell(title, sub, content, eyebrow = "") {
-  return `<section class="page"><div class="page-head"><div>${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ""}<h1 class="text-xl">${title}</h1><p>${sub}</p></div></div>${content}</section>`;
+function pageShell(title, sub, content, eyebrow = "", actions = "") {
+  return `<section class="page"><div class="page-head"><div>${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ""}<h1 class="text-xl">${title}</h1><p>${sub}</p></div>${actions ? `<div class="page-head-actions">${actions}</div>` : ""}</div>${content}</section>`;
 }
 
 function connectPage() {
   const complete = Object.values(state.checklist).every(Boolean);
   const sources = ["csv", "shopify", "clover", "square"];
-  return pageShell("Connect Store", "Link systems, import data, and run the first analysis.", `
+  return pageShell("Connect Store", "Manage sources, import data, and check your setup.", `
     <section class="connection-status-grid">${sources.map(connectionCard).join("")}</section>
-    <section class="grid-2">
+    <section class="grid-2 connection-workspace">
       <article class="card"><p class="eyebrow">Selected integration</p><h2 class="text-lg">${providerName(state.selectedProvider)}</h2>${integrationPanel()}</article>
-      <article class="card"><p class="eyebrow">Providers</p><div class="connector-grid">${sources.map(p => `<button class="btn-ghost connector-card ${state.selectedProvider === p ? "selected" : ""}" data-provider="${p}" type="button">${providerName(p)}</button>`).join("")}</div></article>
+      <article class="card"><h2 class="text-lg">Setup checklist</h2>${complete ? `<div class="connection-complete">Setup complete. <a data-route="/dashboard" href="/dashboard" class="workspace-text-link">View dashboard</a></div>` : ""}<div class="checklist">${checkRows()}</div></article>
     </section>
-    <article class="card">${complete ? `<div class="card card--accent" style="margin-bottom:var(--space-4)">Setup complete. Your first analysis is ready. <a data-route="/" href="/">View Dashboard →</a></div>` : ""}<p class="eyebrow">Setup checklist</p><div class="checklist">${checkRows()}</div></article>
   `);
 }
 
@@ -1948,7 +1934,7 @@ function connectionCard(provider) {
   const statusLabel = String(status.status || "not_connected").replace("_", " ");
   const lastSync = status.lastSyncedAt ? `Last sync ${new Date(status.lastSyncedAt).toLocaleString()}` : "No sync yet";
   return `<article class="card connection-card">
-    <div class="toolbar-spread"><div><p class="eyebrow">${label}</p><h2 class="text-md">${esc(statusLabel)}</h2></div><span class="badge badge--${tone}">${esc(statusLabel)}</span></div>
+    <div class="toolbar-spread"><h2 class="text-md">${label}</h2><span class="badge badge--${tone}">${esc(statusLabel)}</span></div>
     <p>${esc(status.detail || "")}</p>
     <p class="muted mono">${esc(lastSync)}</p>
     <div class="toolbar-spread"><button class="btn-ghost" data-provider="${provider}" type="button">Manage</button><button class="btn-primary" data-sync-source="${provider}" type="button" ${state.connectionsBusy === provider ? "disabled" : ""}>${state.connectionsBusy === provider ? spinner("Syncing...") : "Sync now"}</button></div>
@@ -1997,20 +1983,20 @@ function integrationPanel() {
         <summary>${icon("help")}<span>How do I connect Shopify?</span></summary>
         <ol class="instruction-list">
           <li><strong>Find your Shopify store domain.</strong> In Shopify Admin, look at the browser address or store settings and copy the domain that ends in <code>.myshopify.com</code>, such as <code>your-store.myshopify.com</code>. Do not paste <code>admin.shopify.com/store/...</code> or a customer-facing domain like <code>yourstore.com</code>.</li>
-          <li><strong>Click Connect Shopify.</strong> LiquidityLink opens Shopify's approval screen. The word “app” here means the Shopify integration connection that lets LiquidityLink read store data after the store owner approves it.</li>
-          <li><strong>Approve the requested read-only permissions.</strong> The integration needs <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>. These let LiquidityLink read order history, product and variant SKUs, inventory quantities, and store locations.</li>
-          <li><strong>Return to LiquidityLink.</strong> Shopify redirects back to this site after approval. LiquidityLink stores the access token server-side, not in the browser.</li>
+          <li><strong>Click Connect Shopify.</strong> LiquidityLens opens Shopify's approval screen. The word “app” here means the Shopify integration connection that lets LiquidityLens read store data after the store owner approves it.</li>
+          <li><strong>Approve the requested read-only permissions.</strong> The integration needs <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>. These let LiquidityLens read order history, product and variant SKUs, inventory quantities, and store locations.</li>
+          <li><strong>Return to LiquidityLens.</strong> Shopify redirects back to this site after approval. LiquidityLens stores the access token server-side, not in the browser.</li>
           <li><strong>Press Sync now.</strong> Sync imports Shopify products, variants, inventory levels, locations, and recent orders into the dashboard, forecasts, inventory table, and advanced analytics.</li>
           <li><strong>If forecasts still look empty, check order history.</strong> Inventory can sync without enough sales history. Add or sync completed Shopify orders for the SKUs you want forecasted, then press <strong>Sync now</strong> again.</li>
         </ol>
       </details>
       <div class="card connection-help">
         <p class="eyebrow">Required Shopify scopes</p>
-        <p>In the Shopify developer dashboard for the LiquidityLink integration, enable <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>. The callback URL must be <code>/api/integrations/shopify/callback</code> on this site.</p>
+        <p>In the Shopify developer dashboard for the LiquidityLens integration, enable <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>. The callback URL must be <code>/api/integrations/shopify/callback</code> on this site.</p>
       </div>
       <div class="card connection-help">
         <p class="eyebrow">Pilot fallback</p>
-        <p>If Shopify app distribution is still pending, ask the store owner to create a Shopify custom app with the same read-only Admin API scopes, then paste the Admin API access token here. LiquidityLink stores it server-side and uses the same Sync now flow.</p>
+        <p>If Shopify app distribution is still pending, ask the store owner to create a Shopify custom app with the same read-only Admin API scopes, then paste the Admin API access token here. LiquidityLens stores it server-side and uses the same Sync now flow.</p>
         <div class="field">
           <label for="shopifyAccessToken">Admin API access token</label>
           <input id="shopifyAccessToken" class="input" name="accessToken" type="password" placeholder="shpat_..." autocomplete="off" />
@@ -2043,7 +2029,7 @@ function integrationPanel() {
       </details>
       <div class="card connection-help">
         <p class="eyebrow">Clover data imported</p>
-        <p>LiquidityLink imports Clover items as inventory and Clover order line items as sales history.</p>
+        <p>LiquidityLens imports Clover items as inventory and Clover order line items as sales history.</p>
       </div>
       <div class="toolbar">
         <button class="btn-primary" type="submit" ${state.connectionsBusy === "clover" ? "disabled" : ""}>${state.connectionsBusy === "clover" ? spinner("Opening Clover...") : status.status === "needs_reauth" ? "Reconnect Clover" : "Connect Clover"}</button>
@@ -2076,7 +2062,7 @@ function socialSignalsPage() {
       <article class="card card--accent">
         <p class="eyebrow">Promotion-aware forecasting</p>
         <h2 class="text-lg">Turn posts, comments, and engagement into demand signals.</h2>
-        <p>LiquidityLink will use authorized social data to compare promotion response against Shopify or CSV sales. Until API keys are added, use the manual promotion form to start collecting the same model inputs.</p>
+        <p>LiquidityLens will use authorized social data to compare promotion response against Shopify or CSV sales. Until API keys are added, use the manual promotion form to start collecting the same model inputs.</p>
       </article>
       <article class="card social-signal-kpis">
         <span><strong>${fmt(promotions.length)}</strong><em>tracked promotions</em></span>
@@ -2228,7 +2214,7 @@ function inventoryPage() {
   state.inventoryPage = Math.min(state.inventoryPage, pages);
   const rows = sorted.slice((state.inventoryPage - 1) * state.inventoryPageSize, state.inventoryPage * state.inventoryPageSize);
   return pageShell("Inventory", `Showing ${rows.length} of ${filtered.length} matching products`, `
-    <div class="toolbar"><input class="input" data-inventory-search style="max-width:240px" value="${esc(state.inventoryFilter)}" placeholder="Search name or SKU" /><select class="select" data-inventory-sort><option value="risk_desc">Highest risk</option><option value="stock_desc">Most stock</option><option value="demand_desc">Highest demand</option><option value="name_asc">Product name</option></select>${["all", "buy", "sell", "hold", "transfer"].map(a => `<button class="btn-ghost ${state.actionFilter === a ? "active" : ""}" data-action-filter="${a}" type="button">${a[0].toUpperCase() + a.slice(1)}</button>`).join("")}</div>
+    <div class="toolbar inventory-toolbar"><input class="input" data-inventory-search value="${esc(state.inventoryFilter)}" placeholder="Search name or SKU" /><select class="select" data-inventory-sort><option value="risk_desc">Highest risk</option><option value="stock_desc">Most stock</option><option value="demand_desc">Highest demand</option><option value="name_asc">Product name</option></select>${["all", "buy", "sell", "hold", "transfer"].map(a => `<button class="btn-ghost ${state.actionFilter === a ? "active" : ""}" data-action-filter="${a}" type="button">${a[0].toUpperCase() + a.slice(1)}</button>`).join("")}</div>
     <div class="table-wrap"><table class="data-table"><thead><tr><th>Product + SKU</th><th>Current Stock</th><th>Forecasted Demand</th><th>Stockout %</th><th>Overstock %</th><th>Data quality</th><th>Action</th></tr></thead><tbody>${rows.length ? rows.map(skuRow).join("") : `<tr><td colspan="7"><div class="empty-state">${icon("search")}No products match. Try a different name or SKU.</div></td></tr>`}</tbody></table></div>
     <div class="pagination"><button class="btn-ghost" data-inventory-page="${state.inventoryPage - 1}" ${state.inventoryPage <= 1 ? "disabled" : ""}>Previous</button><span class="mono">Page ${state.inventoryPage} of ${pages}</span><button class="btn-ghost" data-inventory-page="${state.inventoryPage + 1}" ${state.inventoryPage >= pages ? "disabled" : ""}>Next</button></div>
   `, "SKU RECOMMENDATIONS");
@@ -2251,7 +2237,7 @@ function marketplaceMessage() {
   const retailer = state.selectedRetailer;
   if (!retailer) return "";
   if (isDirectoryListing(retailer)) {
-    return `Public listing note for ${retailer.retailer}: this business is nearby, but private inventory and transfer requests require them to join LiquidityLink or connect their store. Use the website/phone if available for manual outreach.`;
+    return `Public listing note for ${retailer.retailer}: this business is nearby, but private inventory and transfer requests require them to join LiquidityLens or connect their store. Use the website/phone if available for manual outreach.`;
   }
   return `Hi ${retailer.retailer}, we're interested in discussing a transfer of ${retailer.product}. Can you confirm availability and pricing for ${retailer.qty} units?`;
 }
@@ -2384,7 +2370,7 @@ function listingCard(l, rankedListings = [l], index = 0) {
     <div class="listing-top"><strong>${esc(l.retailer)}</strong><span class="badge badge--info">${l.dist ?? "?"} mi</span></div>
     ${signalMarkup}
     <div><p class="text-md">${esc(l.product)}</p>${listingDetails(l, isDirectory)}</div>
-    <div class="listing-meta"><span class="badge badge--${l.urgency}">${isDirectory ? "directory" : l.urgency}</span><span class="source-pill">${esc(l.source || "LiquidityLink")}</span><span class="source-pill">match ${Math.round(listingRecommendationScore(l))}</span></div>
+    <div class="listing-meta"><span class="badge badge--${l.urgency}">${isDirectory ? "directory" : l.urgency}</span><span class="source-pill">${esc(l.source || "LiquidityLens")}</span><span class="source-pill">match ${Math.round(listingRecommendationScore(l))}</span></div>
     ${listingActions(l, isDirectory)}
   </article>`;
 }
@@ -2691,8 +2677,7 @@ function advancedAnalyticsPage() {
     return fmtPercent(numericValue <= 1 ? numericValue * 100 : numericValue);
   };
   return pageShell("Advanced Analytics", "GMROI, service levels, reorder math, and SKU diagnostics from connected data.", `
-    ${summary.sampleCatalogDetected ? `<div class="data-warning"><strong>Shopify sample products excluded.</strong> ${fmt(summary.excludedSampleSkus)} default catalog item${summary.excludedSampleSkus === 1 ? " was" : "s were"} removed from all metrics.</div>` : ""}
-    ${summary.enoughData === false ? `<div class="data-warning"><strong>Low statistical confidence.</strong> Forecast and service metrics need at least 20 transactions across 3 selling SKUs.</div>` : ""}
+    ${dataQualityNotice(summary)}
     <section class="analytics-metric-grid">
       ${analyticsMetric("Service Level", analyticsValue(summary.serviceLevel, value => fmtPercent(value)), `${fmt(summary.highRiskSkus || 0)} high risk`, "Projected fulfilled demand divided by forecast demand.", summary.serviceLevel === null ? "warning" : summary.serviceLevel >= 90 ? "good" : summary.serviceLevel >= 70 ? "warning" : "bad")}
       ${analyticsMetric("GMROI", analyticsValue(summary.gmroi, value => fmtDecimal(value, 2), "x"), `${fmt(summary.missingCostSkus || 0)} missing cost`, "Gross margin dollars divided by inventory cost; incomplete SKUs are excluded.", summary.gmroi === null ? "warning" : summary.gmroi >= 2 ? "good" : summary.gmroi >= 1 ? "warning" : "bad")}
@@ -2700,10 +2685,11 @@ function advancedAnalyticsPage() {
       ${analyticsMetric("Demand Volatility", fmtPercent(summary.demandVolatility), `${fmtDecimal(summary.avgDaysCover, 1)} days cover`, "Coefficient of variation across SKU weekly demand.", (summary.demandVolatility || 0) <= 45 ? "good" : (summary.demandVolatility || 0) <= 90 ? "warning" : "bad")}
     </section>
 
+    <details class="card workspace-details"><summary>Model settings &amp; formulas <span>Assumptions, calculations, and action counts</span></summary>
     <section class="grid-2 analytics-section-grid">
       <article class="card">
         <p class="eyebrow">Formula library</p>
-        <h2 class="text-lg">What the backend is calculating</h2>
+        <h2 class="text-lg">Metric formulas</h2>
         <div class="formula-grid">${(data.formulas || []).map(formula => `<div class="formula-card">
           <strong>${esc(formula.name)}</strong>
           <p class="formula-equation">${esc(formula.equation || formula.expression || "")}</p>
@@ -2728,6 +2714,7 @@ function advancedAnalyticsPage() {
         </div>
       </article>
     </section>
+    </details>
 
     <article class="card">
       <div class="toolbar-spread">
@@ -2990,7 +2977,7 @@ function adminPage() {
       <article class="card">
         <p class="eyebrow">Team and roles</p>
         <h2 class="text-lg">Access control</h2>
-        <p class="muted admin-card-note">Who can view or manage LiquidityLink data for this workspace.</p>
+        <p class="muted admin-card-note">Who can view or manage LiquidityLens data for this workspace.</p>
         <div class="table-wrap"><table><thead><tr><th>User</th><th>Role</th><th>Email</th><th>Last login</th><th>Actions</th></tr></thead><tbody>${userRows}</tbody></table></div>
       </article>
       <article class="card">
@@ -3051,7 +3038,7 @@ function profilePage() {
         <div class="profile-avatar">${esc(initials)}</div>
         <div>
           <p class="eyebrow">Signed in as</p>
-          <h2 class="text-lg">${esc(`${user.firstName || ""} ${user.lastName || ""}`.trim() || "LiquidityLink user")}</h2>
+          <h2 class="text-lg">${esc(`${user.firstName || ""} ${user.lastName || ""}`.trim() || "LiquidityLens user")}</h2>
           <p class="muted">${esc(user.email || "")}</p>
         </div>
         <div class="account-facts">
@@ -3121,6 +3108,7 @@ function profilePage() {
 }
 
 function render() {
+  document.documentElement.dataset.surface = "";
   if (!state.authReady) {
     const loading = `<main class="auth-loading"><span class="spinner" aria-hidden="true"></span><span>Checking your session...</span></main>`;
     app.innerHTML = authRoutes.has(location.pathname) ? `<div class="marketing-site marketing-minimal auth-minimal">${loading}</div>` : loading;
@@ -3146,6 +3134,7 @@ function render() {
     return;
   }
   const views = { "/dashboard": dashboard, "/connect": connectPage, "/forecasts": forecastsPage, "/inventory": inventoryPage, "/analytics": advancedAnalyticsPage, "/marketplace": marketplacePage, "/social": socialSignalsPage, "/community": communityPage, "/admin": adminPage, "/reports": reportsPage, "/profile": profilePage };
+  document.documentElement.dataset.surface = "workspace";
   app.innerHTML = layout((views[state.path] || dashboard)());
   bind();
 }
@@ -3181,7 +3170,13 @@ function bind() {
   document.querySelector("[data-signout]")?.addEventListener("click", signOut);
   document.querySelector("[data-how]")?.addEventListener("click", openHow);
   document.querySelector("[data-menu]")?.addEventListener("click", () => { state.sidebarOpen = true; render(); });
-  document.querySelector("[data-close-sidebar]")?.addEventListener("click", () => { state.sidebarOpen = false; render(); });
+  document.querySelectorAll("[data-close-sidebar]").forEach(el => el.addEventListener("click", () => { state.sidebarOpen = false; render(); document.querySelector("[data-menu]")?.focus(); }));
+  document.querySelector(".workspace-shell")?.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !state.sidebarOpen) return;
+    state.sidebarOpen = false;
+    render();
+    document.querySelector("[data-menu]")?.focus();
+  });
   document.querySelector("[data-refresh]")?.addEventListener("click", refreshAnalysis);
   document.querySelector("[data-refresh-admin]")?.addEventListener("click", async () => {
     state.adminBusy = true;
@@ -3192,7 +3187,18 @@ function bind() {
     if (!state.enterpriseError) showToast("Admin data refreshed", "success");
   });
   document.querySelectorAll("[data-download]").forEach(el => el.addEventListener("click", downloadReport));
-  document.querySelector("[data-global-search]")?.addEventListener("input", e => { clearTimeout(window.llSearchTimer); window.llSearchTimer = setTimeout(() => { state.search = e.target.value; state.searchOpen = true; render(); }, 200); });
+  document.querySelector("[data-global-search]")?.addEventListener("input", e => {
+    clearTimeout(window.llSearchTimer);
+    window.llSearchTimer = setTimeout(() => {
+      const cursor = e.target.selectionStart;
+      state.search = e.target.value;
+      state.searchOpen = true;
+      render();
+      const input = document.querySelector("[data-global-search]");
+      input?.focus({ preventScroll: true });
+      if (input && cursor !== null) input.setSelectionRange(cursor, cursor);
+    }, 200);
+  });
   document.querySelector("[data-global-search]")?.addEventListener("keydown", e => { if (e.key === "Escape") { state.searchOpen = false; render(); } });
   document.querySelectorAll("[data-search-sku]").forEach(el => el.addEventListener("click", () => { state.highlightedSku = Number(el.dataset.searchSku); sessionStorage.setItem("ll_highlight_sku", state.highlightedSku); navigate("/inventory"); }));
   document.querySelector("[data-notifications]")?.addEventListener("click", () => { state.notificationsOpen = !state.notificationsOpen; render(); });
@@ -3245,7 +3251,15 @@ function bind() {
   document.querySelectorAll("[data-member-role]").forEach(el => el.addEventListener("change", () => updateMemberRole(el.dataset.memberRole, el.value)));
   document.querySelectorAll("[data-remove-member]").forEach(el => el.addEventListener("click", () => removeMember(el.dataset.removeMember, el.dataset.memberEmail)));
   document.querySelectorAll("[data-check]").forEach(el => el.addEventListener("click", () => runChecklist(el.dataset.check)));
-  document.querySelector("[data-inventory-search]")?.addEventListener("input", e => { state.inventoryFilter = e.target.value; state.inventoryPage = 1; render(); });
+  document.querySelector("[data-inventory-search]")?.addEventListener("input", e => {
+    const cursor = e.target.selectionStart;
+    state.inventoryFilter = e.target.value;
+    state.inventoryPage = 1;
+    render();
+    const input = document.querySelector("[data-inventory-search]");
+    input?.focus({ preventScroll: true });
+    if (input && cursor !== null) input.setSelectionRange(cursor, cursor);
+  });
   document.querySelector("[data-inventory-sort]")?.addEventListener("change", e => { state.inventorySort = e.target.value; state.inventoryPage = 1; render(); });
   const inventorySort = document.querySelector("[data-inventory-sort]");
   if (inventorySort) inventorySort.value = state.inventorySort;
@@ -3321,7 +3335,7 @@ async function loadLiveStatistics() {
     if (followerDetail) {
       followerDetail.textContent = stats.instagramFollowersSource === "instagram_graph_api"
         ? `Current follower count from ${companyLinks.instagram}. Updated ${new Date(stats.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`
-        : "Followers since the first LiquidityLink Instagram launch posts in July.";
+        : "Followers since the first LiquidityLens Instagram launch posts in July.";
     }
     if (status) {
       status.textContent = stats.instagramFollowersSource === "instagram_graph_api"
@@ -3414,7 +3428,7 @@ async function authStatus() {
   try {
     response = await fetch("/api/auth/status", { credentials: "same-origin" });
   } catch {
-    throw new Error("The authentication server is not reachable. Start the LiquidityLink backend and open http://localhost:4174.");
+    throw new Error("The authentication server is not reachable. Start the LiquidityLens backend and open http://localhost:4174.");
   }
   const contentType = response.headers.get("content-type") || "";
   const data = contentType.includes("application/json") ? await response.json().catch(() => ({})) : {};
@@ -3819,7 +3833,7 @@ async function handleAuthSubmit(e) {
   } catch (err) {
     state.authBusy = false;
     if (mode === "signup" && err.code === "EMAIL_EXISTS") {
-      goToAuth("signin", "That email already has a LiquidityLink account. Sign in instead, or use Forgot password if you need a reset link.");
+      goToAuth("signin", "That email already has a LiquidityLens account. Sign in instead, or use Forgot password if you need a reset link.");
       showToast("Account already exists. Use sign in.", "info");
       return;
     }
@@ -3982,7 +3996,7 @@ function parseSalesCsv(text) {
   if (indexes.sku < 0 && indexes.productName < 0) missing.push("sku or product name");
   if (missing.length) {
     const guidance = looksLikeShopifyProductExport
-      ? " This looks like a Shopify Products/Inventory CSV. For forecasts, upload Shopify Admin > Orders > Export CSV because LiquidityLink needs order dates and line item quantities."
+      ? " This looks like a Shopify Products/Inventory CSV. For forecasts, upload Shopify Admin > Orders > Export CSV because LiquidityLens needs order dates and line item quantities."
       : " Upload a Shopify Orders CSV or a sales CSV with SKU/product name, date, and quantity sold columns.";
     return {
       rows,
@@ -4451,7 +4465,7 @@ function sendMessage(e) {
     state.marketplaceBusy = false;
     const isDirectory = isDirectoryListing(state.selectedRetailer);
     state.messageSent = isDirectory
-      ? `Saved outreach note for ${retailer}. Use their listed website or phone for manual contact until they join LiquidityLink.`
+      ? `Saved outreach note for ${retailer}. Use their listed website or phone for manual contact until they join LiquidityLens.`
       : `Request sent to ${retailer}. They typically respond within 24 hours.`;
     render();
     showToast(isDirectory ? `Outreach note saved for ${retailer}.` : `Transaction request sent to ${retailer}.`, "success");
@@ -4612,7 +4626,7 @@ async function disableMfa() {
 }
 
 function openHow() {
-  modalRoot.innerHTML = `<div class="modal-overlay" data-modal-close><article class="modal-card" role="dialog" aria-modal="true"><button class="btn-icon modal-close" data-modal-x aria-label="Close">${icon("x")}</button><h2 class="text-xl">How LiquidityLink works</h2><ol class="steps"><li><div><strong>Connect your store</strong><p>Link your POS or ERP system in under 2 minutes using OAuth or API keys.</p></div></li><li><div><strong>Import your data</strong><p>LiquidityLink pulls your sales history, current inventory levels, and product catalog.</p></div></li><li><div><strong>Get your forecast</strong><p>ARIMA and XGBoost models generate an 8-week demand forecast blended into one ensemble output.</p></div></li><li><div><strong>Act on recommendations</strong><p>Each SKU gets a clear action: buy, sell, hold, or transfer, with quantities and urgency.</p></div></li><li><div><strong>Track your savings</strong><p>See recovered revenue, avoided stockouts, and reduced markdowns in the executive report.</p></div></li></ol></article></div>`;
+  modalRoot.innerHTML = `<div class="modal-overlay" data-modal-close><article class="modal-card" role="dialog" aria-modal="true"><button class="btn-icon modal-close" data-modal-x aria-label="Close">${icon("x")}</button><h2 class="text-xl">How LiquidityLens works</h2><ol class="steps"><li><div><strong>Connect your store</strong><p>Link your POS or ERP system in under 2 minutes using OAuth or API keys.</p></div></li><li><div><strong>Import your data</strong><p>LiquidityLens pulls your sales history, current inventory levels, and product catalog.</p></div></li><li><div><strong>Get your forecast</strong><p>ARIMA and XGBoost models generate an 8-week demand forecast blended into one ensemble output.</p></div></li><li><div><strong>Act on recommendations</strong><p>Each SKU gets a clear action: buy, sell, hold, or transfer, with quantities and urgency.</p></div></li><li><div><strong>Track your savings</strong><p>See recovered revenue, avoided stockouts, and reduced markdowns in the executive report.</p></div></li></ol></article></div>`;
   modalRoot.querySelector("[data-modal-close]").addEventListener("click", e => { if (e.target.dataset.modalClose !== undefined || e.target.closest("[data-modal-x]")) modalRoot.innerHTML = ""; });
 }
 
@@ -4627,7 +4641,7 @@ function downloadReport() {
       return counts;
     }, {});
     const csv = [
-      ["LiquidityLink Executive Report", new Date().toLocaleDateString("en-US", { day: "2-digit", month: "long", year: "numeric" })],
+      ["LiquidityLens Executive Report", new Date().toLocaleDateString("en-US", { day: "2-digit", month: "long", year: "numeric" })],
       [],
       ["Inventory Health Summary"],
       ...summaryRows,
@@ -4635,11 +4649,11 @@ function downloadReport() {
       ["Data Source", state.salesRecords.length ? `${state.salesRecords.length} synced sales rows` : "Starter sample data"],
       ["Inventory Source", state.inventoryItems.length ? `${state.inventoryItems.length} synced inventory items` : "Estimated from sample data"],
       ["SKU Action Summary", `Buy: ${actionCounts.buy || 0} SKUs`, `Sell: ${actionCounts.sell || 0} SKUs`, `Transfer: ${actionCounts.transfer || 0} SKUs`, `Hold: ${actionCounts.hold || 0} SKUs`],
-      ["Generated by LiquidityLink", "Confidential"],
+      ["Generated by LiquidityLens", "Confidential"],
     ].map(r => r.map(c => `"${String(c).replaceAll('"', '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = `LiquidityLink-Report-${iso}.csv`;
+    a.download = `LiquidityLens-Report-${iso}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
     state.reportBusy = false;
@@ -4773,7 +4787,7 @@ document.addEventListener("click", e => {
   if (!e.target.closest(".topbar-search") && state.searchOpen) { state.searchOpen = false; render(); }
 });
 
-document.documentElement.dataset.theme = localStorage.getItem("ll_theme") === "light" ? "light" : "dark";
+document.documentElement.dataset.theme = localStorage.getItem("ll_theme") === "dark" ? "dark" : "light";
 
 // Plain-text content editing: values are never interpreted as HTML.
 async function loadWebsiteCopy() {
