@@ -5159,17 +5159,17 @@ function renderShell(req) {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=48" />
-    <link rel="stylesheet" href="/marketing.css?v=48" />
-    <link rel="stylesheet" href="/workspace.css?v=48" />
-    <link rel="stylesheet" href="/design-system.css?v=48" />
+    <link rel="stylesheet" href="/styles.css?v=49" />
+    <link rel="stylesheet" href="/marketing.css?v=49" />
+    <link rel="stylesheet" href="/workspace.css?v=49" />
+    <link rel="stylesheet" href="/design-system.css?v=49" />
     ${structuredData}
   </head>
   <body>
     <div id="toastRoot" class="toast-container" aria-live="polite"></div>
     <div id="modalRoot"></div>
     <div id="app"><main class="ssr-fallback"><h1>${htmlAttr(title.split(" | ")[0])}</h1><p>${htmlAttr(description)}</p><ul><li>SKU-level demand forecasts</li><li>Stockout and overstock risk signals</li><li>Transfer marketplace and executive reports</li></ul></main></div>
-    <script src="/app.js?v=48"></script>
+    <script src="/app.js?v=49"></script>
   </body>
 </html>`;
 }
@@ -5230,7 +5230,7 @@ app.get("*", asyncRoute(async (req, res) => {
     const user = result.rows[0];
     if (!user) return res.redirect(302, signIn);
     if (!user.email_verified || normalizeEmail(user.email) !== demoRequestOwnerEmail) {
-      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=48"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
+      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=49"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
     }
   }
   if (publicSeoPaths.includes(req.path) && req.query.edit !== "1") {

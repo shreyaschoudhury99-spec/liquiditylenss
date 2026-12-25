@@ -290,3 +290,7 @@ html[data-surface="workspace"] .workspace-shell .connection-card :is(p,.badge) {
 .workspace-shell :is(.forecast-summary,.model-diagnostics-grid,.abc-grid) > :is(.card,.model-card), .workspace-shell :is(.connection-status-grid,.social-provider-grid) .connection-card { padding: 24px 0; border: 0; border-top: 1px solid var(--ll-divider); border-radius: 0; background: transparent; box-shadow: none; }
 .workspace-shell .model-card--active { background-image: none; }
 .workspace-shell .connection-card.selected { border-top-color: var(--ll-accent); }
+/* Keep the authored headline break and the traction row visually open. */
+.marketing-site.marketing-minimal .marketing-hero h1 { max-width: none; }
+html[data-theme] .marketing-site.marketing-minimal .traction-band { background: transparent; border: 0; border-top: 1px solid var(--ll-divider); border-radius: 0; box-shadow: none; }
+html[data-theme] .marketing-site.marketing-minimal .traction-meta { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }

@@ -41,7 +41,7 @@ for (const route of routes) {
   if (!rendered.includes('marketing-main')) throw new Error(`Public page did not render: ${route}`);
   let html = vm.runInContext('renderShell({ path: currentRoute })', context);
   html = html.replace(/<div id="app">[\s\S]*?<\/div>\s*<script src="\/app\.js\?v=\d+"><\/script>/,
-    () => `<div id="app">${rendered}</div>\n<script src="/public-config.js"></script>\n<script src="/app.js?v=48"></script>`);
+    () => `<div id="app">${rendered}</div>\n<script src="/public-config.js"></script>\n<script src="/app.js?v=49"></script>`);
   // Keep app access on its existing origin, and expose the owner editor there.
   html = html.replace(/href="\/(login|dashboard|connect|forecasts|inventory|analytics|marketplace|social|community|admin|reports|profile)(\?[^"]*)?"/g,
     (_match, routeName, query = '') => `href="${appOrigin}/${routeName}${query}"`);
