@@ -11,6 +11,7 @@ import { Pool } from "pg";
 import sgMail from "@sendgrid/mail";
 import { createShopifyTokenManager, shopifyTokenFields, isShopifyLegacyTokenError } from "./integrations/shopify-tokens.mjs";
 
+import { validateDemoRequest, minimizePlanningRow, transactionalEmail, CONTACT_NOTICE_VERSION } from "./integrations/privacy-controls.mjs";
 import { websiteContentUpdates } from "./integrations/website-design.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -34,6 +35,7 @@ const instagramFallbackFollowers = process.env.INSTAGRAM_FOLLOWERS_FALLBACK || "
 let liveStatsCache = { expiresAt: 0, data: null };
 
 if (process.env.SENDGRID_API_KEY) sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+const sendTransactionalMail = payload => sgMail.send(transactionalEmail(payload));
 
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "5mb" }));
@@ -89,6 +91,7 @@ async function ensureSchema() {
     user_agent TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`);
+  await pool.query("ALTER TABLE demo_requests ADD COLUMN IF NOT EXISTS contact_consent_at TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS consent_version TEXT");
   await pool.query("CREATE INDEX IF NOT EXISTS demo_requests_created_idx ON demo_requests (created_at DESC)");
   await pool.query(`CREATE TABLE IF NOT EXISTS refresh_tokens (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -695,7 +698,7 @@ function maskedDestination(value, method) {
 async function sendMfaCode({ method, destination, code }) {
   if (method === "email") {
     if (process.env.SENDGRID_API_KEY && process.env.SENDGRID_FROM_EMAIL) {
-      await sgMail.send({
+      await sendTransactionalMail({
         to: destination,
         from: process.env.SENDGRID_FROM_EMAIL,
         subject: "Your LiquidityLens verification code",
@@ -3169,18 +3172,11 @@ app.post("/api/auth/signup", authLimiter, asyncRoute(async (req, res) => {
 }));
 
 app.post("/api/demo-request", demoLimiter, asyncRoute(async (req, res) => {
-  const email = normalizeEmail(req.body.email);
-  const company = String(req.body.company || "").trim();
-  const stores = String(req.body.stores || "").trim();
-  const goal = String(req.body.goal || "").trim();
-  const honeypot = String(req.body.website || "").trim();
+  if (String(req.body.website || '').trim()) return res.json({ok:true});
+  const checked = validateDemoRequest(req.body);
+  if (checked.error) return error(res,400,checked.error,checked.code);
+  const {email, company, stores, goal} = checked.data;
   const submittedAt = new Date();
-
-  if (honeypot) return res.json({ ok: true });
-  if (!isValidEmail(email)) return error(res, 400, "Enter a valid work email.", "INVALID_EMAIL");
-  if (!company) return error(res, 400, "Company is required.", "COMPANY_REQUIRED");
-  if (!stores) return error(res, 400, "Store count is required.", "STORES_REQUIRED");
-  if (!goal) return error(res, 400, "Tell us what you want to improve.", "GOAL_REQUIRED");
 
   const lines = [
     "New LiquidityLens demo request",
@@ -3190,14 +3186,12 @@ app.post("/api/demo-request", demoLimiter, asyncRoute(async (req, res) => {
     `Store count: ${stores}`,
     `Goal: ${goal}`,
     `Submitted at: ${submittedAt.toISOString()}`,
-    `IP: ${req.ip || "unknown"}`,
-    `User agent: ${req.get("user-agent") || "unknown"}`,
   ];
   const storedRequest = await pool.query(
-    `INSERT INTO demo_requests (email, company, stores, goal, email_delivery, ip_address, user_agent)
+    `INSERT INTO demo_requests (email, company, stores, goal, email_delivery, contact_consent_at, consent_version)
      VALUES ($1, $2, $3, $4, 'pending', $5, $6)
      RETURNING id`,
-    [email, company, stores, goal, req.ip || "", req.get("user-agent") || ""]
+    [email, company, stores, goal, submittedAt, CONTACT_NOTICE_VERSION]
   );
   const demoRequestId = storedRequest.rows[0].id;
   const emailPayload = {
@@ -3212,28 +3206,24 @@ app.post("/api/demo-request", demoLimiter, asyncRoute(async (req, res) => {
       ["Store count", stores],
       ["Goal", goal],
       ["Submitted at", submittedAt.toISOString()],
-      ["IP", req.ip || "unknown"],
-      ["User agent", req.get("user-agent") || "unknown"],
     ].map(([label, value]) => `<tr><th align="left" style="padding:6px 12px 6px 0;">${label}</th><td style="padding:6px 0;">${String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char])}</td></tr>`).join("")}</table>`,
   };
 
   if (!process.env.SENDGRID_API_KEY || !process.env.SENDGRID_FROM_EMAIL) {
     await pool.query("UPDATE demo_requests SET email_delivery = 'not_configured' WHERE id = $1", [demoRequestId]);
-    console.warn(`Demo request received without email delivery configured. Forward to ${demoRequestInbox}:\n${lines.join("\n")}`);
+    console.warn("Demo request stored; email delivery is not configured.", {requestId:demoRequestId});
     return res.json({ ok: true, emailDelivery: "not_configured" });
   }
 
   try {
-    await sgMail.send(emailPayload);
+    await sendTransactionalMail(emailPayload);
     await pool.query("UPDATE demo_requests SET email_delivery = 'sent' WHERE id = $1", [demoRequestId]);
     return res.json({ ok: true, emailDelivery: "sent" });
   } catch (err) {
     await pool.query("UPDATE demo_requests SET email_delivery = 'failed' WHERE id = $1", [demoRequestId]);
     console.error("SendGrid demo request delivery failed. Request was accepted for manual follow-up.", {
-      message: err.message,
       code: err.code,
-      response: err.response?.body,
-      demoRequest: { email, company, stores, goal, submittedAt: submittedAt.toISOString() },
+      requestId: demoRequestId,
     });
     return res.json({ ok: true, emailDelivery: "failed" });
   }
@@ -3483,7 +3473,7 @@ app.post("/api/auth/forgot-password", authLimiter, asyncRoute(async (req, res) =
       [user.id, hashToken(token), new Date(Date.now() + resetTokenMs)]
     );
     if (process.env.SENDGRID_API_KEY && process.env.SENDGRID_FROM_EMAIL) {
-      await sgMail.send({
+      await sendTransactionalMail({
         to: user.email,
         from: process.env.SENDGRID_FROM_EMAIL,
         subject: "Reset your LiquidityLens password",
@@ -3619,7 +3609,7 @@ app.post("/api/planning/import/preview", authUser, asyncRoute(async (req, res) =
       if (!Number.isFinite(Number(row.on_hand || row.current_quantity))) issue.push("On-hand quantity must be numeric.");
     }
     if (issue.length) errors.push({ row: index + 1, errors: issue });
-    else accepted.push(row);
+    else accepted.push(minimizePlanningRow(row));
   });
   const batch = await pool.query(
     `INSERT INTO planning_import_batches (user_id, entity_type, file_name, preview_payload, error_payload, status)
@@ -3845,7 +3835,7 @@ app.post("/api/users", authUser, asyncRoute(async (req, res) => {
   let inviteDelivery = "not_configured";
   if (process.env.SENDGRID_API_KEY && process.env.SENDGRID_FROM_EMAIL) {
     try {
-      await sgMail.send({
+      await sendTransactionalMail({
         to: email,
         from: process.env.SENDGRID_FROM_EMAIL,
         replyTo: demoRequestInbox,
@@ -5156,20 +5146,17 @@ function renderShell(req) {
     <meta name="google-site-verification" content="hACdu8dNNbQ3uvcgqv4Hux00TU1oxYM8nw8RiBgEoj0" />
     <link rel="canonical" href="${htmlAttr(canonical)}" />
     <link rel="icon" href="/assets/liquiditylink-logo.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=49" />
-    <link rel="stylesheet" href="/marketing.css?v=49" />
-    <link rel="stylesheet" href="/workspace.css?v=49" />
-    <link rel="stylesheet" href="/design-system.css?v=49" />
+    <link rel="stylesheet" href="/styles.css?v=50" />
+    <link rel="stylesheet" href="/marketing.css?v=50" />
+    <link rel="stylesheet" href="/workspace.css?v=50" />
+    <link rel="stylesheet" href="/design-system.css?v=50" />
     ${structuredData}
   </head>
   <body>
     <div id="toastRoot" class="toast-container" aria-live="polite"></div>
     <div id="modalRoot"></div>
     <div id="app"><main class="ssr-fallback"><h1>${htmlAttr(title.split(" | ")[0])}</h1><p>${htmlAttr(description)}</p><ul><li>SKU-level demand forecasts</li><li>Stockout and overstock risk signals</li><li>Transfer marketplace and executive reports</li></ul></main></div>
-    <script src="/app.js?v=49"></script>
+    <script src="/app.js?v=50"></script>
   </body>
 </html>`;
 }
@@ -5230,7 +5217,7 @@ app.get("*", asyncRoute(async (req, res) => {
     const user = result.rows[0];
     if (!user) return res.redirect(302, signIn);
     if (!user.email_verified || normalizeEmail(user.email) !== demoRequestOwnerEmail) {
-      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=49"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
+      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=50"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
     }
   }
   if (publicSeoPaths.includes(req.path) && req.query.edit !== "1") {

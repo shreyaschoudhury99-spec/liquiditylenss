@@ -115,7 +115,7 @@ const companyLinks = {
 
 const juneJulyMetrics = [
   { key: "instagramFollowers", value: "350", label: "Instagram followers", detail: "Followers since the first LiquidityLens Instagram launch posts in July." },
-  { key: "retailers", value: "5", label: "Local retailers connected", detail: "Retailers ready to kick-start the pilot program." },
+  { key: "retailers", value: "5", label: "Retailers in launch snapshot", detail: "Historical launch figure; not a count of paying customers." },
   { key: "interns", value: "12", label: "Interns recruited", detail: "Supporting outreach, marketing, website development, and business administration." },
   { key: "linkedinImpressions", value: "500+", label: "LinkedIn impressions", detail: "Since the company page was created on 7/22." },
 ];
@@ -154,7 +154,7 @@ const enterpriseFaqs = [
   ["Can executives trust the numbers?", "Every forecast is tied back to observed demand, inventory position, model confidence, and the business rule used to produce the recommendation."],
   ["What integrations are supported?", "CSV upload, Shopify, Clover, and Square are the current connection paths. The architecture is ready for ERPs, data warehouses, and private APIs."],
   ["How do pilots work?", "We define a target outcome, connect a limited data set, measure forecast accuracy and working-capital impact, then present an executive readout with expansion options."],
-  ["What about data security?", "The product uses server-side secrets, authenticated sessions, access controls, and audit-oriented operational pages. Enterprise SSO, SOC 2 readiness, and custom retention policies can be added for larger deployments."],
+  ["What about data security?", "The product uses server-side secrets, authenticated sessions, access controls, and audit-oriented operational pages. Any additional security requirements must be agreed separately; no SOC 2 certification is claimed."],
   ["How is LiquidityLens different from a BI dashboard?", "BI tools explain what already happened. LiquidityLens turns inventory data into forward-looking decisions, ranked risks, and replenishment actions."],
 ];
 
@@ -260,7 +260,7 @@ let state = {
   marketplaceBusinessQuery: "",
   marketplaceCityFilter: "",
   marketplaceStateFilter: "",
-  marketplaceLocation: localStorage.getItem("ll_marketplace_location") || "",
+  marketplaceLocation: sessionStorage.getItem("ll_marketplace_location") || "",
   marketplaceListings: [],
   marketplaceOrigin: null,
   marketplaceDirectoryNote: "",
@@ -664,7 +664,7 @@ function modelDiagnostics(chartData, products) {
 }
 
 function modelDiagnosticsGrid(chartData, products) {
-  return `<section class="model-diagnostics-grid">
+  return `<p class="model-disclosure">Connected planning uses Holt smoothing. Other model labels are comparison views, not independently fitted ARIMA or XGBoost outputs. Risk indicators are not calibrated probabilities.</p><section class="model-diagnostics-grid">
     ${modelDiagnostics(chartData, products).map((model, index) => `<article class="model-card ${index === 4 ? "model-card--active" : ""}">
       <div><p class="eyebrow">${esc(model.name)}</p><strong>${esc(model.value)}</strong></div>
       <span>${esc(model.confidence)}</span>
@@ -945,7 +945,7 @@ function socialLinkStrip() {
 
 function tractionBand({ eyebrow = "Our community", title = "Growing alongside retailers.", live = false } = {}) {
   return `<section class="traction-band" aria-label="${attr(eyebrow)}"${live ? " data-live-statistics" : ""}>
-    <div class="traction-heading"><h2>${esc(title)}</h2>${live ? '<p class="traction-meta" data-live-stat-status>July launch traction snapshot.</p>' : ""}</div>
+    <div class="traction-heading"><h2>${esc(title)}</h2>${live ? '<p class="traction-meta" data-live-stat-status>Historical launch snapshot supplied by the team; not independently verified.</p>' : ""}</div>
     <dl class="traction-grid">${juneJulyMetrics.map(item => `<div class="traction-stat"><dt>${esc(item.label)}</dt><dd${live ? ` data-live-stat-value="${attr(item.key)}"` : ""}>${esc(item.value)}</dd><dd class="traction-stat-detail"${live ? ` data-live-stat-detail="${attr(item.key)}"` : ""}>${esc(item.detail)}</dd></div>`).join("")}</dl>
     ${socialLinkStrip()}
   </section>`;
@@ -1172,7 +1172,7 @@ function seoLandingPage(pathname) {
 
 function productFrame(title, art, caption = "", extraClass = "") {
   return `<figure class="product-frame ${extraClass}">
-    <div class="browser-chrome"><span></span><span></span><span></span><em>${esc(title)}</em></div>
+    <div class="browser-chrome"><span></span><span></span><span></span><em>${esc(title)} · Sample data</em></div>
     <div class="product-frame-art">${art}</div>
     ${caption ? `<figcaption>${esc(caption)}</figcaption>` : ""}
   </figure>`;
@@ -1329,7 +1329,7 @@ function cleanForecastVisual() {
   ];
   const active = models.some(([key]) => key === state.marketingForecastModel) ? state.marketingForecastModel : "ensemble";
   return `<div class="clean-forecast-visual">
-    <div class="chart-label"><strong>Forecast lab</strong><span>baseline, boosted trees, and ensemble</span></div>
+    <div class="chart-label"><strong>Forecast lab</strong><span>Illustrative model examples</span></div>
     ${forecastMockup(active)}
     <div class="model-pill-row">${models.map(([key, label]) => `<button class="${key === active ? "active" : ""}" data-forecast-model="${key}" type="button">${esc(label)}</button>`).join("")}</div>
   </div>`;
@@ -1624,11 +1624,11 @@ function securityPage() {
 function integrationsPage() {
   return `${pageHero("Integrations", "Start with the data you have.", "Bring sales and stock records into one inventory review.", "", "integrations")}
   <section class="integration-list" aria-label="Available connections">
-    <article><div class="integration-identity"><img src="/assets/shopify.svg" alt="" width="40" height="44"><h2>Shopify</h2></div><p>Bring products, recent orders, location stock, and available costs into your workspace.</p><a class="text-link" href="/connect" data-route="/connect">Connect Shopify</a></article>
-    <article><div class="integration-identity"><img class="clover-logo" src="/assets/clover.svg" alt="Clover" width="128" height="40"><h2 class="sr-only">Clover</h2></div><p>Connect merchant items, orders, and inventory with your account permissions.</p><a class="text-link" href="/connect" data-route="/connect">Connect Clover</a></article>
+    <article><div class="integration-identity"><a href="https://www.shopify.com/" target="_blank" rel="noreferrer" aria-label="Shopify website"><img src="/assets/shopify.svg" alt="Shopify" width="40" height="44"></a><h2>Shopify</h2></div><p>Bring products, recent orders, location stock, and available costs into your workspace.</p><a class="text-link" href="/connect" data-route="/connect">Connect Shopify</a></article>
+    <article><div class="integration-identity"><h2>Clover</h2></div><p>Connect merchant items, orders, and inventory with your account permissions.</p><a class="text-link" href="/connect" data-route="/connect">Connect Clover</a></article>
     <article><div class="integration-identity"><span class="csv-symbol" aria-hidden="true">${icon("file-text")}</span><h2>CSV import</h2></div><p>Upload exported sales history and current stock, with consistent SKUs, dates, and locations.</p><a class="text-link" href="/connect" data-route="/connect">Import a CSV</a></article>
   </section>
-  <section class="compact-faq" aria-labelledby="integration-notes-title"><div><p class="eyebrow">Connection notes</p><h2 id="integration-notes-title">Know what’s included.</h2></div><div class="marketing-faq">
+  <p class="integration-brand-note">Shopify and Clover are third-party products. References identify connection options and do not imply sponsorship or endorsement.</p><section class="compact-faq" aria-labelledby="integration-notes-title"><div><p class="eyebrow">Connection notes</p><h2 id="integration-notes-title">Know what’s included.</h2></div><div class="marketing-faq">
     <details id="shopify-inventory-integration"><summary>Shopify setup and current limits</summary><p>Open Connect Store in LiquidityLens and enter your .myshopify.com domain. Authorize read-only product, order, inventory, and location access. Click Sync now and check the successful timestamp and imported counts against your store.</p><p>Sync is manual and currently reads up to 250 orders and 250 products, without pagination. Standard order access covers the latest 60 days. The connector does not change Shopify stock, prices, or orders. Thin history, missing costs, or duplicate SKUs can limit forecast usefulness.</p></details>
     <details><summary>Other systems and private inventory</summary><p>Square is planned. For now, use a CSV export. ERP, warehouse, and private API connections require agreed scope before a pilot. Public business listings support outreach; private retailer inventory requires the retailer’s authorization.</p></details>
   </div></section>`;
@@ -1653,10 +1653,12 @@ function bookDemoPage() {
   <section class="marketing-demo-grid">
     <form class="marketing-form" data-demo-form>
       <input class="hidden" name="website" tabindex="-1" autocomplete="off" />
-      <label>Work email<input class="input" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /></label>
-      <label>Company<input class="input" name="company" required autocomplete="organization" placeholder="Company name" /></label>
-      <label>Number of stores<select class="input" name="stores" required><option value="">Select a range</option><option>1-5 stores</option><option>5-50 stores</option><option>50+ stores</option><option>Enterprise network</option></select></label>
-      <label>What would you like to improve?<textarea class="input" name="goal" rows="3" required placeholder="For example, fewer stockouts or less excess stock."></textarea></label>
+      <label>Work email<input class="input" name="email" type="email" maxlength="254" required autocomplete="email" placeholder="you@company.com" /></label>
+      <label>Company (optional)<input class="input" name="company" maxlength="200" autocomplete="organization" placeholder="Company name" /></label>
+      <label>Number of stores (optional)<select class="input" name="stores"><option value="">Select a range</option><option>1-5 stores</option><option>5-50 stores</option><option>50+ stores</option><option>Enterprise network</option></select></label>
+      <label>What would you like to improve?<textarea class="input" name="goal" rows="3" maxlength="2000" required placeholder="For example, fewer stockouts or less excess stock."></textarea></label>
+      <p class="form-data-note">Use business information only. Do not include customer records, payment details, passwords, or other sensitive data.</p>
+      <label class="form-consent"><input type="checkbox" name="contactConsent" required /><span>I agree to be contacted about this demo request. My details will be used to respond, not added to a marketing list.</span></label>
       <button class="btn-primary" type="submit" ${state.demoBusy ? "disabled" : ""}>${state.demoBusy ? spinner("Sending...") : "Request a demo"}</button>
       ${state.demoMessage ? `<p role="status" class="form-status form-status--${esc(state.demoMessageType)}">${esc(state.demoMessage)}</p>` : ""}
     </form>
@@ -1714,8 +1716,7 @@ function authForm(mode) {
         <div class="field"><label for="firstName">First name</label><input id="firstName" class="input${authInputClass("firstName")}" name="firstName" autocomplete="given-name" />${authInlineError("firstName")}</div>
         <div class="field"><label for="lastName">Last name</label><input id="lastName" class="input${authInputClass("lastName")}" name="lastName" autocomplete="family-name" />${authInlineError("lastName")}</div>
       </div>
-      <div class="field"><label for="signupCompany">Company</label><input id="signupCompany" class="input" name="company" autocomplete="organization" /></div>
-      <div class="field"><label for="signupEmail">Work email</label><input id="signupEmail" class="input${authInputClass("email")}" name="email" type="email" autocomplete="email" />${authInlineError("email")}</div>
+            <div class="field"><label for="signupEmail">Work email</label><input id="signupEmail" class="input${authInputClass("email")}" name="email" type="email" autocomplete="email" />${authInlineError("email")}</div>
       ${passwordField("signupPassword", "password", "Password", "new-password")}
       ${passwordField("confirmPassword", "confirmPassword", "Confirm password", "new-password")}
       <p class="password-policy">Minimum 8 characters with uppercase, number, and special character.</p>
@@ -1775,41 +1776,30 @@ function forecastMockup(activeModel = "ensemble") {
   const active = models[activeModel] ? activeModel : "ensemble";
   const baseline = models.arima;
   const selected = models[active];
-  const w = 520, h = 230;
-  const pad = { l: 44, r: 24, t: 54, b: 34 };
+  const w = 520;
   const allValues = [...baseline.values, ...selected.values];
-  const min = Math.max(0, Math.min(...allValues) - 18);
-  const max = Math.max(...allValues) + 24;
-  const x = index => pad.l + index * ((w - pad.l - pad.r) / 7);
-  const y = value => h - pad.b - ((value - min) / (max - min)) * (h - pad.t - pad.b);
-  const pathFor = values => values.map((value, index) => `${index ? "L" : "M"}${x(index)},${y(value)}`).join(" ");
   const bandTop = selected.values.map(value => Math.round(value * 1.1));
   const bandBottom = selected.values.map(value => Math.round(value * 0.9));
-  const area = `${bandTop.map((value, index) => `${index ? "L" : "M"}${x(index)},${y(value)}`).join(" ")} ${[...bandBottom].reverse().map((value, reverseIndex) => `L${x(7 - reverseIndex)},${y(value)}`).join(" ")} Z`;
-  const points = selected.values.map((value, index) => {
-    const tip = `<strong>Wk ${index + 1} · ${selected.label}</strong><span>Projected demand: ${fmt(value)}K units</span><span>${selected.note}</span><span>Confidence band: ${fmt(Math.round(value * 0.9))}K-${fmt(Math.round(value * 1.1))}K</span>`;
-    return `<g class="chart-point" tabindex="0" data-chart-tip="${attr(tip)}"><circle cx="${x(index)}" cy="${y(value)}" r="13" fill="var(--bg-base)" opacity="0.001"/><circle cx="${x(index)}" cy="${y(value)}" r="${index === 5 ? 8 : 4}" fill="${selected.color}"/></g>`;
-  }).join("");
-  return `<svg class="forecast-mockup-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${attr(`${selected.label} forecast chart demo`)}">
-    <rect width="${w}" height="${h}" rx="8" fill="var(--bg-elevated)"/>
-    <text x="${pad.l}" y="28" fill="var(--text-primary)" font-weight="700">8-week demand forecast</text>
-    <text x="${pad.l}" y="46" fill="var(--text-muted)">${selected.label} · ${selected.note}</text>
-    ${[0, 1, 2, 3].map(i => {
-      const gy = pad.t + i * 38;
-      const value = Math.round(max - ((max - min) * i) / 3);
-      return `<line x1="${pad.l}" x2="${w - pad.r}" y1="${gy}" y2="${gy}" class="chart-grid"/><text x="14" y="${gy + 4}" fill="var(--text-muted)">${value}</text>`;
-    }).join("")}
-    <path d="${area}" fill="var(--accent-dim)" opacity=".55"/>
-    ${active !== "arima" ? `<path d="${pathFor(baseline.values)}" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round" opacity=".58"/>` : ""}
-    <path d="${pathFor(selected.values)}" fill="none" stroke="${selected.color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    ${points}
-    <rect x="${w - 182}" y="16" width="150" height="44" rx="7" fill="var(--bg-surface)" stroke="var(--border-default)"/>
-    <text x="${w - 168}" y="36" fill="var(--text-primary)">Wk 6: ${fmt(selected.values[5])}K</text>
-    <text x="${w - 168}" y="52" fill="var(--text-muted)">${active === "arima" ? "baseline model" : `${selected.values[5] - baseline.values[5] >= 0 ? "+" : ""}${fmt(selected.values[5] - baseline.values[5])}K vs ARIMA`}</text>
-    ${[0, 2, 4, 7].map(index => `<text x="${x(index)}" y="${h - 11}" text-anchor="middle" fill="var(--text-muted)">W${index + 1}</text>`).join("")}
-    <circle cx="${pad.l}" cy="${h - 22}" r="4" fill="${selected.color}"/><text x="${pad.l + 10}" y="${h - 18}" fill="var(--text-muted)">${selected.label}</text>
-    ${active !== "arima" ? `<circle cx="${pad.l + 128}" cy="${h - 22}" r="4" fill="var(--text-muted)"/><text x="${pad.l + 138}" y="${h - 18}" fill="var(--text-muted)">ARIMA</text>` : ""}
-  </svg>`;
+  const plotHeight = 244;
+  const chartPad = { l: 48, r: 24, t: 16, b: 36 };
+  const chartMin = 0;
+  const chartMax = Math.ceil(Math.max(...allValues, ...bandTop) / 50) * 50;
+  const px = index => chartPad.l + index * ((w - chartPad.l - chartPad.r) / 7);
+  const py = value => plotHeight - chartPad.b - ((value - chartMin) / (chartMax - chartMin)) * (plotHeight - chartPad.t - chartPad.b);
+  const plotPath = values => values.map((value,index) => `${index ? 'L' : 'M'}${px(index)},${py(value)}`).join(' ');
+  const plotArea = `${bandTop.map((value,index) => `${index ? 'L' : 'M'}${px(index)},${py(value)}`).join(' ')} ${[...bandBottom].reverse().map((value,index) => `L${px(7-index)},${py(value)}`).join(' ')} Z`;
+  return `<figure class="forecast-demo" aria-label="Illustrative ${attr(selected.label)} forecast">
+    <figcaption><div><strong>8-week demand forecast</strong><span>${esc(selected.label)} · Illustrative model comparison</span></div><p class="demo-readout">Wk 6: ${fmt(selected.values[5])}K<br><span>${active === 'arima' ? 'Baseline example' : `${selected.values[5]-baseline.values[5]>=0?'+':''}${fmt(selected.values[5]-baseline.values[5])}K vs ARIMA example`}</span></p></figcaption>
+    <div class="forecast-demo-scroll" role="region" aria-label="Scrollable sample forecast chart" tabindex="0"><svg class="forecast-mockup-svg" viewBox="0 0 ${w} ${plotHeight}" role="img" aria-label="${attr(selected.label)} sample forecast, weeks 1 to 8"><title>${esc(selected.label)} sample forecast</title><desc>Synthetic model comparison, not retailer results or independently fitted model output.</desc>
+      ${Array.from({length: chartMax / 50 + 1}, (_, i) => i * 50).map(value=>{return `<line class="chart-grid" x1="${chartPad.l}" x2="${w-chartPad.r}" y1="${py(value)}" y2="${py(value)}"/><text x="${chartPad.l-8}" y="${py(value)+4}" text-anchor="end" fill="var(--text-muted)">${fmtDecimal(value,1)}</text>`;}).join('')}
+      <path d="${plotArea}" fill="var(--accent)" opacity=".12" stroke="none"/>
+      ${active!=='arima'?`<path d="${plotPath(baseline.values)}" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="5 6"/>`:''}
+      <path d="${plotPath(selected.values)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+      ${selected.values.map((value,index)=>`<g class="chart-point" tabindex="0" data-chart-tip="${attr(`<strong>Wk ${index+1} · ${selected.label}</strong><span>Sample demand: ${fmt(value)}K units</span>`)}" aria-label="Week ${index+1}, ${fmt(value)} thousand sample units"><circle cx="${px(index)}" cy="${py(value)}" r="12" fill="transparent"/><circle cx="${px(index)}" cy="${py(value)}" r="4" fill="var(--accent)"/></g>`).join('')}
+      ${[0,2,4,7].map(index=>`<text x="${px(index)}" y="${plotHeight-9}" text-anchor="middle" fill="var(--text-muted)">W${index+1}</text>`).join('')}
+    </svg></div>
+    <div class="demo-legend"><span><i></i>${esc(selected.label)}</span>${active!=='arima'?'<span><i class="baseline"></i>ARIMA example</span>':''}<span>Sample data</span></div>
+  </figure>`;
 }
 
 function inventoryMockup() {
@@ -1841,7 +1831,7 @@ function marketplaceMockup() {
     ${[[252,122,"var(--accent)","Northstar"],[352,76,"var(--green)","38 mi"],[168,156,"var(--blue)","22 mi"],[410,155,"var(--yellow)","14 mi"]].map(([x,y,color,label]) => `<circle cx="${x}" cy="${y}" r="23" fill="${color}" opacity=".18"/><circle cx="${x}" cy="${y}" r="10" fill="${color}"/><text x="${x + 19}" y="${y - 13}" fill="var(--text-primary)">${label}</text>`).join("")}
     <rect x="290" y="158" width="158" height="45" rx="6" fill="var(--bg-surface)" stroke="var(--border-default)"/>
     <text x="305" y="178" fill="var(--text-primary)">Transfer match</text>
-    <text x="305" y="194" fill="var(--text-muted)">$48.2K savings</text>
+    <text x="305" y="194" fill="var(--text-muted)">Illustrative example</text>
   </svg>`;
 }
 
@@ -2168,17 +2158,11 @@ function forecastsPage() {
     : state.inventoryItems.length
       ? `${products.length} analyzed SKUs from ${state.inventoryItems.length} Shopify inventory records. Sync orders or upload CSV history to enable demand forecasts.`
     : "Starter sample forecast. Connect Shopify or upload CSV for store-specific output.";
-  const modelNotes = state.salesRecords.length
-    ? accordion("ARIMA", "Observed baseline", ["Uses synced Shopify order quantities grouped by SKU", "Calculates observed weekly demand from available order history", "Output: conservative demand baseline until more history is available"], "Shopify orders", "Weekly baseline")
-      + accordion("Holt trend", "Sparse-history stabilizer", ["Smooths weekly demand when Shopify history is short", "Prevents a one-order spike from becoming the whole forecast", "Output: trend-safe weekly demand path"], "Recent weekly units", "Trend forecast")
-      + accordion("XGBoost", "Inventory-adjusted forecast", ["Uses synced Shopify inventory on hand and variant prices", "Compares 8-week demand against current stock", "Output: demand adjustment for buy, hold, sell, or transfer recommendations"], "Sales + inventory", "Adjusted demand")
-      + accordion("Monte Carlo", "Demand stress test", ["Simulates upside and downside demand scenarios from the confidence band", "Highlights stockout and overstock exposure under uncertainty", "Output: risk-band width and confidence penalty"], "Forecast band", "Risk distribution")
-      + accordion("Ensemble", "Operational forecast", ["Blends the baseline demand forecast with inventory-adjusted signals", "Uses a wider confidence band while synced order history is limited", "Output: final forecast and SKU action recommendation"], "ARIMA + XGBoost", "Forecast + action")
-    : accordion("ARIMA", "Demand baseline", ["Uses 24 months of daily sales data to detect seasonality", "Removes trend to isolate repeatable demand cycles", "Output: weekly baseline forecast ±8% confidence band"], "Daily sales", "Weekly baseline")
-      + accordion("Holt trend", "Trend smoothing", ["Responds to recent movement without overreacting to one week", "Works as a fallback for short product histories", "Output: smoothed demand trajectory"], "Weekly units", "Trend forecast")
-      + accordion("XGBoost", "Signal adjustment", ["Uses promotions, holidays, stock levels, and regional signals", "Ranks demand drivers by predictive lift", "Output: demand-adjusted forecast"], "Sales + external signals", "Adjusted demand")
-      + accordion("Monte Carlo", "Risk simulation", ["Samples demand around the forecast confidence interval", "Quantifies stockout probability and excess exposure", "Output: risk distribution for planning"], "Forecast range", "Scenario risk")
-      + accordion("Ensemble", "Operational forecast", ["Blends statistical baseline with ML adjustment", "Weights models by recent forecast error", "Output: SKU action recommendations"], "ARIMA + XGBoost", "Buy, sell, hold, transfer");
+  const modelNotes = accordion("Holt trend", "Planning forecast", ["Connected planning currently uses Holt smoothing of weekly sales quantities", "Sparse history may use category assumptions; review data-quality notices", "Forecasts are estimates and require validation against actual sales"], "Weekly quantities", "Planning estimate")
+    + accordion("ARIMA", "Baseline comparison view", ["This label identifies a baseline comparison derived from the planning forecast", "It is not an independently fitted ARIMA model", "Compare with actual sales before relying on a recommendation"], "Planning forecast", "Baseline view")
+    + accordion("XGBoost", "Adjusted comparison view", ["This label identifies an adjusted comparison derived from the planning forecast", "It is not a separately trained XGBoost model", "Inventory quantities and assumptions provide decision context"], "Planning forecast", "Adjusted view")
+    + accordion("Monte Carlo", "Uncertainty comparison", ["The displayed range illustrates uncertainty around a planning estimate", "It is not evidence of a calibrated stockout probability or a separately validated simulation", "Limited history and missing costs reduce reliability"], "Planning range", "Illustrative uncertainty")
+    + accordion("Ensemble", "Operating comparison", ["The displayed operating series comes from the current planning calculation", "Model labels do not imply independently trained models have been blended", "Review supplier constraints and real stock before acting"], "Planning estimate", "Review queue");
   return pageShell("Forecasts", "Model output, confidence bands, and seasonal demand.", `
     ${quality.enoughData === false ? `<div class="data-warning"><strong>Low-confidence forecast.</strong> Flat lines reflect limited order history, not stable demand. Add at least 20 transactions across 3 selling SKUs before using this forecast for purchasing.</div>` : ""}
     <p class="muted">${esc(dataNote)}</p>
@@ -2210,7 +2194,7 @@ function inventoryPage() {
   state.inventoryPage = Math.min(state.inventoryPage, pages);
   const rows = sorted.slice((state.inventoryPage - 1) * state.inventoryPageSize, state.inventoryPage * state.inventoryPageSize);
   return pageShell("Inventory", `Showing ${rows.length} of ${filtered.length} matching products`, `
-    <div class="toolbar inventory-toolbar"><input class="input" data-inventory-search value="${esc(state.inventoryFilter)}" placeholder="Search name or SKU" /><select class="select" data-inventory-sort><option value="risk_desc">Highest risk</option><option value="stock_desc">Most stock</option><option value="demand_desc">Highest demand</option><option value="name_asc">Product name</option></select>${["all", "buy", "sell", "hold", "transfer"].map(a => `<button class="btn-ghost ${state.actionFilter === a ? "active" : ""}" data-action-filter="${a}" type="button">${a[0].toUpperCase() + a.slice(1)}</button>`).join("")}</div>
+    <div class="toolbar inventory-toolbar"><input class="input" aria-label="Search inventory" data-inventory-search value="${esc(state.inventoryFilter)}" placeholder="Search name or SKU" /><select class="select" aria-label="Sort inventory" data-inventory-sort><option value="risk_desc">Highest risk</option><option value="stock_desc">Most stock</option><option value="demand_desc">Highest demand</option><option value="name_asc">Product name</option></select>${["all", "buy", "sell", "hold", "transfer"].map(a => `<button class="btn-ghost ${state.actionFilter === a ? "active" : ""}" data-action-filter="${a}" type="button">${a[0].toUpperCase() + a.slice(1)}</button>`).join("")}</div>
     <div class="table-wrap"><table class="data-table"><thead><tr><th>Product + SKU</th><th>Current Stock</th><th>Forecasted Demand</th><th>Stockout %</th><th>Overstock %</th><th>Data quality</th><th>Action</th></tr></thead><tbody>${rows.length ? rows.map(skuRow).join("") : `<tr><td colspan="7"><div class="empty-state">${icon("search")}No products match. Try a different name or SKU.</div></td></tr>`}</tbody></table></div>
     <div class="pagination"><button class="btn-ghost" data-inventory-page="${state.inventoryPage - 1}" ${state.inventoryPage <= 1 ? "disabled" : ""}>Previous</button><span class="mono">Page ${state.inventoryPage} of ${pages}</span><button class="btn-ghost" data-inventory-page="${state.inventoryPage + 1}" ${state.inventoryPage >= pages ? "disabled" : ""}>Next</button></div>
   `, "SKU RECOMMENDATIONS");
@@ -2282,22 +2266,22 @@ function marketplacePage() {
         <button class="btn-ghost marketplace-location-btn" data-use-location type="button">${icon("map-pin")} Use my location</button>
         <button class="btn-primary" type="submit" ${state.marketplaceSearchBusy ? "disabled" : ""}>${state.marketplaceSearchBusy ? spinner("Searching...") : "Search nearby"}</button>
       </form>
-      <p class="muted marketplace-note">${state.marketplaceDirectoryNote ? esc(state.marketplaceDirectoryNote) : "Search uses public OpenStreetMap business listings, so loading nearby stores can take a little time. These businesses do not expose private inventory unless they join or connect a store."}</p>
+      <p class="muted marketplace-note">Directory data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>. Your location search is sent to OpenStreetMap services only when you search. ${state.marketplaceDirectoryNote ? esc(state.marketplaceDirectoryNote) : "Search uses public OpenStreetMap business listings, so loading nearby stores can take a little time. These businesses do not expose private inventory unless they join or connect a store."}</p>
       ${textFilterMiss ? `<p class="severity-medium">No exact match for your business/city text filters, so showing the broader nearby results returned by the public directory.</p>` : ""}
       ${state.marketplaceError ? `<p class="severity-high">${esc(state.marketplaceError)}</p>` : ""}
     </section>
     <article class="card map-panel">${mapSvg(rankedFiltered)}</article>
     <div class="toolbar">
-      <select class="select" data-market-filter="typeFilter" style="max-width:190px"><option value="all">All listing types</option><option value="directory">Nearby directory</option><option value="excess">Demo excess</option><option value="shortage">Demo shortage</option></select>
-      <select class="select" data-market-filter="catFilter" style="max-width:210px"><option value="all">All categories</option><option value="retail">General retail</option><option value="food">Food and grocery</option><option value="apparel">Apparel and outdoor</option><option value="electronics">Electronics</option><option value="home">Home and hardware</option><option value="health">Health and beauty</option><option value="footwear">Demo footwear</option><option value="outdoor">Demo outdoor</option></select>
-      <select class="select" data-market-filter="distFilter" style="max-width:160px"><option value="10">10 miles</option><option value="25">25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option></select>
-      <input class="input" data-market-text-filter="marketplaceBusinessQuery" style="max-width:240px" value="${attr(state.marketplaceBusinessQuery)}" placeholder="Filter business name" />
-      <input class="input" data-market-text-filter="marketplaceCityFilter" style="max-width:180px" value="${attr(state.marketplaceCityFilter)}" placeholder="Filter city" />
-      <input class="input" data-market-text-filter="marketplaceStateFilter" style="max-width:150px" value="${attr(state.marketplaceStateFilter)}" placeholder="Filter state" />
+      <select class="select" aria-label="Listing type" data-market-filter="typeFilter" style="max-width:190px"><option value="all">All listing types</option><option value="directory">Nearby directory</option><option value="excess">Demo excess</option><option value="shortage">Demo shortage</option></select>
+      <select class="select" aria-label="Listing category" data-market-filter="catFilter" style="max-width:210px"><option value="all">All categories</option><option value="retail">General retail</option><option value="food">Food and grocery</option><option value="apparel">Apparel and outdoor</option><option value="electronics">Electronics</option><option value="home">Home and hardware</option><option value="health">Health and beauty</option><option value="footwear">Demo footwear</option><option value="outdoor">Demo outdoor</option></select>
+      <select class="select" aria-label="Listing distance" data-market-filter="distFilter" style="max-width:160px"><option value="10">10 miles</option><option value="25">25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option></select>
+      <input class="input" aria-label="Filter business name" data-market-text-filter="marketplaceBusinessQuery" style="max-width:240px" value="${attr(state.marketplaceBusinessQuery)}" placeholder="Filter business name" />
+      <input class="input" aria-label="Filter city" data-market-text-filter="marketplaceCityFilter" style="max-width:180px" value="${attr(state.marketplaceCityFilter)}" placeholder="Filter city" />
+      <input class="input" aria-label="Filter state" data-market-text-filter="marketplaceStateFilter" style="max-width:150px" value="${attr(state.marketplaceStateFilter)}" placeholder="Filter state" />
     </div>
     ${marketplaceInsights(rankedFiltered)}
     <section class="listing-grid">${rankedFiltered.length ? rankedFiltered.map((l, index) => listingCard(l, rankedFiltered, index)).join("") : `<article class="card empty-state">No businesses match your filters. Try a broader category, radius, or nearby city.</article>`}</section>
-    <section class="card message-layout"><div>${outreachRows.map(l => `<button class="btn-ghost retailer-row ${String(state.selectedRetailer?.id) === String(l.id) ? "selected" : ""}" data-retailer="${attr(l.id)}" type="button"><span>${esc(l.retailer)}</span><span class="mono">${l.dist ?? "?"} mi</span></button>`).join("")}</div><form class="form-stack" data-message><textarea class="textarea" name="message">${esc(msg)}</textarea><button class="btn-primary" type="submit" ${state.marketplaceBusy ? "disabled" : ""}>${state.marketplaceBusy ? spinner("Sending...") : state.selectedRetailer?.source === "OpenStreetMap" ? "Save outreach note" : "Send request"}</button>${state.messageSent ? `<p class="severity-low">${esc(state.messageSent)}</p>` : ""}</form></section>
+    <section class="card message-layout"><div>${outreachRows.map(l => `<button class="btn-ghost retailer-row ${String(state.selectedRetailer?.id) === String(l.id) ? "selected" : ""}" data-retailer="${attr(l.id)}" type="button"><span>${esc(l.retailer)}</span><span class="mono">${l.dist ?? "?"} mi</span></button>`).join("")}</div><form class="form-stack" data-message><label for="outreach-message">Outreach message</label><textarea id="outreach-message" class="textarea" name="message">${esc(msg)}</textarea><button class="btn-primary" type="submit" ${state.marketplaceBusy ? "disabled" : ""}>${state.marketplaceBusy ? spinner("Sending...") : state.selectedRetailer?.source === "OpenStreetMap" ? "Save outreach note" : "Send request"}</button>${state.messageSent ? `<p class="severity-low">${esc(state.messageSent)}</p>` : ""}</form></section>
   `);
 }
 
@@ -2372,24 +2356,7 @@ function listingCard(l, rankedListings = [l], index = 0) {
 }
 
 function listingPreview(l) {
-  const directImage = normalizeExternalUrl(l.imageUrl);
-  if (directImage) return `<div class="listing-preview has-image"><img src="${attr(directImage)}" alt="${attr(l.retailer)} storefront" loading="lazy" referrerpolicy="no-referrer"></div>`;
-  const domain = listingDomain(l);
-  const logoUrl = domain ? faviconUrl(domain) : "";
-  const mapUrl = listingMapPreview(l);
-  const imageStyle = mapUrl ? ` style="--preview-image: url(&quot;${attr(mapUrl)}&quot;)"` : "";
-  const label = domain ? "Official logo" : mapUrl ? "Map preview" : `${displayCategory(l.cat)} preview`;
-  return `<div class="listing-preview listing-preview--brand preview--${attr(normalizedCategory(l.cat))}"${imageStyle}>
-    ${mapUrl ? `<span class="listing-preview-bg" aria-hidden="true"></span>` : ""}
-    <span class="listing-logo-tile">
-      ${logoUrl ? `<img src="${attr(logoUrl)}" alt="${attr(l.retailer)} logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : ""}
-      <strong ${logoUrl ? "hidden" : ""}>${esc(initials(l.retailer))}</strong>
-    </span>
-    <div class="listing-preview-copy">
-      <small>${esc(label)}</small>
-      <b>${esc(domain || displayCategory(l.cat))}</b>
-    </div>
-  </div>`;
+  return `<div class="listing-preview listing-preview--local"><span class="listing-logo-tile"><strong>${esc(initials(l.retailer))}</strong></span><div class="listing-preview-copy"><small>Retailer</small><b>${esc(l.retailer)}</b></div></div>`;
 }
 
 function listingDetails(l, isDirectory) {
@@ -2519,17 +2486,6 @@ function domainFromUrl(value) {
   }
 }
 
-function faviconUrl(domain) {
-  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`;
-}
-
-function listingMapPreview(l) {
-  const lat = Number(l.lat ?? l.latitude ?? l.location?.lat);
-  const lon = Number(l.lon ?? l.lng ?? l.longitude ?? l.location?.lng);
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return "";
-  return `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lon}&zoom=16&size=640x240&markers=${lat},${lon},red-pushpin`;
-}
-
 function normalizedCategory(value) {
   return String(value || "retail").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
@@ -2608,9 +2564,9 @@ function pin(x, y, color, label, r, number = "") {
 
 function communityPage() {
   const topics = [["inventory-swap", "Inventory swap"], ["bulk-buy", "Bulk buying group"], ["delivery-route", "Local delivery route"], ["pricing", "Pricing and markdown advice"]];
-  return pageShell("Community", "Share opportunities with your retailer network.", `
-    <p class="eyebrow">COMMUNITY</p>
-    <section class="card"><div class="topic-grid">${topics.map(([k, v]) => `<button class="btn-ghost topic-btn ${state.selectedTopic === k ? "active" : ""}" data-topic="${k}" type="button">${v}</button>`).join("")}</div><form class="form-stack" data-post style="margin-top:var(--space-4)"><textarea class="textarea" name="post">${esc(state.selectedTopic ? starters[state.selectedTopic] : "")}</textarea><button class="btn-primary" type="submit" ${state.postBusy ? "disabled" : ""}>${state.postBusy ? spinner("Sharing...") : "Share with network"}</button></form></section>
+  return pageShell("Community", "Explore sample discussions and prepare a local draft.", `
+    <p class="muted">Sample discussions. New drafts stay in this tab and are not sent to other retailers.</p>
+    <section class="card"><div class="topic-grid">${topics.map(([k, v]) => `<button class="btn-ghost topic-btn ${state.selectedTopic === k ? "active" : ""}" data-topic="${k}" type="button">${v}</button>`).join("")}</div><form class="form-stack" data-post style="margin-top:var(--space-4)"><label for="communityDraft">Discussion draft</label><textarea id="communityDraft" class="textarea" name="post">${esc(state.selectedTopic ? starters[state.selectedTopic] : "")}</textarea><button class="btn-primary" type="submit" ${state.postBusy ? "disabled" : ""}>${state.postBusy ? spinner("Saving draft...") : "Save local draft"}</button></form></section>
     <section class="post-list">${state.posts.map(p => `<article class="card post-card"><div class="post-meta"><strong>${esc(p.author)}</strong><span>${p.time}</span></div><span class="badge badge--info">${topicLabel(p.topic)}</span><p>${esc(p.text)}</p></article>`).join("")}</section>
   `);
 }
@@ -2798,7 +2754,7 @@ function marketingPricingPage() {
           <tfoot><tr><th scope="row">Discuss your plan</th>${plans.map(([name]) => `<td><a class="text-link" href="mailto:${companyLinks.email}?subject=${encodeURIComponent("LiquidityLens " + name + " plan")}">Ask about ${name}</a></td>`).join("")}</tr></tfoot>
         </table>
       </div>
-      <p class="pricing-note">Plan scope, integration availability, and onboarding are confirmed during your pilot.</p>
+      <p class="pricing-note">Indicative plan options. Scope, pricing, renewal, cancellation, and refund terms must be confirmed in a written offer before payment. This website does not process payments or start automatic subscriptions.</p>
     </section>
     <section class="marketing-cta"><div><h2>Not sure where to start?</h2><p>Tell us about your stores and the inventory decisions you want to improve.</p></div><a class="btn-primary" href="/book-demo" data-route="/book-demo">Talk through a plan</a></section>`;
 }
@@ -2918,7 +2874,7 @@ function adminPage() {
         <h2 class="text-lg">Rename workspace</h2>
         <p class="muted admin-card-note">This changes the workspace name in the sidebar, switcher, reports, and teammate views.</p>
         <form class="form-stack" data-workspace-rename>
-          <input class="input" name="name" value="${attr(activeWorkspace.name || organization.name || workspaceName())}" maxlength="90" required />
+          <input class="input" aria-label="Workspace name" name="name" value="${attr(activeWorkspace.name || organization.name || workspaceName())}" maxlength="90" required />
           <button class="btn-primary" type="submit" ${state.adminBusy ? "disabled" : ""}>${state.adminBusy ? spinner("Saving...") : "Save workspace name"}</button>
         </form>
       </article>` : "";
@@ -2937,17 +2893,8 @@ function adminPage() {
         <p class="eyebrow">Workspace</p>
         <h2 class="text-lg">${esc(organization.name || workspaceName())}</h2>
       </div>
-      <button class="btn-primary" data-refresh-admin type="button" ${state.adminBusy ? "disabled" : ""}>${state.adminBusy ? spinner("Refreshing...") : "Refresh admin data"}</button>
+      <button class="btn-primary" data-refresh-admin type="button" ${state.adminBusy ? "disabled" : ""}>${state.adminBusy ? spinner("Refreshing...") : "Refresh admin"}</button>
     </div>
-
-    <section class="kpi-grid">
-      ${kpiCard("Plan", esc(organization.plan || "starter"), "Current subscription tier.", "info", "", false)}
-      ${kpiCard("Team members", fmt(members), "RBAC-backed users in this workspace.", "success", `${fmt(members)} users`, false)}
-      ${kpiCard("Sales rows", fmt(counts.salesRows || 0), "Imported rows feeding forecasts.", "success", "live data", false)}
-      ${kpiCard("Inventory records", fmt(counts.inventoryRows || 0), "SKU-location inventory records.", "info", "warehouse", false)}
-      ${kpiCard("Open alerts", fmt(openAlerts), "Unresolved threshold and integration alerts.", openAlerts ? "high" : "success", openAlerts ? "review" : "clear", false)}
-      ${kpiCard("API keys", fmt(activeKeys), "Active integration keys for partner systems.", "info", "secure", false)}
-    </section>
 
     <section class="admin-explainer-grid">
       <article class="card admin-explainer">
@@ -2959,8 +2906,8 @@ function adminPage() {
         <p class="eyebrow">Invite collaborators</p>
         <h2 class="text-lg">Give teammates access to the same planning data.</h2>
         <form class="admin-invite-form" data-invite-user>
-          <input class="input" name="email" type="email" placeholder="teammate@company.com" required />
-          <select class="select" name="roleName">
+          <input class="input" aria-label="Teammate email" name="email" type="email" placeholder="teammate@company.com" required />
+          <select class="select" aria-label="Teammate role" name="roleName">
             <option value="viewer">Viewer</option>
             <option value="member">Member</option>
             <option value="analyst">Analyst</option>
@@ -3049,25 +2996,11 @@ function profilePage() {
   const initials = `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase() || "LL";
   const mfaLabel = user.twoFactorEnabled ? `${user.twoFactorMethod === "phone" ? "Phone" : "Email"} verification enabled` : "Not enabled";
   const name = workspaceName();
-  return pageShell("Profile", "Manage your account, password, and session.", `
-    <section class="grid-2 account-grid">
-      <article class="card account-summary">
-        <div class="profile-avatar">${esc(initials)}</div>
-        <div>
-          <p class="eyebrow">Signed in as</p>
-          <h2 class="text-lg">${esc(`${user.firstName || ""} ${user.lastName || ""}`.trim() || "LiquidityLens user")}</h2>
-          <p class="muted">${esc(user.email || "")}</p>
-        </div>
-        <div class="account-facts">
-          <div><span>Email status</span><strong>${user.emailVerified ? "Verified" : "Unverified"}</strong></div>
-          <div><span>Two-factor auth</span><strong>${esc(mfaLabel)}</strong></div>
-          <div><span>Workspace</span><strong>${esc(name)}</strong></div>
-        </div>
-      </article>
-
-      <article class="card">
-        <p class="eyebrow">Account details</p>
-        <form class="form-stack" data-profile-form>
+  const row = (id, title, description, body) => `<details class="profile-settings-row" name="profile-settings" data-profile-section="${id}" ${state.profileSection === id ? "open" : ""}><summary><span><strong>${title}</strong><small>${description}</small></span><span class="settings-action">Manage ${icon("chevron-down")}</span></summary><div class="profile-settings-body">${body}</div></details>`;
+  return pageShell("Profile", "Manage your account and sign-in settings.", `
+    <header class="profile-identity"><div class="profile-avatar">${esc(initials)}</div><div><h2>${esc(`${user.firstName || ""} ${user.lastName || ""}`.trim() || "LiquidityLens user")}</h2><p>${esc(user.email || "")}</p></div><span class="profile-workspace">${esc(name)}</span></header>
+    <div class="profile-settings-list">
+      ${row("account", "Account details", "Name, email, and account information.", `        <form class="form-stack" data-profile-form>
           <div class="auth-name-grid">
             <div class="field"><label for="profileFirstName">First name</label><input id="profileFirstName" class="input" name="firstName" value="${esc(user.firstName || "")}" autocomplete="given-name" /></div>
             <div class="field"><label for="profileLastName">Last name</label><input id="profileLastName" class="input" name="lastName" value="${esc(user.lastName || "")}" autocomplete="family-name" /></div>
@@ -3075,22 +3008,16 @@ function profilePage() {
           <div class="field"><label for="profileEmail">Email</label><input id="profileEmail" class="input" value="${esc(user.email || "")}" disabled /></div>
           <button class="btn-primary" type="submit" ${state.profileBusy ? "disabled" : ""}>${state.profileBusy ? spinner("Saving...") : "Save profile"}</button>
         </form>
-      </article>
-
-      <article class="card">
-        <p class="eyebrow">Password</p>
-        <form class="form-stack" data-password-form>
+<p class="profile-status-note">Email status: ${user.emailVerified ? "Verified" : "Unverified"}</p>`)}
+      ${row("password", "Password", "Change your password or request a reset email.", `        <form class="form-stack" data-password-form>
           ${passwordField("currentPassword", "currentPassword", "Current password", "current-password")}
           ${passwordField("newProfilePassword", "password", "New password", "new-password")}
           ${passwordField("confirmProfilePassword", "confirmPassword", "Confirm new password", "new-password")}
           <p class="password-policy">Changing your password signs out other sessions.</p>
           <button class="btn-primary" type="submit" ${state.passwordBusy ? "disabled" : ""}>${state.passwordBusy ? spinner("Updating...") : "Update password"}</button>
         </form>
-      </article>
-
-      <article class="card">
-        <p class="eyebrow">Two-factor authentication</p>
-        <div class="security-status">
+<button class="btn-ghost" data-send-profile-reset type="button">Send password reset email</button>`)}
+      ${row("security", "Two-factor authentication", mfaLabel, `        <div class="security-status">
           <span class="security-icon">${icon("shield")}</span>
           <div>
             <strong>${user.twoFactorEnabled ? "Extra sign-in protection is on" : "Add an extra sign-in check"}</strong>
@@ -3111,16 +3038,8 @@ function profilePage() {
           <button class="btn-primary" type="submit" ${state.mfaSetupBusy ? "disabled" : ""}>${state.mfaSetupBusy ? spinner("Confirming...") : "Turn on 2FA"}</button>
         </form>` : ""}
         ${user.twoFactorEnabled ? `<button class="btn-ghost danger-btn" data-disable-mfa type="button" ${state.mfaSetupBusy ? "disabled" : ""}>Disable 2FA</button>` : ""}
-      </article>
-
-      <article class="card">
-        <p class="eyebrow">Recovery and session</p>
-        <div class="form-stack">
-          <button class="btn-ghost" data-send-profile-reset type="button">Send password reset email</button>
-          <button class="btn-ghost" data-signout type="button">${icon("signout")}Sign out</button>
-        </div>
-      </article>
-    </section>
+`)}
+    </div>
   `);
 }
 
@@ -3163,6 +3082,10 @@ function syncWorkspaceNavigation() {
 
 function bind() {
   syncWorkspaceNavigation();
+  document.querySelectorAll('[data-profile-section]').forEach(row => row.addEventListener('toggle', () => {
+    if (row.open) state.profileSection = row.dataset.profileSection;
+    else if (state.profileSection === row.dataset.profileSection) state.profileSection = null;
+  }));
   if (publicWebsite) {
     document.querySelectorAll('a[href]').forEach(link => {
       const url = new URL(link.getAttribute('href'), location.href);
@@ -3364,10 +3287,10 @@ async function loadLiveStatistics() {
     if (status) {
       status.textContent = stats.instagramFollowersSource === "instagram_graph_api"
         ? "Instagram follower count is current."
-        : "July launch traction snapshot.";
+        : "Historical launch snapshot supplied by the team; not independently verified.";
     }
   } catch {
-    if (status) status.textContent = "July launch traction snapshot.";
+    if (status) status.textContent = "Historical launch snapshot supplied by the team; not independently verified.";
   } finally {
     window.llLiveStatsLoading = false;
   }
@@ -4429,7 +4352,7 @@ function useMarketplaceLocation() {
       return;
     }
     state.marketplaceLocation = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-    localStorage.setItem("ll_marketplace_location", state.marketplaceLocation);
+    sessionStorage.setItem("ll_marketplace_location", state.marketplaceLocation);
     render();
     showToast("Location added. Press Search nearby to refresh results.", "success");
   }, err => {
@@ -4454,7 +4377,7 @@ async function searchMarketplaceBusinesses(e) {
   state.marketplaceStateFilter = String(values.state || "").trim();
   state.catFilter = values.category || "all";
   state.distFilter = Number(values.radius || 25);
-  localStorage.setItem("ll_marketplace_location", locationValue);
+  sessionStorage.setItem("ll_marketplace_location", locationValue);
   render();
 
   try {
@@ -4509,7 +4432,7 @@ function postCommunity(e) {
     state.selectedTopic = null;
     state.postBusy = false;
     render();
-    showToast("Post shared with your retailer network.", "success");
+    showToast("Local draft saved in this tab. It has not been sent to other retailers.", "success");
   }, 800);
 }
 
@@ -4652,7 +4575,7 @@ async function disableMfa() {
 }
 
 function openHow() {
-  modalRoot.innerHTML = `<div class="modal-overlay" data-modal-close><article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="how-dialog-title"><button class="btn-icon modal-close" data-modal-x aria-label="Close">${icon("x")}</button><h2 id="how-dialog-title" class="text-xl">How LiquidityLens works</h2><ol class="steps"><li><div><strong>Connect your store</strong><p>Link your POS or ERP system in under 2 minutes using OAuth or API keys.</p></div></li><li><div><strong>Import your data</strong><p>LiquidityLens pulls your sales history, current inventory levels, and product catalog.</p></div></li><li><div><strong>Get your forecast</strong><p>ARIMA and XGBoost models generate an 8-week demand forecast blended into one ensemble output.</p></div></li><li><div><strong>Act on recommendations</strong><p>Each SKU gets a clear action: buy, sell, hold, or transfer, with quantities and urgency.</p></div></li><li><div><strong>Track your savings</strong><p>See recovered revenue, avoided stockouts, and reduced markdowns in the executive report.</p></div></li></ol></article></div>`;
+  modalRoot.innerHTML = `<div class="modal-overlay" data-modal-close><article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="how-dialog-title"><button class="btn-icon modal-close" data-modal-x aria-label="Close">${icon("x")}</button><h2 id="how-dialog-title" class="text-xl">How LiquidityLens works</h2><ol class="steps"><li><div><strong>Connect your store</strong><p>Connect an available store integration or prepare a CSV import. Setup time and access depend on your provider.</p></div></li><li><div><strong>Import your data</strong><p>LiquidityLens pulls your sales history, current inventory levels, and product catalog.</p></div></li><li><div><strong>Get your forecast</strong><p>Review the forecast and its assumptions. Connected-data forecasts currently use a Holt-based planning model; the public model comparison is illustrative.</p></div></li><li><div><strong>Act on recommendations</strong><p>Each SKU gets a clear action: buy, sell, hold, or transfer, with quantities and urgency.</p></div></li><li><div><strong>Track your savings</strong><p>Review available inventory and risk estimates. Compare recommendations with actual results; savings are not guaranteed.</p></div></li></ol></article></div>`;
   const close = () => { modalRoot.innerHTML = ""; document.querySelector('[data-how]')?.focus(); };
   modalRoot.querySelector("[data-modal-close]").addEventListener("click", e => { if (e.target.dataset.modalClose !== undefined || e.target.closest("[data-modal-x]")) close(); });
   modalRoot.querySelector('[data-modal-x]').focus();

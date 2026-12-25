@@ -1,3 +1,5 @@
-Shopify mark: Simple Icons v14, https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/shopify.svg (CC0).
-Clover wordmark: https://logo-index.com/wp-content/uploads/2026/06/clover.svg — viewBox trimmed to the existing artwork.
-Brand marks belong to their respective owners and identify available connections.
+Shopify mark: Simple Icons v14, https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/shopify.svg (CC0); identification only, linked to https://www.shopify.com/. Trademark usage: https://www.shopify.com/brand-assets.
+Clover: the previously downloaded third-party SVG was removed from served assets pending permission/license verification. The integration is identified with plain text instead.
+Team/store photograph: user confirmed permission to publish, including permission from the people pictured, in this conversation on December 24, 2026.
+LiquidityLens logo: user-provided project brand asset; ownership chain/registration not independently verified.
+Third-party product names identify connection options, not sponsorship or endorsement.
