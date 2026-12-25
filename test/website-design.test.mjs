@@ -23,3 +23,9 @@ test('preserves legacy text updates and supports atomic resets',()=>{
  assert.deepEqual(websiteContentUpdates({key:'/::marketing-main:0::Old',value:'New'},routes),[{key:'/::marketing-main:0::Old',value:'New'}]);
  assert.deepEqual(websiteContentUpdates({updates:[{key:designKey,value:null},{key:'/::marketing-main:0::Old',value:null}]},routes),[{key:designKey,value:null},{key:'/::marketing-main:0::Old',value:null}]);
 });
+test('owner arrangement permits reversible removal and bounded sibling ordering only',()=>{
+ assert.equal(validWebsiteDesign({hidden:true,positionOrder:19.5}),true);
+ assert.equal(validWebsiteDesign({hidden:false,positionOrder:0}),true);
+ for(const value of [{hidden:'yes'},{hidden:1},{positionOrder:-1},{positionOrder:10001},{positionOrder:Infinity},{html:'<script>'},{parent:'body'}])assert.equal(validWebsiteDesign(value),false);
+ assert.deepEqual(websiteContentUpdates({key:designKey,value:{hidden:true,positionOrder:20.5}},routes),[{key:designKey,value:{hidden:true,positionOrder:20.5}}]);
+});

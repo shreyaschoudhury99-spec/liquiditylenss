@@ -4976,9 +4976,9 @@ function metaForPath(pathname) {
     "/marketplace": ["Marketplace | LiquidityLens", "Find nearby retailers with matching inventory excess or shortage signals."],
     "/community": ["Community | LiquidityLens", "Coordinate markdowns, delivery routes, and bulk buys with retail peers."],
     "/pricing": ["Pricing | LiquidityLens", "Compare LiquidityLens monthly subscriptions and benefits for retail inventory planning."],
-    "/resources": ["Retail Inventory Planning Guides & Pilot Checklist | LiquidityLens", "Explore retail inventory forecasting and stockout guides, a practical 30-day pilot playbook, and a sales and stock data preparation checklist."],
+    "/resources": ["Retail Inventory Planning Guides & Pilot Checklist | LiquidityLens", "Explore retail inventory forecasting and stockout guides, a practical pilot playbook, and a sales and stock data preparation checklist."],
     "/blog": ["Blog | LiquidityLens", "Inventory intelligence essays, forecasting methods, and retail operations analysis."],
-    "/docs": ["Documentation | LiquidityLens", "Implementation guides for connecting retail data and interpreting LiquidityLens analytics."],
+    "/docs": ["Sales CSV Format & Shopify Setup | LiquidityLens Documentation", "Prepare sales CSV fields, review Shopify read permissions and sync status, and understand location-level planning outputs and forecast limitations in LiquidityLens."],
     "/security": ["Security | LiquidityLens", "Enterprise security, privacy, and data governance for retail inventory systems."],
     "/integrations": ["Shopify & POS Inventory Data Integrations | LiquidityLens", "Connect Shopify orders, products and location inventory to LiquidityLens. Review read-only access, manual sync, data limits, and a checklist for your first forecast."],
     "/about": ["About | LiquidityLens", "LiquidityLens helps retailers prevent stockouts, reduce excess inventory, and improve working capital."],
@@ -5134,6 +5134,7 @@ function renderShell(req) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('ll_theme')==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}</script>
     <title>${htmlAttr(title)}</title>
     <meta name="description" content="${htmlAttr(description)}" />
     <meta property="og:title" content="${htmlAttr(title)}" />
@@ -5146,17 +5147,17 @@ function renderShell(req) {
     <meta name="google-site-verification" content="hACdu8dNNbQ3uvcgqv4Hux00TU1oxYM8nw8RiBgEoj0" />
     <link rel="canonical" href="${htmlAttr(canonical)}" />
     <link rel="icon" href="/assets/liquiditylink-logo.png" />
-    <link rel="stylesheet" href="/styles.css?v=50" />
-    <link rel="stylesheet" href="/marketing.css?v=50" />
-    <link rel="stylesheet" href="/workspace.css?v=50" />
-    <link rel="stylesheet" href="/design-system.css?v=50" />
+    <link rel="stylesheet" href="/styles.css?v=51" />
+    <link rel="stylesheet" href="/marketing.css?v=51" />
+    <link rel="stylesheet" href="/workspace.css?v=51" />
+    <link rel="stylesheet" href="/design-system.css?v=51" />
     ${structuredData}
   </head>
   <body>
     <div id="toastRoot" class="toast-container" aria-live="polite"></div>
     <div id="modalRoot"></div>
     <div id="app"><main class="ssr-fallback"><h1>${htmlAttr(title.split(" | ")[0])}</h1><p>${htmlAttr(description)}</p><ul><li>SKU-level demand forecasts</li><li>Stockout and overstock risk signals</li><li>Transfer marketplace and executive reports</li></ul></main></div>
-    <script src="/app.js?v=50"></script>
+    <script src="/app.js?v=51"></script>
   </body>
 </html>`;
 }
@@ -5217,7 +5218,7 @@ app.get("*", asyncRoute(async (req, res) => {
     const user = result.rows[0];
     if (!user) return res.redirect(302, signIn);
     if (!user.email_verified || normalizeEmail(user.email) !== demoRequestOwnerEmail) {
-      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=50"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
+      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=51"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
     }
   }
   if (publicSeoPaths.includes(req.path) && req.query.edit !== "1") {

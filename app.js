@@ -758,33 +758,50 @@ function toggleTheme() {
   document.querySelector("button[data-theme]")?.focus({ preventScroll: true });
 }
 
-function navigate(path) {
-  if (publicWebsite) {
-    location.assign(publicRoutes.has(path) ? path : new URL(path, publicWebsite.appOrigin).href);
+let navigationSequence = 0;
+let activeContentTransition = null;
+function transitionContent(update) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { update(); return; }
+  if (!document.startViewTransition) {
+    update();
+    document.querySelector('.marketing-main, .workspace-shell .page')?.animate?.([{opacity:.8,transform:'translateY(2px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});
     return;
   }
-  if (!(path in routes)) path = "/";
-  if (state.path === path && location.pathname === path) return;
-  pushPath(path);
-  state.path = path;
-  state.searchOpen = false;
-  state.notificationsOpen = false;
-  state.sidebarOpen = false;
-  state.marketingMenuOpen = false;
-  if (publicRoutes.has(path)) {
+  if (activeContentTransition) activeContentTransition.skipTransition();
+  const transition = document.startViewTransition(update);
+  activeContentTransition = transition;
+  transition.finished.catch(() => {}).finally(() => { if (activeContentTransition === transition) activeContentTransition = null; });
+}
+async function syncPublicMetadata(path) {
+  if (!publicWebsite) return;
+  const response = await fetch(path, {signal: AbortSignal.timeout(5000)});
+  if (!response.ok) throw new Error('Page unavailable');
+  const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+  if (location.pathname !== path) return;
+  document.title = page.title;
+  document.head.querySelectorAll('meta[name="description"],meta[property^="og:"],meta[name^="twitter:"],link[rel="canonical"],script[type="application/ld+json"]').forEach(node => node.remove());
+  page.head.querySelectorAll('meta[name="description"],meta[property^="og:"],meta[name^="twitter:"],link[rel="canonical"],script[type="application/ld+json"]').forEach(node => document.head.append(node.cloneNode(true)));
+}
+function navigate(path, {history = true} = {}) {
+  if (publicWebsite && !publicRoutes.has(path)) { location.assign(new URL(path, publicWebsite.appOrigin).href); return; }
+  if (!(path in routes)) path = '/';
+  if (history && state.path === path && location.pathname === path) return;
+  const sequence = ++navigationSequence;
+  transitionContent(() => {
+    if (sequence !== navigationSequence) return;
+    if (history) pushPath(path);
+    state.path = path;
+    state.searchOpen = false; state.notificationsOpen = false;
+    state.sidebarOpen = false; state.marketingMenuOpen = false;
     state.loading = false;
     render();
-    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
-    return;
-  }
-  state.loading = true;
-  render();
-  setTimeout(() => {
-    state.loading = false;
-    render();
-    if (state.path === "/forecasts") requestAnimationFrame(drawForecastCharts);
-    if (state.path === "/inventory") scrollHighlighted();
-  }, 900);
+    window.scrollTo({top:0,behavior:'instant'});
+    const heading = document.querySelector('main h1, .page-head h1');
+    if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
+    if (path === '/forecasts') requestAnimationFrame(drawForecastCharts);
+    if (path === '/inventory') scrollHighlighted();
+    if (publicRoutes.has(path)) syncPublicMetadata(path).catch(() => {});
+  });
 }
 
 function goToAuth(mode = "signin", message = "") {
@@ -1603,7 +1620,25 @@ function documentationPage() {
     { title: "Shopify setup", copy: "OAuth connection, required scopes, sync status, and protected customer data requirements." },
     { title: "Clover setup", copy: "Sandbox and production app configuration, callback path, and merchant installation flow." },
     { title: "Model outputs", copy: "Definitions for risk score, 8-week demand, revenue at risk, and recommendation logic." },
-  ], "Documentation");
+  ], "Documentation") + `<section class="implementation-guide" aria-labelledby="csv-reference-title">
+    <h2 id="csv-reference-title">Prepare a sales CSV</h2>
+    <p>In Connect Store, download the sales template or choose your CSV file. Review the validation results before selecting Import. The standard template uses these columns:</p>
+    <div class="subscription-scroll" role="region" aria-label="Sales CSV field reference" tabindex="0"><table class="subscription-table"><caption>Sales import fields</caption><thead><tr><th scope="col">Column</th><th scope="col">Example</th><th scope="col">What to check</th></tr></thead><tbody>
+      <tr><th scope="row">sku</th><td>TRAIL-SHOE-M10</td><td>Use the same product identifier as the inventory source.</td></tr>
+      <tr><th scope="row">date</th><td>2026-07-01</td><td>A valid sales date; YYYY-MM-DD avoids ambiguity.</td></tr>
+      <tr><th scope="row">quantity sold</th><td>12</td><td>A non-negative numeric quantity, without currency symbols.</td></tr>
+      <tr><th scope="row">location</th><td>North Store</td><td>Keep store names consistent. Include this field to distinguish locations.</td></tr>
+    </tbody></table></div>
+    <p>The importer also recognizes common export names such as Lineitem SKU, Created at, Lineitem quantity, and Location. Missing location values can receive a fallback label, so include a location explicitly when comparing stores. A Shopify Products or Inventory export alone does not contain the dated sales history needed for forecasting; export Orders for sales quantities.</p>
+    <p>Upload only the fields needed for planning. Remove customer names, emails, addresses, payment details, and unrelated columns before importing.</p>
+    <h2>Connect Shopify and review the sync</h2>
+    <ol class="documentation-steps"><li>Open Connect Store and enter the store’s <code>.myshopify.com</code> domain.</li><li>Choose Connect Shopify and review the requested read permissions: <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>.</li><li>After returning to LiquidityLens, review the account and sync status. Use Sync now to refresh the imported data.</li><li>Check product variants, location quantities, sales dates, and missing prices before relying on an analysis.</li></ol>
+    <p>Accessible history depends on Shopify permissions and app configuration. If authorization fails, review the error in Connect Store and reconnect after correcting access. Do not place access tokens in CSV files or public messages.</p>
+    <h2>Read outputs in context</h2>
+    <p>Connected-data forecasts currently use Holt-based planning estimates. Other model labels in comparison views are derived examples, rather than independently fitted models or calibrated probabilities. Sparse history and sample catalog items can limit the analysis; review the data notices before acting.</p>
+    <p>Compare quantities at the same SKU, variant, location, and time horizon. A buy recommendation at one location and excess stock at another can describe a transfer opportunity. Review lead times and confirmed incoming stock before placing an order.</p>
+    <p><a href="/integrations" data-route="/integrations">Review integration access and limitations</a> · <a href="/inventory-forecasting-software" data-route="/inventory-forecasting-software">Work through an inventory planning example</a> · <a href="/contact" data-route="/contact">Ask an implementation question</a></p>
+  </section>`;
 }
 
 function securityPage() {
@@ -3095,7 +3130,7 @@ function bind() {
       }
     });
   }
-  document.querySelectorAll("[data-route]").forEach(el => el.addEventListener("click", e => { e.preventDefault(); navigate(el.getAttribute("data-route")); }));
+  document.querySelectorAll("[data-route]").forEach(el => el.addEventListener("click", e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); navigate(el.getAttribute("data-route")); }));
   document.querySelectorAll("button[data-theme]").forEach(el => el.addEventListener("click", toggleTheme));
   document.querySelectorAll("[data-auth-mode]").forEach(el => el.addEventListener("click", () => {
     state.authMode = el.dataset.authMode;
@@ -3247,7 +3282,8 @@ function bind() {
   document.querySelectorAll("[data-forecast-model]").forEach(el => el.addEventListener("click", () => {
     state.marketingForecastModel = el.dataset.forecastModel || "ensemble";
     localStorage.setItem("ll_marketing_forecast_model", state.marketingForecastModel);
-    render();
+    const model = state.marketingForecastModel;
+    transitionContent(() => { render(); document.querySelector(`[data-forecast-model="${model}"]`)?.focus({preventScroll:true}); });
   }));
   document.querySelectorAll("[data-queue-tab]").forEach(el => el.addEventListener("click", handleQueueTab));
   document.querySelectorAll("[data-queue-detail]").forEach(el => el.addEventListener("click", handleQueueRowPreview));
@@ -4741,7 +4777,7 @@ function hideChartTip(e) {
   chartTip().classList.add("hidden");
 }
 
-window.addEventListener("popstate", () => { state.path = location.pathname in routes ? location.pathname : "/"; render(); });
+window.addEventListener("popstate", () => navigate(location.pathname in routes ? location.pathname : "/", {history:false}));
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || e.target.closest("#website-text-dialog")) return;
   e.preventDefault();
@@ -4757,6 +4793,8 @@ document.addEventListener("click", e => {
 document.documentElement.dataset.theme = localStorage.getItem("ll_theme") === "dark" ? "dark" : "light";
 
 // Plain-text content editing: values are never interpreted as HTML.
+const websiteTextKeys = new WeakMap();
+let websiteDraggedItem = null;
 async function loadWebsiteCopy() {
   try {
     const response = await fetch('/api/site-content', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
@@ -4784,7 +4822,9 @@ function applyWebsiteCopy() {
         positions.unshift(Array.prototype.indexOf.call(current.parentNode.childNodes, current));
         current = current.parentNode;
       }
-      return { node, key: `${state.path}::${root.classList[0]}:${positions.join('.')}::${node.textContent.trim()}` };
+      const key = websiteTextKeys.get(node) || `${state.path}::${root.classList[0]}:${positions.join('.')}::${node.textContent.trim()}`;
+      websiteTextKeys.set(node, key);
+      return {node, key};
     });
     keyedNodes.forEach(({ node, key }) => {
       const parent = node.parentElement;
@@ -4809,6 +4849,7 @@ function applyWebsiteCopy() {
       }
     });
   });
+  applyWebsiteArrangement();
 }
 
 async function bindWebsiteEditor() {
@@ -4848,7 +4889,7 @@ async function bindWebsiteEditor() {
     modes.className = 'website-editor-modes';
     modes.setAttribute('role', 'group');
     modes.setAttribute('aria-label', 'What to edit');
-    for (const [value, label] of [['text', 'Text & style'], ['layout', 'Sections & images']]) {
+    for (const [value, label] of [['text', 'Text & style'], ['layout', 'Arrange & remove']]) {
       const mode = document.createElement('button');
       mode.type = 'button'; mode.textContent = label;
       mode.setAttribute('aria-pressed', String(websiteEditorView === value));
@@ -4901,7 +4942,7 @@ function applyWebsiteDesign() {
   document.querySelectorAll('.marketing-main, .marketing-footer').forEach(root => {
     if (!root.dataset.designMapped) {
       root.querySelectorAll('*').forEach(element => {
-        if (element instanceof HTMLElement) element.dataset.websiteDesignKey = websiteDesignKey(element);
+        if (element instanceof HTMLElement) { element.dataset.websiteDesignKey = websiteDesignKey(element); element.dataset.websiteOriginalOrder = String([...element.parentElement.children].indexOf(element) * 10 + 10); }
       });
       root.dataset.designMapped = 'true';
     }
@@ -4913,18 +4954,41 @@ function applyWebsiteDesign() {
       root.dataset.designApplied = 'true';
     }
     if (websiteEditMode && websiteCanEdit && websiteEditorView === 'layout') {
-      root.querySelectorAll('img, :scope > section, :scope > .feature-zigzag > article').forEach(element => {
-        if (element.classList.contains('website-layout-editable')) return;
+      root.querySelectorAll('img, section, article, h1, h2, h3, p, dl, figure, .hero-actions').forEach(element => {
+        if (element.classList.contains('website-layout-editable') || element.closest('svg,form,.product-frame-art,.page-interactive')) return;
         element.classList.add('website-layout-editable');
         element.tabIndex = 0;
         element.setAttribute('role', 'button');
-        const label = element.tagName === 'IMG' ? `Image: ${element.alt || 'Website image'}` : `Section: ${element.querySelector('h1,h2,h3')?.textContent || 'Website section'}`;
+        const label = element.tagName === 'IMG' ? `Image: ${element.alt || 'Website image'}` : `${element.matches('section,article') ? 'Section' : 'Content'}: ${(element.querySelector('h1,h2,h3')?.textContent || element.textContent || 'Website content').trim().slice(0,80)}`;
         element.setAttribute('aria-label', `Edit ${label.slice(0, 100)}`);
         element.addEventListener('click', event => {
           event.preventDefault(); event.stopImmediatePropagation();
-          const selected = event.target.closest('img.website-layout-editable') || element;
+          const selected = event.target.closest('.website-layout-editable') || element;
           openWebsiteTextEditor(null, null, null, null, selected);
         }, true);
+        element.draggable = true;
+        element.addEventListener('dragstart', event => {
+          if (event.target !== element) return;
+          websiteDraggedItem = element;
+          event.dataTransfer.effectAllowed = 'move';
+          event.dataTransfer.setData('text/plain', element.dataset.websiteDesignKey);
+          event.stopPropagation();
+        });
+        element.addEventListener('dragover', event => {
+          if (!websiteDraggedItem || websiteDraggedItem === element || websiteDraggedItem.parentElement !== element.parentElement) return;
+          event.preventDefault(); event.stopPropagation(); event.dataTransfer.dropEffect = 'move';
+        });
+        element.addEventListener('drop', event => {
+          if (!websiteDraggedItem || websiteDraggedItem === element || websiteDraggedItem.parentElement !== element.parentElement) return;
+          event.preventDefault(); event.stopPropagation();
+          const moving = websiteDraggedItem;
+          const rank = target => websiteCopy[target.dataset.websiteDesignKey]?.positionOrder ?? Number(target.dataset.websiteOriginalOrder);
+          const before = event.clientY < element.getBoundingClientRect().top + element.getBoundingClientRect().height / 2;
+          const positionOrder = Math.max(0, Math.min(10000, rank(element) + (before ? -.5 : .5)));
+          websiteDraggedItem = null;
+          openWebsiteTextEditor(null,null,null,null,moving,{positionOrder});
+        });
+        element.addEventListener('dragend', () => { websiteDraggedItem = null; });
         element.addEventListener('keydown', event => {
           if (event.target === element && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault(); event.stopPropagation(); openWebsiteTextEditor(null, null, null, null, element);
@@ -4932,6 +4996,26 @@ function applyWebsiteDesign() {
         });
       });
     }
+  });
+}
+
+function applyWebsiteArrangement() {
+  document.querySelectorAll('.marketing-main, .marketing-footer').forEach(root => {
+    const parents = new Set();
+    root.querySelectorAll('[data-website-design-key]').forEach(element => {
+      const design = websiteCopy[element.dataset.websiteDesignKey];
+      const hidden = design?.hidden === true && element.matches('section,article');
+      if (hidden || element.dataset.websiteHiddenApplied) {
+        element.hidden = hidden && !(websiteEditMode && websiteCanEdit && websiteEditorView === 'layout');
+        element.dataset.websiteHiddenApplied = 'true';
+      }
+      element.classList.toggle('website-removal-preview', hidden && !element.hidden);
+      if (typeof design?.positionOrder === 'number') parents.add(element.parentElement);
+    });
+    parents.forEach(parent => [...parent.children].sort((a,b) =>
+      (websiteCopy[a.dataset.websiteDesignKey]?.positionOrder ?? Number(a.dataset.websiteOriginalOrder)) -
+      (websiteCopy[b.dataset.websiteDesignKey]?.positionOrder ?? Number(b.dataset.websiteOriginalOrder))
+    ).forEach(child => parent.append(child)));
   });
 }
 
@@ -4949,12 +5033,15 @@ window.addEventListener('resize', () => {
   applyWebsiteDesign();
 });
 
-function openWebsiteTextEditor(key, original, current, textNode, element) {
+function openWebsiteTextEditor(key, original, current, textNode, element, initialDraft = {}) {
   websiteCloseInspector?.();
   const designKey = websiteDesignKey(element);
   if (!designKey) return;
   const saved = websiteCopy[designKey];
-  let draft = saved && typeof saved === 'object' ? {...saved} : {};
+  let draft = {...(saved && typeof saved === 'object' ? saved : {}), ...initialDraft};
+  const previousParent = element.parentElement;
+  const previousNext = element.nextSibling;
+  const isSection = element.matches('section,article') && !element.closest('.marketing-footer');
   const previousStyle = element.getAttribute('style');
   const computed = getComputedStyle(element);
   const isImage = element.tagName === 'IMG';
@@ -4984,8 +5071,9 @@ function openWebsiteTextEditor(key, original, current, textNode, element) {
       ${range('spaceAfter','Space below',0,160,4,draft.spaceAfter ?? Math.min(160,px('marginBottom')),'px')}
       ${!key ? `${range('paddingTop','Inside top',0,160,4,draft.paddingTop ?? Math.min(160,px('paddingTop')),'px')}${range('paddingBottom','Inside bottom',0,160,4,draft.paddingBottom ?? Math.min(160,px('paddingBottom')),'px')}${range('paddingInline','Inside sides',0,80,4,draft.paddingInline ?? Math.min(80,px('paddingLeft')),'px')}` : ''}
     </fieldset>
+    ${!key ? `<fieldset><legend>Arrange content</legend><p>Drag items onto a sibling in this section, or use these controls. Save publishes the new order.</p><div class="website-editor-actions"><button type="button" data-move="-1">Move earlier</button><button type="button" data-move="1">Move later</button></div>${isSection ? `<label class="form-consent"><input type="checkbox" data-remove-section ${draft.hidden ? 'checked' : ''}><span>Remove this section from the published page</span></label><p>Removed sections stay visible here so you can restore them.</p>` : ''}</fieldset>` : ''}
     <p class="form-error" role="alert"></p>
-    <div class="website-editor-actions"><button type="button" data-reset>Reset style</button>${key ? '<button type="button" data-original>Restore original text</button>' : ''}<button type="button" data-cancel>Cancel</button><button type="submit" class="website-publish">Save changes</button></div>
+    <div class="website-editor-actions"><button type="button" data-reset>${key ? 'Reset style' : 'Reset layout & style'}</button>${key ? '<button type="button" data-original>Restore original text</button>' : ''}<button type="button" data-cancel>Cancel</button><button type="submit" class="website-publish">Save changes</button></div>
   </form>`;
   const field = dialog.querySelector('textarea');
   if (field) { field.value = current; field.addEventListener('input', () => { textNode.textContent = field.value; }); }
@@ -4993,12 +5081,31 @@ function openWebsiteTextEditor(key, original, current, textNode, element) {
     if (restore) {
       if (previousStyle === null) element.removeAttribute('style'); else element.setAttribute('style', previousStyle);
       if (textNode) textNode.textContent = current;
+      previousParent.insertBefore(element, previousNext?.parentElement === previousParent ? previousNext : null);
     }
-    element.classList.remove('website-selected');
+    element.classList.remove('website-selected','website-removal-preview');
     dialog.close(); dialog.remove(); websiteCloseInspector = null;
     if (textNode?.isConnected) textNode.focus({preventScroll:true});
     else if (element.isConnected && element.classList.contains('website-layout-editable')) element.focus({preventScroll:true});
   };
+  const previewArrangement = () => {
+    element.classList.toggle('website-removal-preview', draft.hidden === true);
+    if (typeof draft.positionOrder === 'number') {
+      [...previousParent.children].sort((a,b) => (a === element ? draft.positionOrder : websiteCopy[a.dataset.websiteDesignKey]?.positionOrder ?? Number(a.dataset.websiteOriginalOrder)) - (b === element ? draft.positionOrder : websiteCopy[b.dataset.websiteDesignKey]?.positionOrder ?? Number(b.dataset.websiteOriginalOrder))).forEach(child => previousParent.append(child));
+    }
+  };
+  dialog.querySelector('[data-remove-section]')?.addEventListener('change', event => { draft.hidden = event.target.checked; previewArrangement(); });
+  dialog.querySelectorAll('[data-move]').forEach(button => button.addEventListener('click', () => {
+    const siblings = [...previousParent.children];
+    const direction = Number(button.dataset.move);
+    const adjacent = siblings[siblings.indexOf(element) + direction];
+    if (!adjacent) { dialog.querySelector('[role="alert"]').textContent = direction < 0 ? 'Already first in this section.' : 'Already last in this section.'; return; }
+    const rank = websiteCopy[adjacent.dataset.websiteDesignKey]?.positionOrder ?? Number(adjacent.dataset.websiteOriginalOrder);
+    draft.positionOrder = Math.max(0,Math.min(10000,rank + direction * .5));
+    previewArrangement();
+    dialog.querySelector('[role="alert"]').textContent = 'Order previewed. Save changes to publish.';
+  }));
+  previewArrangement();
   websiteCloseInspector = close;
   dialog.querySelectorAll('[data-cancel]').forEach(button => button.addEventListener('click', () => close()));
   dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); } });
@@ -5012,6 +5119,9 @@ function openWebsiteTextEditor(key, original, current, textNode, element) {
   }));
   dialog.querySelector('[data-reset]').addEventListener('click', () => {
     draft = {}; styleWebsiteElement(element, draft);
+    element.classList.remove('website-removal-preview');
+    previousParent.insertBefore(element, previousNext?.parentElement === previousParent ? previousNext : null);
+    const removeControl = dialog.querySelector('[data-remove-section]'); if (removeControl) removeControl.checked = false;
     const defaults = getComputedStyle(element);
     const values = {textScale:100, width:100, lineHeight:Math.round((parseFloat(defaults.lineHeight)/parseFloat(defaults.fontSize)||1.5)*20)/20, letterSpacing:Math.round((parseFloat(defaults.letterSpacing)/parseFloat(defaults.fontSize)||0)*100)/100,
       spaceBefore:parseFloat(defaults.marginTop)||0, spaceAfter:parseFloat(defaults.marginBottom)||0, paddingTop:parseFloat(defaults.paddingTop)||0, paddingBottom:parseFloat(defaults.paddingBottom)||0, paddingInline:parseFloat(defaults.paddingLeft)||0, imageHeight:element.getBoundingClientRect().height, radius:parseFloat(defaults.borderTopLeftRadius)||0};

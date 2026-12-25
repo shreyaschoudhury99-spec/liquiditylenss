@@ -383,3 +383,56 @@ html[data-theme] .marketing-site.marketing-minimal::after { content: ''; positio
 .workspace-shell .model-disclosure { max-width: 90ch; font-size: 13px; color: var(--ll-secondary); }
 .marketing-minimal .marketing-form .form-consent { display: flex; align-items: flex-start; }
 .marketing-minimal .marketing-form .form-consent input { width: 18px; min-height: 18px; height: 18px; }
+
+/* Keep chrome and the selected theme steady while page content changes. */
+:root { color-scheme: light; background: var(--ll-page); }
+:root[data-theme="dark"] { color-scheme: dark; }
+.marketing-main, .workspace-shell .page { view-transition-name: page-content; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(page-content) { animation-duration: 180ms; animation-timing-function: ease-out; }
+::view-transition-old(page-content) { animation: ll-content-out 120ms ease-out both; mix-blend-mode: normal; }
+::view-transition-new(page-content) { animation: ll-content-in 180ms ease-out both; mix-blend-mode: normal; }
+@keyframes ll-content-out { to { opacity: 0; } }
+@keyframes ll-content-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+:is(.marketing-minimal,.workspace-shell) :is(button,a,input,select) { transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+html[data-theme] .marketing-minimal .product-frame { border-radius: 24px; overflow: hidden; padding: 24px; }
+html[data-theme] .marketing-minimal .product-frame .browser-chrome { margin: -24px -24px 24px; padding: 16px 24px; }
+.workspace-shell .workspace-switcher .select, .workspace-shell .workspace-switcher select, .workspace-shell [data-workspace-switch] { border-radius: 16px; }
+.workspace-shell .kpi-card { background: var(--ll-surface); border-radius: 18px; }
+.modal-card .steps > li { padding-block: 24px; border-bottom: 1px solid var(--ll-divider); align-items: center; }
+.modal-card .steps > li:last-child { border-bottom: 0; }
+.steps > li::before { display: grid; place-items: center; align-self: center; width: 40px; height: 40px; }
+.marketing-minimal .traction-grid { gap: 0; }
+.marketing-minimal .traction-stat { padding-inline: 32px; border-inline-start: 1px solid var(--ll-divider); }
+.marketing-minimal .traction-stat:first-child { padding-inline-start: 0; border-inline-start: 0; }
+.marketing-minimal .product-overview-list > article + article { border-inline-start: 1px solid var(--ll-divider); padding-inline-start: 32px; }
+@media(max-width:760px) {
+ html[data-theme] .marketing-minimal .product-frame { padding: 16px; border-radius: 20px; }
+ .marketing-minimal .traction-stat { padding: 20px 16px; }
+ .marketing-minimal .traction-stat:nth-child(odd) { border-inline-start: 0; padding-inline-start: 0; }
+ .marketing-minimal .traction-stat:nth-child(n+3) { border-top: 1px solid var(--ll-divider); }
+}
+@media(max-width:500px) {
+ .marketing-minimal .traction-stat { border-inline-start: 0; padding-inline: 0; border-top: 1px solid var(--ll-divider); }
+ .marketing-minimal .traction-stat:first-child { border-top: 0; }
+}
+@media(prefers-reduced-motion:reduce) {
+ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation:none!important; }
+ :is(.marketing-minimal,.workspace-shell) :is(button,a,input,select) { transition:none; }
+}
+
+[data-website-design-key][hidden] { display: none!important; }
+.website-layout-editable { outline: 1px dashed var(--ll-accent); outline-offset: 4px; cursor: grab; }
+.website-layout-editable:focus-visible { outline: 2px solid var(--ll-accent); }
+.website-removal-preview { opacity: .5; outline: 2px dashed var(--ll-accent); }
+.website-removal-preview::before { content: 'Removed from published page · select to restore'; display: block; font-size: 13px; color: var(--ll-accent); }
+@media(max-width:760px) { .marketing-minimal .product-overview-list > article + article { border-inline-start: 0; border-top: 1px solid var(--ll-divider); padding: 24px 0 0; } }
+.marketing-minimal .implementation-guide { padding-block: 40px; border-top: 1px solid var(--ll-divider); }
+.implementation-guide :is(p,li) { max-width: 70ch; color: var(--ll-secondary); font-size: 15px; line-height: 1.7; }
+.implementation-guide h2 { margin-block: 32px 16px; font-size: 22px; }
+.implementation-guide h2:first-child { margin-top: 0; }
+.documentation-steps { padding-left: 24px; }
+.documentation-steps li { padding: 8px 0; }
+.implementation-guide code { overflow-wrap: anywhere; }
+
+@media(max-width:760px) { html[data-theme] .marketing-minimal .product-frame .browser-chrome { margin: -16px -16px 16px; padding: 16px; } }

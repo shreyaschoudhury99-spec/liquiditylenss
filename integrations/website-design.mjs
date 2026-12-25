@@ -3,7 +3,7 @@ const ranges = {
   textScale: [50, 200], lineHeight: [1, 2.5], letterSpacing: [-0.05, 0.2],
   width: [25, 100], spaceBefore: [0, 160], spaceAfter: [0, 160],
   paddingTop: [0, 160], paddingBottom: [0, 160], paddingInline: [0, 80],
-  imageHeight: [80, 800], radius: [0, 32],
+  imageHeight: [80, 800], radius: [0, 32], positionOrder: [0, 10000],
 };
 const choices = {
   weight: ['400', '500', '600'], align: ['start', 'center', 'end'],
@@ -16,6 +16,7 @@ export function validWebsiteDesign(value) {
       const [min, max] = ranges[key];
       return typeof entry === 'number' && Number.isFinite(entry) && entry >= min && entry <= max;
     }
+    if (key === 'hidden') return typeof entry === 'boolean';
     return Object.hasOwn(choices, key) && choices[key].includes(entry);
   });
 }
