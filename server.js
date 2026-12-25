@@ -4984,7 +4984,7 @@ function metaForPath(pathname) {
     "/analytics": ["Advanced Analytics | LiquidityLens", "Track GMROI, service levels, reorder points, safety stock, ABC classes, and SKU diagnostics from connected sales and inventory data."],
     "/marketplace": ["Marketplace | LiquidityLens", "Find nearby retailers with matching inventory excess or shortage signals."],
     "/community": ["Community | LiquidityLens", "Coordinate markdowns, delivery routes, and bulk buys with retail peers."],
-    "/pricing": ["Work with us | LiquidityLens", "Explore a focused inventory intelligence pilot for your retail business."],
+    "/pricing": ["Pricing | LiquidityLens", "Compare LiquidityLens monthly subscriptions and benefits for retail inventory planning."],
     "/resources": ["Retail Inventory Planning Guides & Pilot Checklist | LiquidityLens", "Explore retail inventory forecasting and stockout guides, a practical 30-day pilot playbook, and a sales and stock data preparation checklist."],
     "/blog": ["Blog | LiquidityLens", "Inventory intelligence essays, forecasting methods, and retail operations analysis."],
     "/docs": ["Documentation | LiquidityLens", "Implementation guides for connecting retail data and interpreting LiquidityLens analytics."],
@@ -5158,16 +5158,16 @@ function renderShell(req) {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=44" />
-    <link rel="stylesheet" href="/marketing.css?v=44" />
-    <link rel="stylesheet" href="/workspace.css?v=44" />
+    <link rel="stylesheet" href="/styles.css?v=45" />
+    <link rel="stylesheet" href="/marketing.css?v=45" />
+    <link rel="stylesheet" href="/workspace.css?v=45" />
     ${structuredData}
   </head>
   <body>
     <div id="toastRoot" class="toast-container" aria-live="polite"></div>
     <div id="modalRoot"></div>
     <div id="app"><main class="ssr-fallback"><h1>${htmlAttr(title.split(" | ")[0])}</h1><p>${htmlAttr(description)}</p><ul><li>SKU-level demand forecasts</li><li>Stockout and overstock risk signals</li><li>Transfer marketplace and executive reports</li></ul></main></div>
-    <script src="/app.js?v=44"></script>
+    <script src="/app.js?v=45"></script>
   </body>
 </html>`;
 }

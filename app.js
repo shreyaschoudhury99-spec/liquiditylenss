@@ -13,7 +13,7 @@ const routes = {
   "/platform": "Platform",
   "/features": "Features",
   "/solutions": "Solutions",
-  "/pricing": "Work with us",
+  "/pricing": "Pricing",
   "/resources": "Resources",
   "/blog": "Blog",
   "/docs": "Documentation",
@@ -100,6 +100,7 @@ const seasonalData = [
 
 const marketingNav = [
   ["/platform", "Product"],
+  ["/pricing", "Pricing"],
   ["/resources", "Resources"],
   ["/about", "About"],
 ];
@@ -752,6 +753,7 @@ function setTheme(next) {
 
 function toggleTheme() {
   setTheme(currentTheme() === "light" ? "dark" : "light");
+  document.querySelector("button[data-theme]")?.focus({ preventScroll: true });
 }
 
 function navigate(path) {
@@ -894,6 +896,7 @@ function marketingLayout(content) {
           ${marketingNav.map(([path, label]) => `<a href="${path}" data-route="${path}" ${state.path === path ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
         </nav>
         <div class="marketing-actions">
+          <button class="theme-switch" data-theme type="button" aria-label="Switch to ${currentTheme() === "light" ? "dark" : "light"} mode">${icon(currentTheme() === "light" ? "moon" : "sun")}<span>${currentTheme() === "light" ? "Dark" : "Light"} mode</span></button>
           <a class="btn-ghost" href="${signedIn ? "/dashboard" : "/login"}" ${signedIn ? 'data-route="/dashboard"' : ""}>${signedIn ? "Open app" : "Sign in"}</a>
           <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo</a>
         </div>
@@ -915,7 +918,7 @@ function marketingLayout(content) {
           <div>
             <a href="/features" data-route="/features">Features</a>
             <a href="/solutions" data-route="/solutions">Solutions</a>
-            <a href="/pricing" data-route="/pricing">Work with us</a>
+            <a href="/pricing" data-route="/pricing">Pricing</a>
             <a href="/docs" data-route="/docs">Documentation</a>
             ${seoLandingPaths.map(path => `<a href="${path}" data-route="${path}">${esc(routes[path])}</a>`).join("")}
             <a href="${publicWebsite ? attr(publicWebsite.appOrigin) : ""}/?edit=1">Website editor</a>
@@ -938,22 +941,11 @@ function socialLinkStrip() {
   </div>`;
 }
 
-function tractionBand({ eyebrow = "June-July check", title = "Early traction is already turning into pilot momentum.", copy = "In the first operating push, LiquidityLens moved from social launch to retailer conversations, recruiting support, and measurable audience growth.", live = false } = {}) {
+function tractionBand({ eyebrow = "Our community", title = "Growing alongside retailers.", live = false } = {}) {
   return `<section class="traction-band" aria-label="${attr(eyebrow)}"${live ? " data-live-statistics" : ""}>
-    <div>
-      <p class="eyebrow">${esc(eyebrow)}</p>
-      <h2>${esc(title)}</h2>
-      <p>${esc(copy)}</p>
-      ${live ? `<p class="traction-meta" data-live-stat-status>July launch traction snapshot.</p>` : ""}
-      ${socialLinkStrip()}
-    </div>
-    <div class="traction-grid">
-      ${juneJulyMetrics.map(item => `<button class="traction-card" data-traction-detail="${attr(item.detail)}" type="button">
-        <strong${live ? ` data-live-stat-value="${attr(item.key)}"` : ""}>${esc(item.value)}</strong>
-        <span>${esc(item.label)}</span>
-        <em${live ? ` data-live-stat-detail="${attr(item.key)}"` : ""}>${esc(item.detail)}</em>
-      </button>`).join("")}
-    </div>
+    <div class="traction-heading"><h2>${esc(title)}</h2>${live ? '<p class="traction-meta" data-live-stat-status>July launch traction snapshot.</p>' : ""}</div>
+    <dl class="traction-grid">${juneJulyMetrics.map(item => `<div class="traction-stat"><dt>${esc(item.label)}</dt><dd${live ? ` data-live-stat-value="${attr(item.key)}"` : ""}>${esc(item.value)}</dd><dd class="traction-stat-detail"${live ? ` data-live-stat-detail="${attr(item.key)}"` : ""}>${esc(item.detail)}</dd></div>`).join("")}</dl>
+    ${socialLinkStrip()}
   </section>`;
 }
 
@@ -1504,6 +1496,7 @@ function homePage() {
     </div>
     ${inventoryPreview()}
   </section>
+  ${tractionBand({eyebrow: "Our community", title: "Growing alongside retailers.", live: true})}
   ${productOverview()}
   ${businessCollaboration()}
   ${enterpriseFaq()}
@@ -1628,11 +1621,11 @@ function securityPage() {
 
 function integrationsPage() {
   return `${pageHero("Integrations", "Start with the data you have.", "Bring sales and stock records into one inventory review.", "", "integrations")}
-  ${marketingSection("Available connections", "Three ways to get started.", "Choose the source that fits your store.", marketingCards([
-    { title: "Shopify", copy: "Import product variants, recent orders, location stock, and available costs. Refresh with Sync now." },
-    { title: "Clover", copy: "Connect merchant item, order, and inventory data, subject to your account permissions." },
-    { title: "CSV", copy: "Use exported sales history and current stock. Check dates, quantities, SKUs, and locations before importing." },
-  ]))}
+  <section class="integration-list" aria-label="Available connections">
+    <article><div class="integration-identity"><img src="/assets/shopify.svg" alt="" width="40" height="44"><h2>Shopify</h2></div><p>Bring products, recent orders, location stock, and available costs into your workspace.</p><a class="text-link" href="/connect" data-route="/connect">Connect Shopify</a></article>
+    <article><div class="integration-identity"><img class="clover-logo" src="/assets/clover.svg" alt="Clover" width="128" height="40"><h2 class="sr-only">Clover</h2></div><p>Connect merchant items, orders, and inventory with your account permissions.</p><a class="text-link" href="/connect" data-route="/connect">Connect Clover</a></article>
+    <article><div class="integration-identity"><span class="csv-symbol" aria-hidden="true">${icon("file-text")}</span><h2>CSV import</h2></div><p>Upload exported sales history and current stock, with consistent SKUs, dates, and locations.</p><a class="text-link" href="/connect" data-route="/connect">Import a CSV</a></article>
+  </section>
   <section class="compact-faq" aria-labelledby="integration-notes-title"><div><p class="eyebrow">Connection notes</p><h2 id="integration-notes-title">Know what’s included.</h2></div><div class="marketing-faq">
     <details id="shopify-inventory-integration"><summary>Shopify setup and current limits</summary><p>Open Connect Store in LiquidityLens and enter your .myshopify.com domain. Authorize read-only product, order, inventory, and location access. Click Sync now and check the successful timestamp and imported counts against your store.</p><p>Sync is manual and currently reads up to 250 orders and 250 products, without pagination. Standard order access covers the latest 60 days. The connector does not change Shopify stock, prices, or orders. Thin history, missing costs, or duplicate SKUs can limit forecast usefulness.</p></details>
     <details><summary>Other systems and private inventory</summary><p>Square is planned. For now, use a CSV export. ERP, warehouse, and private API connections require agreed scope before a pilot. Public business listings support outreach; private retailer inventory requires the retailer’s authorization.</p></details>
@@ -1677,7 +1670,7 @@ function loginPage() {
   return `<div class="marketing-site marketing-minimal auth-minimal">
     <header class="auth-minimal-header">
       <a class="marketing-brand" href="/" aria-label="LiquidityLens home">${logo()}</a>
-      <a class="auth-back-link" href="/">Back to website <span aria-hidden="true">↗</span></a>
+      <div class="auth-header-actions"><button class="theme-switch" data-theme type="button" aria-label="Switch to ${currentTheme() === "light" ? "dark" : "light"} mode">${icon(currentTheme() === "light" ? "moon" : "sun")}<span>${currentTheme() === "light" ? "Dark" : "Light"} mode</span></button><a class="auth-back-link" href="/">Website</a></div>
     </header>
     <main class="auth-minimal-main">
       <section class="auth-form" aria-labelledby="auth-title">
@@ -2782,8 +2775,29 @@ function reportsPage() {
 }
 
 function marketingPricingPage() {
-  return `${pageHero("Work with us", "Let's build your inventory pilot together.", "Tell us about your stores, inventory challenges, and goals. Together, we can define a focused pilot around the decisions that matter to your business.", "", "pilot")}
-    ${businessCollaboration()}`;
+  const plans = [["Starter", "$79", "1–5 locations"], ["Growth", "$199", "5–25 locations"], ["Professional", "$499", "25–100 locations"], ["Enterprise", "Custom", "100+ locations"]];
+  const benefits = [
+    ["Sales and stock imports", true, true, true, true],
+    ["Demand forecasts and risk review", true, true, true, true],
+    ["Basic reports and email support", true, true, true, true],
+    ["Marketplace and transfer planning", false, true, true, true],
+    ["Multi-location analytics and collaboration", false, true, true, true],
+    ["Custom reporting and scenario planning", false, false, true, true],
+    ["Custom integrations and onboarding", false, false, false, true],
+  ];
+  return `${pageHero("Pricing", "A plan for your next stage.", "Compare monthly subscriptions. We’ll confirm your data connections, scope, and plan together before you start.", "", "pricing")}
+    <section class="subscription-section" aria-label="Subscription comparison">
+      <p class="comparison-hint">On smaller screens, scroll across to compare all four plans.</p>
+      <div class="subscription-scroll" role="region" aria-label="Plan prices and benefits" tabindex="0">
+        <table class="subscription-table"><caption class="sr-only">Monthly subscription prices in USD and included benefits</caption>
+          <thead><tr><th scope="col">Monthly, USD</th>${plans.map(([name, price, size]) => `<th scope="col"><span class="plan-name">${name}</span><strong class="plan-price">${price}</strong><span class="plan-cadence">${price === "Custom" ? "Let’s talk" : "/ month"}</span><span class="plan-size">${size}</span></th>`).join("")}</tr></thead>
+          <tbody>${benefits.map(([label, ...included]) => `<tr><th scope="row">${label}</th>${included.map(value => `<td><span class="benefit-${value ? "yes" : "no"}" aria-label="${value ? "Included" : "Not included"}">${value ? "✓" : "—"}</span></td>`).join("")}</tr>`).join("")}</tbody>
+          <tfoot><tr><th scope="row">Discuss your plan</th>${plans.map(([name]) => `<td><a class="text-link" href="mailto:${companyLinks.email}?subject=${encodeURIComponent("LiquidityLens " + name + " plan")}">Ask about ${name}</a></td>`).join("")}</tr></tfoot>
+        </table>
+      </div>
+      <p class="pricing-note">Plan scope, integration availability, and onboarding are confirmed during your pilot.</p>
+    </section>
+    <section class="marketing-cta"><div><h2>Not sure where to start?</h2><p>Tell us about your stores and the inventory decisions you want to improve.</p></div><a class="btn-primary" href="/book-demo" data-route="/book-demo">Talk through a plan</a></section>`;
 }
 
 function adminPage() {

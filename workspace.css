@@ -1,27 +1,27 @@
 /* Workspace presentation: every route and action remains available. */
 html[data-surface="workspace"] {
-  --bg-base: #f6f7f5;
+  --bg-base: #f5f7fb;
   --bg-surface: #ffffff;
-  --bg-elevated: #eef2ed;
-  --bg-subtle: #f1f4ef;
-  --border-default: #dfe5dd;
-  --border-strong: #b8c5b9;
-  --border-accent: #8eaa94;
-  --text-primary: #26392d;
-  --text-secondary: #5c6b60;
-  --text-muted: #68796d;
+  --bg-elevated: #edf2fa;
+  --bg-subtle: #eff4fc;
+  --border-default: #dce4ef;
+  --border-strong: #b2c1d8;
+  --border-accent: #7698ce;
+  --text-primary: #1e304b;
+  --text-secondary: #526580;
+  --text-muted: #64758b;
   --text-inverse: #ffffff;
-  --accent: #315b44;
-  --accent-hover: #244633;
-  --accent-dim: #e6eee7;
+  --accent: #285ec1;
+  --accent-hover: #1c499d;
+  --accent-dim: #e6eefc;
   --green: #357044;
   --green-dim: #e9f2e6;
   --yellow: #8a6629;
   --yellow-dim: #f6f0df;
   --red: #a14c3f;
   --red-dim: #f8ebe6;
-  --blue: #537e89;
-  --blue-dim: #e9f0f2;
+  --blue: #477ac1;
+  --blue-dim: #e9f0fc;
   --risk-high: var(--red);
   --risk-mid: var(--yellow);
   --risk-low: var(--green);
@@ -44,28 +44,28 @@ html[data-surface="workspace"] {
   color-scheme: light;
 }
 html[data-theme="dark"][data-surface="workspace"] {
-  --bg-base: #151a17;
-  --bg-surface: #1c231e;
-  --bg-elevated: #263028;
-  --bg-subtle: #232c25;
-  --border-default: #344136;
-  --border-strong: #526957;
-  --border-accent: #7a9c82;
-  --text-primary: #edf2ed;
-  --text-secondary: #b0bcb2;
-  --text-muted: #99aa9d;
-  --text-inverse: #16251b;
-  --accent: #a2c6ac;
-  --accent-hover: #b6d9bf;
-  --accent-dim: #2d4033;
+  --bg-base: #101824;
+  --bg-surface: #172232;
+  --bg-elevated: #223149;
+  --bg-subtle: #1d2b40;
+  --border-default: #30415a;
+  --border-strong: #506989;
+  --border-accent: #759bd1;
+  --text-primary: #ecf2fb;
+  --text-secondary: #b2c2d9;
+  --text-muted: #9bafca;
+  --text-inverse: #10203a;
+  --accent: #99bcff;
+  --accent-hover: #b6cfff;
+  --accent-dim: #243d65;
   --green: #a1c497;
   --green-dim: #2a3a2a;
   --yellow: #d2b87c;
   --yellow-dim: #3c3526;
   --red: #d99b8a;
   --red-dim: #3e2d29;
-  --blue: #96bac6;
-  --blue-dim: #29383e;
+  --blue: #9bbfff;
+  --blue-dim: #233751;
   --shadow-float: 0 8px 26px #00000035;
   color-scheme: dark;
 }
@@ -224,7 +224,7 @@ html[data-surface="workspace"] body { background: var(--bg-base); font-family: v
   .workspace-shell .sidebar { width: 248px; transform: translateX(-100%); transition: transform .18s ease; }
   .workspace-shell .sidebar.open { transform: translateX(0); }
   .workspace-shell .sidebar-close { display: inline-grid; }
-  .workspace-shell .drawer-overlay { position: fixed; inset: 0; z-index: 110; background: #07150f55; backdrop-filter: none; }
+  .workspace-shell .drawer-overlay { position: fixed; inset: 0; z-index: 110; background: #07122566; backdrop-filter: none; }
   .workspace-shell .topbar { left: 0; height: 58px; padding: 0 14px; gap: 10px; }
   .workspace-shell .hamburger { display: inline-grid; flex-shrink: 0; }
   .workspace-shell .topbar-search { max-width: none; min-width: 80px; }
@@ -300,3 +300,20 @@ html[data-surface="workspace"] body { background: var(--bg-base); font-family: v
 .workspace-shell .connection-card .badge { font-size: 9px; }
 @media (max-width:1100px) { .workspace-shell .connection-status-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:430px) { .workspace-shell .connection-status-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Risk lenses share the available row width, then stack before labels collide. */
+.workspace-shell .risk-workbench { grid-template-columns: minmax(0,1fr); gap: 24px; }
+.workspace-shell .risk-stack, .workspace-shell .risk-stack-row { min-width: 0; width: 100%; }
+.workspace-shell .risk-workbench .risk-stack-row { grid-template-columns: minmax(0,1.3fr) repeat(4,minmax(0,1fr)); gap: 24px; padding: 18px 0; border: 0; border-top: 1px solid var(--border-default); border-radius: 0; background: transparent; }
+.workspace-shell .risk-stack-row > strong { min-width: 0; overflow-wrap: anywhere; font-size: 13px; font-weight: 550; }
+.workspace-shell .risk-workbench .risk-stack-row > span { min-width: 0; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto 6px; }
+.workspace-shell .risk-workbench .risk-stack-row em { overflow: visible; white-space: normal; font-size: 11px; }
+.workspace-shell .risk-workbench .risk-stack-row i { max-width: 100%; height: 6px; border-radius: 2px; background: var(--accent); }
+.workspace-shell .risk-workbench .risk-stack-row b { font-size: 11px; }
+@media (max-width: 1000px) {
+  .workspace-shell .risk-workbench .risk-stack-row { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
+  .workspace-shell .risk-stack-row > strong { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .workspace-shell .risk-workbench .risk-stack-row { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 24px; }
+}
