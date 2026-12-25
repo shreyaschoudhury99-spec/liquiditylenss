@@ -1968,7 +1968,16 @@ async function searchNearbyPlaceBusinesses({ origin, radiusMiles, category, busi
   url.searchParams.set("lat", origin.lat);
   url.searchParams.set("lon", origin.lon);
   url.searchParams.set("limit", "24");
-  url.searchParams.set("osm_tag", "shop");
+  const shopTypes = {
+    food: ["supermarket", "convenience", "bakery", "butcher", "greengrocer", "deli", "beverages"],
+    apparel: ["clothes", "shoes", "sports", "outdoor", "bag", "fashion_accessories"],
+    electronics: ["electronics", "computer", "mobile_phone", "hifi"],
+    home: ["furniture", "hardware", "doityourself", "houseware", "garden_centre"],
+    health: ["pharmacy", "chemist", "medical_supply", "beauty"],
+  };
+  // Filter before the provider's result limit, rather than discarding other
+  // categories after fetching only the closest shops of every kind.
+  for (const tag of shopTypes[category] || [""]) url.searchParams.append("osm_tag", tag ? `shop:${tag}` : "shop");
   url.searchParams.set("lang", "en");
   if (business) {
     url.searchParams.set("q", business);
