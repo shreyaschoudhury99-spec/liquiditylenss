@@ -5158,15 +5158,15 @@ function renderShell(req) {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=42" />
-    <link rel="stylesheet" href="/marketing.css?v=42" />
+    <link rel="stylesheet" href="/styles.css?v=43" />
+    <link rel="stylesheet" href="/marketing.css?v=43" />
     ${structuredData}
   </head>
   <body>
     <div id="toastRoot" class="toast-container" aria-live="polite"></div>
     <div id="modalRoot"></div>
     <div id="app"><main class="ssr-fallback"><h1>${htmlAttr(title.split(" | ")[0])}</h1><p>${htmlAttr(description)}</p><ul><li>SKU-level demand forecasts</li><li>Stockout and overstock risk signals</li><li>Transfer marketplace and executive reports</li></ul></main></div>
-    <script src="/app.js?v=42"></script>
+    <script src="/app.js?v=43"></script>
   </body>
 </html>`;
 }
@@ -5204,7 +5204,7 @@ app.use((req, res, next) => {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
   const pathname = decodeURIComponent(new URL(req.originalUrl, appBaseUrl).pathname).replace(/^\/+/, "");
   if (!pathname || pathname.startsWith("api/")) return next();
-  const allowed = new Set(["index.html", "app.js", "styles.css", "_redirects"]);
+  const allowed = new Set(["index.html", "app.js", "styles.css", "marketing.css", "_redirects"]);
   if (allowed.has(pathname) || pathname.startsWith("assets/") || pathname.startsWith("public/")) return next();
   if (path.extname(pathname)) return res.status(404).type("text/plain").send("Not found");
   return next();

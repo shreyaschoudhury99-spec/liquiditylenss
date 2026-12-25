@@ -1692,51 +1692,31 @@ function bookDemoPage() {
 
 function loginPage() {
   const mode = state.authMode;
-  const isReset = mode === "reset";
-  const title = ({ signin: "Sign in to LiquidityLink", signup: "Create your LiquidityLink account", forgot: "Reset your password", reset: "Choose a new password", mfa: "Enter your verification code" })[mode];
-  const copy = ({ signin: "Use your work account or continue with a connected identity provider.", signup: "Start with a secure workspace account for your retail team.", forgot: "Enter your email and we will send a reset link if an account exists.", reset: "Your new password must meet the production password policy.", mfa: `We sent a 6-digit code to ${state.mfaDestination || "your saved verification method"}.` })[mode];
-  return `<section class="auth-page">
-    <aside class="auth-left">
-      <div class="auth-copy">
-        ${logo()}
-        <h1 class="text-2xl">Inventory decisions, before the problem.</h1>
-        <p>Connect your POS, get an 8-week forecast, and act on SKU-level recommendations.</p>
-        <div class="feature-list">
-          <div class="feature-row">${icon("plug")} POS and ERP connections</div>
-          <div class="feature-row">${icon("chart-line")} Demand forecasting with confidence bands</div>
-          <div class="feature-row">${icon("store")} Nearby transfer marketplace</div>
-        </div>
-      </div>
-      <div class="auth-preview" aria-label="Interactive product preview">
-        ${queuePanel("understock", "Switch the tabs or click a SKU to see how LiquidityLink explains the next action before you sign in.")}
-        <div class="hero-forecast">${forecastMockup()}</div>
-      </div>
-      <p class="mono text-sm">LiquidityLink demo workspace</p>
-    </aside>
-    <main class="auth-right">
-      <button class="btn-icon auth-theme" data-theme type="button" aria-label="Switch to ${currentTheme() === "light" ? "dark" : "light"} theme">${icon(currentTheme() === "light" ? "moon" : "sun")}</button>
-      <section class="auth-form" aria-live="polite">
-        <p class="eyebrow">Secure retailer access</p>
-        <h2 class="text-xl">${title}</h2>
-        <p>${copy}</p>
-        ${!isReset && !["forgot", "mfa"].includes(mode) ? `<div class="auth-tabs" role="tablist" aria-label="Authentication mode">
-          <button class="auth-tab ${mode === "signin" ? "active" : ""}" data-auth-mode="signin" type="button">Sign in</button>
-          <button class="auth-tab ${mode === "signup" ? "active" : ""}" data-auth-mode="signup" type="button">Sign up</button>
-        </div>
-        <div class="social-grid">
-          ${socialButton("google", "Google")}
-        </div>
-        <div class="auth-divider"><span>or use email</span></div>` : ""}
+  const title = ({ signin: "Sign in", signup: "Create an account", forgot: "Reset your password", reset: "Choose a new password", mfa: "Check your verification code" })[mode];
+  const copy = ({ signin: "Continue to your inventory workspace.", signup: "Set up your LiquidityLink workspace.", forgot: "We’ll email you a link to reset your password.", reset: "Use at least 8 characters, including an uppercase letter, a number, and a symbol.", mfa: `Enter the 6-digit code sent to ${state.mfaDestination || "your verification method"}.` })[mode];
+  const hasSocialAuth = mode === "signin" || mode === "signup";
+  return `<div class="marketing-site marketing-minimal auth-minimal">
+    <header class="auth-minimal-header">
+      <a class="marketing-brand" href="/" aria-label="LiquidityLink home">${logo()}</a>
+      <a class="auth-back-link" href="/">Back to website <span aria-hidden="true">↗</span></a>
+    </header>
+    <main class="auth-minimal-main">
+      <section class="auth-form" aria-labelledby="auth-title">
+        <h1 id="auth-title">${esc(title)}</h1>
+        <p class="auth-intro">${esc(copy)}</p>
+        ${hasSocialAuth ? `<div class="social-grid">${socialButton("google", "Google")}</div><div class="auth-divider"><span>or use email</span></div>` : ""}
         ${authForm(mode)}
-        ${!canUseAppRoutes() ? `<p class="auth-message auth-message--warning">${esc(authUnavailableMessage())}</p>` : ""}
-        ${state.authMessage ? `<p class="auth-message">${esc(state.authMessage)}</p>` : ""}
+        ${!canUseAppRoutes() ? `<p role="status" class="auth-message auth-message--warning">${esc(authUnavailableMessage())}</p>` : ""}
+        ${state.authMessage ? `<p role="status" class="auth-message">${esc(state.authMessage)}</p>` : ""}
+        ${hasSocialAuth ? `<p class="auth-switch">${mode === "signin" ? 'New to LiquidityLink? <button class="auth-link" data-auth-mode="signup" type="button">Create an account</button>' : 'Already have an account? <button class="auth-link" data-auth-mode="signin" type="button">Sign in</button>'}</p>` : ""}
       </section>
     </main>
-  </section>`;
+    <footer class="auth-minimal-footer">LiquidityLink · Inventory planning, made clearer.</footer>
+  </div>`;
 }
 
 function socialButton(provider, label) {
-  return `<button class="btn-ghost social-btn" data-social-auth="${provider}" type="button" ${state.authBusy ? "disabled" : ""} aria-label="Continue with ${label}"><span class="social-mark">${label[0]}</span>${label}</button>`;
+  return `<button class="btn-ghost social-btn" data-social-auth="${provider}" type="button" ${state.authBusy ? "disabled" : ""} aria-label="Continue with ${label}"><span class="social-mark" aria-hidden="true">${label[0]}</span>Continue with ${label}</button>`;
 }
 
 function authInputClass(name) {
@@ -3142,7 +3122,8 @@ function profilePage() {
 
 function render() {
   if (!state.authReady) {
-    app.innerHTML = `<main class="auth-loading"><span class="spinner" aria-hidden="true"></span><span>Checking your session...</span></main>`;
+    const loading = `<main class="auth-loading"><span class="spinner" aria-hidden="true"></span><span>Checking your session...</span></main>`;
+    app.innerHTML = authRoutes.has(location.pathname) ? `<div class="marketing-site marketing-minimal auth-minimal">${loading}</div>` : loading;
     return;
   }
   if (authRoutes.has(location.pathname)) {
@@ -3188,6 +3169,7 @@ function bind() {
     if (state.authMode !== "mfa") clearMfaState();
     replacePath("/login");
     render();
+    window.scrollTo(0, 0);
   }));
   document.querySelectorAll("[data-auth-unavailable]").forEach(el => el.addEventListener("click", () => {
     state.authMessage = authUnavailableMessage();
