@@ -13,3 +13,5 @@ build/
 .vercel/
 
 dist-public/
+
+app-gateway/

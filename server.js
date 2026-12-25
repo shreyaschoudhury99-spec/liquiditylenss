@@ -14,6 +14,7 @@ import { createShopifyTokenManager, shopifyTokenFields, isShopifyLegacyTokenErro
 import { validateDemoRequest, validateGuidedInquiry, minimizePlanningRow, transactionalEmail, CONTACT_NOTICE_VERSION } from "./integrations/privacy-controls.mjs";
 import { sourceBackedBusinesses } from "./integrations/public-directory.mjs";
 import { websiteContentUpdates } from "./integrations/website-design.mjs";
+import { integrationReturnDestination } from "./integrations/app-routing.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -21,6 +22,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const isProduction = process.env.NODE_ENV === "production";
 const port = Number(process.env.PORT || 4174);
 const appBaseUrl = process.env.APP_BASE_URL || `http://localhost:${port}`;
+const integrationCallbackBaseUrl = process.env.INTEGRATION_CALLBACK_BASE_URL || appBaseUrl;
 const publicSiteBaseUrl = new URL(process.env.PUBLIC_SITE_URL || "https://liquiditylink-public.onrender.com").origin;
 const jwtSecret = process.env.JWT_SECRET || "dev-only-change-me";
 const cookieSecret = process.env.COOKIE_SECRET || "dev-only-cookie-secret";
@@ -39,6 +41,11 @@ if (process.env.SENDGRID_API_KEY) sgMail.setApiKey(process.env.SENDGRID_API_KEY)
 const sendTransactionalMail = payload => sgMail.send(transactionalEmail(payload));
 
 app.set("trust proxy", 1);
+app.use("/api", (_req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  res.set("Referrer-Policy", "no-referrer");
+  next();
+});
 app.use(express.json({ limit: "5mb" }));
 app.use(cookieParser(cookieSecret));
 
@@ -4326,6 +4333,25 @@ app.post("/api/social/promotions", authUser, asyncRoute(async (req, res) => {
   res.status(201).json({ promotion: normalizeSocialPromotion(result.rows[0]) });
 }));
 
+// Legacy provider return URLs remain registered during the hostname migration.
+// Only the browser return moves; the existing callback still validates its
+// signed state cookie and exchanges the code with the original redirect URI.
+app.get([
+  "/api/integrations/shopify/callback",
+  "/api/integrations/clover/callback",
+  "/api/integrations/social/:provider/callback",
+], (req, res, next) => {
+  res.set("Referrer-Policy", "no-referrer");
+  const destination = integrationReturnDestination({
+    requestUrl: req.originalUrl,
+    appOrigin: appBaseUrl,
+    callbackOrigin: integrationCallbackBaseUrl,
+    hasSession: Boolean(req.signedCookies[integrationCookieName]),
+  });
+  if (destination) return res.redirect(302, destination);
+  next();
+});
+
 app.post("/api/integrations/social/:provider/start", authUser, oauthLimiter, asyncRoute(async (req, res) => {
   const provider = normalizeSocialProvider(req.params.provider);
   if (!provider) return error(res, 404, "Unknown social provider.", "UNKNOWN_SOCIAL_PROVIDER");
@@ -4338,7 +4364,7 @@ app.post("/api/integrations/social/:provider/start", authUser, oauthLimiter, asy
 
   const state = crypto.randomBytes(24).toString("base64url");
   const redirectTo = safeRedirectPath(req.body.redirectTo || "/social");
-  const redirectUri = `${appBaseUrl}/api/integrations/social/${provider}/callback`;
+  const redirectUri = `${integrationCallbackBaseUrl}/api/integrations/social/${provider}/callback`;
   res.cookie(integrationCookieName, JSON.stringify({ provider, state, userId: req.user.sub, redirectTo }), cookieOptions(oauthCookieMs));
 
   const url = new URL(config.authUrl);
@@ -4350,7 +4376,7 @@ app.post("/api/integrations/social/:provider/start", authUser, oauthLimiter, asy
   res.json({ url: url.toString() });
 }));
 
-app.get("/api/integrations/social/:provider/callback", oauthLimiter, asyncRoute(async (req, res) => {
+app.get(["/api/integrations/social/:provider/callback", "/api/integrations/social/:provider/callback/complete"], oauthLimiter, asyncRoute(async (req, res) => {
   const redirectToApp = path => res.redirect(`${appBaseUrl}${safeRedirectPath(path)}`);
   const provider = normalizeSocialProvider(req.params.provider);
   const config = socialConfig(provider);
@@ -4368,7 +4394,7 @@ app.get("/api/integrations/social/:provider/callback", oauthLimiter, asyncRoute(
   const code = String(req.query.code || "");
   if (!code) return redirectToApp("/social");
 
-  const redirectUri = `${appBaseUrl}/api/integrations/social/${provider}/callback`;
+  const redirectUri = `${integrationCallbackBaseUrl}/api/integrations/social/${provider}/callback`;
   const tokenSet = provider === "tiktok"
     ? await fetchJson(config.tokenUrl, {
         method: "POST",
@@ -4413,7 +4439,7 @@ app.post("/api/integrations/shopify/start", authUser, oauthLimiter, asyncRoute(a
   const state = crypto.randomBytes(24).toString("base64url");
   const redirectTo = safeRedirectPath(req.body.redirectTo || "/connect");
   const scopes = process.env.SHOPIFY_SCOPES || "read_orders,read_products,read_inventory,read_locations";
-  const redirectUri = `${appBaseUrl}/api/integrations/shopify/callback`;
+  const redirectUri = `${integrationCallbackBaseUrl}/api/integrations/shopify/callback`;
   res.cookie(integrationCookieName, JSON.stringify({ provider: "shopify", state, userId: req.user.sub, shop, redirectTo }), cookieOptions(oauthCookieMs));
 
   const url = new URL(`https://${shop}/admin/oauth/authorize`);
@@ -4424,7 +4450,7 @@ app.post("/api/integrations/shopify/start", authUser, oauthLimiter, asyncRoute(a
   res.json({ url: url.toString() });
 }));
 
-app.get("/api/integrations/shopify/callback", oauthLimiter, asyncRoute(async (req, res) => {
+app.get(["/api/integrations/shopify/callback", "/api/integrations/shopify/callback/complete"], oauthLimiter, asyncRoute(async (req, res) => {
   const redirectToApp = path => res.redirect(`${appBaseUrl}${safeRedirectPath(path)}`);
   const redirectWithMessage = message => res.redirect(`${appBaseUrl}/connect?integrationMessage=${encodeURIComponent(message)}`);
   if (req.query.error) return redirectWithMessage(req.query.error_description || "Shopify connection was cancelled.");
@@ -4496,7 +4522,7 @@ app.post("/api/integrations/clover/start", authUser, oauthLimiter, asyncRoute(as
   const usePkce = String(process.env.CLOVER_USE_PKCE || "").toLowerCase() === "true";
   const codeVerifier = usePkce ? crypto.randomBytes(48).toString("base64url") : "";
   const redirectTo = safeRedirectPath(req.body.redirectTo || "/connect");
-  const redirectUri = `${appBaseUrl}/api/integrations/clover/callback`;
+  const redirectUri = `${integrationCallbackBaseUrl}/api/integrations/clover/callback`;
   res.cookie(integrationCookieName, JSON.stringify({
     provider: "clover",
     state,
@@ -4520,7 +4546,7 @@ app.post("/api/integrations/clover/start", authUser, oauthLimiter, asyncRoute(as
   res.json({ url: url.toString() });
 }));
 
-app.get("/api/integrations/clover/callback", oauthLimiter, asyncRoute(async (req, res) => {
+app.get(["/api/integrations/clover/callback", "/api/integrations/clover/callback/complete"], oauthLimiter, asyncRoute(async (req, res) => {
   const redirectToApp = path => res.redirect(`${appBaseUrl}${safeRedirectPath(path)}`);
   const redirectWithMessage = message => res.redirect(`${appBaseUrl}/connect?integrationMessage=${encodeURIComponent(message)}`);
   if (req.query.error) return redirectWithMessage(req.query.error_description || "Clover connection was cancelled.");
@@ -4542,7 +4568,7 @@ app.get("/api/integrations/clover/callback", oauthLimiter, asyncRoute(async (req
   const code = String(req.query.code || "");
   if (!code) return redirectWithMessage("Clover did not return an authorization code. Please try again.");
 
-  const redirectUri = `${appBaseUrl}/api/integrations/clover/callback`;
+  const redirectUri = `${integrationCallbackBaseUrl}/api/integrations/clover/callback`;
   let tokenSet;
   try {
     tokenSet = await exchangeCloverCode(code, redirectUri, stored.codeVerifier);
@@ -5071,10 +5097,14 @@ function renderShell(req) {
   const [title, description] = metaForPath(req.path);
   const canonical = `${pageBaseUrl}${req.path === "/" ? "/" : req.path}`;
   const structuredData = structuredDataForPath(req.path, title, description, canonical);
+  const appOrigin = process.env.APP_CANONICAL_ORIGIN ? new URL(process.env.APP_CANONICAL_ORIGIN).origin : "";
+  const moveToCanonical = appOrigin && (!publicSeoPaths.includes(req.path) || req.query?.edit === "1")
+    ? `<script>if(location.origin!==${JSON.stringify(appOrigin).replace(/</g, '\\u003c')})location.replace(${JSON.stringify(appOrigin).replace(/</g, '\\u003c')}+location.pathname+location.search+location.hash)</script>` : "";
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    ${moveToCanonical}
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('ll_theme')==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}</script>
     <script>window.LIQUIDITY_MAP_TILE_URL=${JSON.stringify(process.env.MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png').replace(/</g,'\\u003c')};</script>
@@ -5169,6 +5199,7 @@ app.get("*", asyncRoute(async (req, res) => {
     if (destination.pathname === "/industries") destination.pathname = "/solutions";
     return res.redirect(301, destination.href);
   }
+  res.set("Cache-Control", "private, no-store");
   return res.send(renderShell(req));
 }));
 
