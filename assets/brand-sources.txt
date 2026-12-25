@@ -1,5 +1,8 @@
 Shopify mark: Simple Icons v14, https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/shopify.svg (CC0); identification only, linked to https://www.shopify.com/. Trademark usage: https://www.shopify.com/brand-assets.
 Clover: the previously downloaded third-party SVG was removed from served assets pending permission/license verification. The integration is identified with plain text instead.
 Team/store photograph: user confirmed permission to publish, including permission from the people pictured, in this conversation on December 24, 2026.
-LiquidityLens logo: user-provided project brand asset; ownership chain/registration not independently verified.
+LiquidityLink logo: user-provided project brand asset; ownership chain/registration not independently verified.
 Third-party product names identify connection options, not sponsorship or endorsement.
+Leaflet 1.9.4: BSD-2-Clause licensed local distribution from the official npm package; license retained in assets/vendor/leaflet/LICENSE.
+Map/data attribution: © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), data under ODbL; map tiles remain served by OpenStreetMap, not downloaded in bulk.
+Inventory background line art: original project SVG, no third-party artwork.

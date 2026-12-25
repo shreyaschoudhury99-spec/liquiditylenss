@@ -43,7 +43,9 @@ const routes = {
 };
 const authRoutes = new Set(["/login", "/reset-password"]);
 const seoLandingPaths = ["/inventory-forecasting-software", "/stockout-prevention", "/retail-demand-forecasting", "/inventory-optimization", "/retail-inventory-analytics"];
-const publicRoutes = new Set(["/", "/platform", "/features", "/solutions", "/pricing", "/resources", "/blog", "/docs", "/security", "/integrations", "/about", "/contact", "/book-demo", ...seoLandingPaths]);
+const policyPaths = ['/privacy','/cookies','/terms','/refunds','/accessibility'];
+policyPaths.forEach((path,index)=>{routes[path]=['Privacy policy','Cookie policy','Terms and conditions','Refund and cancellation policy','Accessibility'][index];});
+const publicRoutes = new Set(["/", "/platform", "/features", "/solutions", "/pricing", "/resources", "/blog", "/docs", "/security", "/integrations", "/about", "/contact", "/book-demo", ...seoLandingPaths, ...policyPaths]);
 
 const navItems = [
   ["/dashboard", "Dashboard", "layout-dashboard"],
@@ -114,7 +116,7 @@ const companyLinks = {
 };
 
 const juneJulyMetrics = [
-  { key: "instagramFollowers", value: "350", label: "Instagram followers", detail: "Followers since the first LiquidityLens Instagram launch posts in July." },
+  { key: "instagramFollowers", value: "350", label: "Instagram followers", detail: "Followers since the first LiquidityLink Instagram launch posts in July." },
   { key: "retailers", value: "5", label: "Retailers in launch snapshot", detail: "Historical launch figure; not a count of paying customers." },
   { key: "interns", value: "12", label: "Interns recruited", detail: "Supporting outreach, marketing, website development, and business administration." },
   { key: "linkedinImpressions", value: "500+", label: "LinkedIn impressions", detail: "Since the company page was created on 7/22." },
@@ -124,7 +126,7 @@ const buyerQuestions = [
   {
     question: "Why should I care?",
     headline: "Inventory mistakes are cash-flow mistakes.",
-    copy: "LiquidityLens helps retailers prevent stockouts, reduce excess inventory, and make replenishment decisions before margin is lost.",
+    copy: "LiquidityLink helps retailers prevent stockouts, reduce excess inventory, and make replenishment decisions before margin is lost.",
     visual: "A risk board showing forecasted demand, inventory exposure, and recommended actions by SKU.",
   },
   {
@@ -136,7 +138,7 @@ const buyerQuestions = [
   {
     question: "Why is AI better?",
     headline: "Forecasts improve when models see the full operating context.",
-    copy: "Instead of a static reorder point, LiquidityLens blends observed velocity, seasonality, confidence bands, inventory on hand, and price exposure.",
+    copy: "Instead of a static reorder point, LiquidityLink blends observed velocity, seasonality, confidence bands, inventory on hand, and price exposure.",
     visual: "Forecast bands comparing baseline, adjusted, and ensemble demand.",
   },
   {
@@ -149,13 +151,13 @@ const buyerQuestions = [
 
 const enterpriseFaqs = [
   ["How quickly can a retailer start seeing value?", "Most teams can run a pilot from CSV or Shopify data in days. Enterprise rollouts usually start with one region, one category, or one banner before expanding."],
-  ["Do we need perfect historical data?", "No. LiquidityLens flags limited history, widens confidence bands, and separates measured signals from assumptions so planners know where the model is certain."],
+  ["Do we need perfect historical data?", "No. LiquidityLink flags limited history, widens confidence bands, and separates measured signals from assumptions so planners know where the model is certain."],
   ["Does this replace planners?", "No. It gives planners earlier warnings, quantified risk, and clear action queues so they can spend less time hunting through reports."],
   ["Can executives trust the numbers?", "Every forecast is tied back to observed demand, inventory position, model confidence, and the business rule used to produce the recommendation."],
   ["What integrations are supported?", "CSV upload, Shopify, Clover, and Square are the current connection paths. The architecture is ready for ERPs, data warehouses, and private APIs."],
   ["How do pilots work?", "We define a target outcome, connect a limited data set, measure forecast accuracy and working-capital impact, then present an executive readout with expansion options."],
   ["What about data security?", "The product uses server-side secrets, authenticated sessions, access controls, and audit-oriented operational pages. Any additional security requirements must be agreed separately; no SOC 2 certification is claimed."],
-  ["How is LiquidityLens different from a BI dashboard?", "BI tools explain what already happened. LiquidityLens turns inventory data into forward-looking decisions, ranked risks, and replenishment actions."],
+  ["How is LiquidityLink different from a BI dashboard?", "BI tools explain what already happened. LiquidityLink turns inventory data into forward-looking decisions, ranked risks, and replenishment actions."],
 ];
 
 const providerFields = {
@@ -256,7 +258,7 @@ let state = {
   inventorySort: "risk_desc",
   typeFilter: "all",
   catFilter: "all",
-  distFilter: 100,
+  distFilter: 25,
   marketplaceBusinessQuery: "",
   marketplaceCityFilter: "",
   marketplaceStateFilter: "",
@@ -336,8 +338,11 @@ function icon(name) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ""}</svg>`;
 }
 
+function inventoryBackdrop() {
+  return `<svg class="inventory-backdrop" viewBox="0 0 1440 1000" fill="none" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="1"><path d="M1170 140l68-38 68 38v78l-68 38-68-38zm0 0 68 38 68-38m-68 38v78m-36-136 68 38v30"/><path d="M42 680h190m-175-92v170m154-170v170M70 604h46v54H70zm58 14h68v40h-68zM72 704h65v40H72zm78-8h43v48h-43z"/><path d="M1070 764h188m-170-14v-52h24v52m20 0v-76h24v76m20 0v-100h24v100m20 0V622h24v128"/><rect x="980" y="400" width="118" height="62" rx="12"/><path d="M998 416v30m8-30v30m10-30v30m7-30v30m12-30v30m6-30v30m13-30v30m8-30v30m13-30v30"/></g></svg>`;
+}
 function logo() {
-  return `<div class="logo"><img class="logo-mark" src="/assets/liquiditylink-logo.png?v=9" alt="" aria-hidden="true" /><span class="logo-title">LiquidityLens</span></div>`;
+  return `<div class="logo"><img class="logo-mark" src="/assets/liquiditylink-logo.png?v=9" alt="" aria-hidden="true" /><span class="logo-title">LiquidityLink</span></div>`;
 }
 
 function esc(value) {
@@ -851,11 +856,11 @@ function layout(content) {
     ["Network", ["/marketplace", "/social", "/community"]],
     ["Manage", ["/connect", "/reports", "/admin", "/profile"]],
   ];
-  return `<div class="workspace-shell">
+  return `<div class="workspace-shell">${inventoryBackdrop()}
     <a class="workspace-skip" href="#workspace-main">Skip to workspace</a>
     ${state.sidebarOpen ? `<div class="drawer-overlay" data-close-sidebar></div>` : ""}
     <aside id="workspace-navigation" class="sidebar ${state.sidebarOpen ? "open" : ""}">
-      <div class="sidebar-top"><a href="/dashboard" data-route="/dashboard" aria-label="LiquidityLens dashboard">${logo()}</a><button class="btn-icon sidebar-close" data-close-sidebar type="button" aria-label="Close navigation">${icon("x")}</button></div>
+      <div class="sidebar-top"><a href="/dashboard" data-route="/dashboard" aria-label="LiquidityLink dashboard">${logo()}</a><button class="btn-icon sidebar-close" data-close-sidebar type="button" aria-label="Close navigation">${icon("x")}</button></div>
       <div class="store-row">
         ${workspaces.length > 1 ? `<label class="workspace-switcher"><span>Workspace</span><select class="select" data-workspace-switch>${workspaces.map(workspace => `<option value="${attr(workspace.id)}" ${workspace.id === state.enterprise.activeWorkspaceId ? "selected" : ""}>${esc(workspace.name)}</option>`).join("")}</select></label>` : `<p class="workspace-caption">Workspace</p><div class="store-name">${esc(name)}</div>`}
         ${pendingCount ? `<a class="workspace-invites" href="/admin" data-route="/admin">${fmt(pendingCount)} pending invite${pendingCount === 1 ? "" : "s"}</a>` : ""}
@@ -906,10 +911,10 @@ function notificationsPanel() {
 
 function marketingLayout(content) {
   const signedIn = auth();
-  return `<div class="marketing-site marketing-minimal">
+  return `<div class="marketing-site marketing-minimal">${inventoryBackdrop()}
     <a class="marketing-skip-link" href="#main-content">Skip to content</a>
     <header class="marketing-header">
-      <a class="marketing-brand" href="/" data-route="/" aria-label="LiquidityLens home">${logo()}</a>
+      <a class="marketing-brand" href="/" data-route="/" aria-label="LiquidityLink home">${logo()}</a>
       <button class="btn-ghost marketing-menu-button" data-marketing-menu type="button" aria-controls="website-menu" aria-expanded="${state.marketingMenuOpen ? "true" : "false"}">${icon(state.marketingMenuOpen ? "x" : "menu")}${state.marketingMenuOpen ? "Close" : "Menu"}</button>
       <div id="website-menu" class="marketing-menu ${state.marketingMenuOpen ? "open" : ""}">
         <nav class="marketing-nav" aria-label="Website navigation">
@@ -926,7 +931,7 @@ function marketingLayout(content) {
     <footer class="marketing-footer">
       <div class="footer-intro">
         ${logo()}
-        <p>Inventory planning, made clearer.</p>
+        <p>Inventory planning, made clearer.<br>Texas, United States · Serving U.S. businesses</p>
         <a href="mailto:${companyLinks.email}">${companyLinks.email}</a>
       </div>
       <nav class="footer-main-links" aria-label="Footer navigation">
@@ -948,6 +953,7 @@ function marketingLayout(content) {
         <a href="${companyLinks.linkedin}" target="_blank" rel="noreferrer">LinkedIn</a>
         <a href="${companyLinks.instagram}" target="_blank" rel="noreferrer">Instagram</a>
       </div>
+      <nav class="footer-policy-links" aria-label="Policies">${policyPaths.map(path=>`<a href="${path}" data-route="${path}">${esc(routes[path])}</a>`).join('')}</nav>
     </footer>
   </div>`;
 }
@@ -1010,25 +1016,25 @@ const seoLandingPages = {
   "/inventory-forecasting-software": {
     eyebrow: "Inventory forecasting software",
     title: "Inventory forecasting software for modern retailers.",
-    copy: "LiquidityLens is retail inventory forecasting software for reviewing demand by SKU and location, spotting shortage or excess-stock risk, and deciding what to buy, hold, sell, or transfer.",
+    copy: "LiquidityLink is retail inventory forecasting software for reviewing demand by SKU and location, spotting shortage or excess-stock risk, and deciding what to buy, hold, sell, or transfer.",
     signal: ["Demand forecasts", "Confidence bands", "SKU actions"],
     cards: [
       { kicker: "Forecasting", title: "Forecast demand by SKU and location", copy: "Model expected demand across the next planning window so buyers know which items need attention before stockouts or overstocks appear." },
       { kicker: "Confidence", title: "Show when the model is strong enough to trust", copy: "Forecast bands help teams separate high-confidence replenishment signals from cases that need more history or planner review." },
-      { kicker: "Action", title: "Move from forecast to recommendation", copy: "LiquidityLens connects forecast output to buy, sell, hold, and transfer recommendations instead of leaving teams with another static report." },
+      { kicker: "Action", title: "Move from forecast to recommendation", copy: "LiquidityLink connects forecast output to buy, sell, hold, and transfer recommendations instead of leaving teams with another static report." },
     ],
     faqs: [
       ["What data does inventory forecasting software need?", "Start with dated sales quantities, consistent SKU and location identifiers, and current available inventory. Unit costs and realistic lead times improve the context for margin and replenishment decisions. Inventory without sales history is not enough to establish demand."],
       ["Can I use Shopify data or a CSV for a pilot?", "Yes. Review the integrations guide for Shopify's read-only access and manual sync limits, or begin with prepared CSV records. Verify both inventory and sales imports before interpreting the forecast."],
-      ["Does LiquidityLens automatically place purchase orders?", "No. Recommendations support an operator's review; they are not automatically executed purchases or confirmed transfers. Check supplier timing and stock availability before acting."],
+      ["Does LiquidityLink automatically place purchase orders?", "No. Recommendations support an operator's review; they are not automatically executed purchases or confirmed transfers. Check supplier timing and stock availability before acting."],
       ["How should I evaluate forecast accuracy?", "Save predictions before the period occurs, then compare them with actual results and a simple recent-sales baseline over matching periods. Review errors by SKU and location, and account for stockouts and limited history. No accuracy percentage or savings outcome is guaranteed."],
-      ["How is this different from an inventory spreadsheet?", "A spreadsheet can be a useful baseline. LiquidityLens brings imported sales, current inventory, forecast indicators, and ranked inventory actions into one review workflow so teams can investigate exceptions together."],
+      ["How is this different from an inventory spreadsheet?", "A spreadsheet can be a useful baseline. LiquidityLink brings imported sales, current inventory, forecast indicators, and ranked inventory actions into one review workflow so teams can investigate exceptions together."],
     ],
   },
   "/stockout-prevention": {
     eyebrow: "Stockout prevention",
     title: "Prevent retail stockouts before revenue is lost.",
-    copy: "LiquidityLens surfaces items at risk of missing demand, ranks urgency, and gives planners the operating context needed to replenish or transfer inventory in time.",
+    copy: "LiquidityLink surfaces items at risk of missing demand, ranks urgency, and gives planners the operating context needed to replenish or transfer inventory in time.",
     signal: ["Stockout risk", "Lost sales exposure", "Transfer candidates"],
     cards: [
       { kicker: "Risk scoring", title: "Detect shortage risk early", copy: "Identify SKUs with high demand, low cover, supplier timing gaps, or location-level shortages before customers feel the miss." },
@@ -1036,7 +1042,7 @@ const seoLandingPages = {
       { kicker: "Resolution", title: "Recommend the next move", copy: "Route planners toward a replenishment buy, store transfer, hold, or exception review with the signal behind the recommendation." },
     ],
     faqs: [
-      ["How does LiquidityLens help prevent stockouts?", "It combines observed demand, current inventory, forecast range, and operational context to rank products likely to run short."],
+      ["How does LiquidityLink help prevent stockouts?", "It combines observed demand, current inventory, forecast range, and operational context to rank products likely to run short."],
       ["Can it support multi-location retailers?", "Yes. The product is designed around SKU and location-level planning so teams can compare where stock is needed and where excess may exist."],
       ["What data is needed to start?", "A pilot can begin with sales history and current inventory from CSV, Shopify, Clover, or another connected system."],
     ],
@@ -1044,7 +1050,7 @@ const seoLandingPages = {
   "/retail-demand-forecasting": {
     eyebrow: "Retail demand forecasting",
     title: "Retail demand forecasting built for operating decisions.",
-    copy: "LiquidityLens gives retail operators demand forecasts that connect directly to replenishment, inventory health, and executive reporting.",
+    copy: "LiquidityLink gives retail operators demand forecasts that connect directly to replenishment, inventory health, and executive reporting.",
     signal: ["8-week demand", "Seasonality", "Model comparison"],
     cards: [
       { kicker: "Planning", title: "Forecast demand across products and stores", copy: "See expected demand by SKU and planning horizon so teams can act before the next buying or transfer cycle closes." },
@@ -1054,13 +1060,13 @@ const seoLandingPages = {
     faqs: [
       ["Who uses retail demand forecasting?", "Inventory planners, supply chain managers, operations leaders, and finance teams use it to plan buys, transfers, and markdowns."],
       ["Why does forecast confidence matter?", "Confidence bands show when history is thin or volatile, helping teams avoid overreacting to weak signals."],
-      ["Can LiquidityLens forecast from Shopify data?", "Yes. Shopify orders and product inventory can be used as a starting data source for a focused forecasting pilot."],
+      ["Can LiquidityLink forecast from Shopify data?", "Yes. Shopify orders and product inventory can be used as a starting data source for a focused forecasting pilot."],
     ],
   },
   "/inventory-optimization": {
     eyebrow: "Inventory optimization",
     title: "Inventory optimization that balances availability and cash.",
-    copy: "LiquidityLens helps retailers reduce excess inventory, protect availability, and make working-capital decisions with SKU-level evidence.",
+    copy: "LiquidityLink helps retailers reduce excess inventory, protect availability, and make working-capital decisions with SKU-level evidence.",
     signal: ["Excess cost", "Service level", "Working capital"],
     cards: [
       { kicker: "Balance", title: "Reduce stockouts and overstocks together", copy: "Optimize inventory by seeing both shortage risk and excess exposure in one operating view." },
@@ -1069,14 +1075,14 @@ const seoLandingPages = {
     ],
     faqs: [
       ["What is inventory optimization?", "It is the process of matching inventory levels to expected demand while protecting margin, service level, and working capital."],
-      ["How does LiquidityLens reduce excess inventory?", "It identifies slow-moving or over-covered products and recommends markdown, hold, or transfer actions based on operational context."],
+      ["How does LiquidityLink reduce excess inventory?", "It identifies slow-moving or over-covered products and recommends markdown, hold, or transfer actions based on operational context."],
       ["Is this only for enterprise retailers?", "No. The workflow can start with smaller retailers and scale into multi-store or enterprise networks."],
     ],
   },
   "/retail-inventory-analytics": {
     eyebrow: "Retail inventory analytics",
     title: "Retail inventory analytics for planners and executives.",
-    copy: "LiquidityLens brings forecasting, risk scoring, stock health, and executive inventory reporting into one decision layer.",
+    copy: "LiquidityLink brings forecasting, risk scoring, stock health, and executive inventory reporting into one decision layer.",
     signal: ["Risk score", "Executive reports", "Planning metrics"],
     cards: [
       { kicker: "Visibility", title: "Unify inventory health metrics", copy: "Track demand, current inventory, revenue at risk, service level, carrying cost, and recommendation status in one place." },
@@ -1085,7 +1091,7 @@ const seoLandingPages = {
     ],
     faqs: [
       ["What metrics should retail inventory analytics include?", "Useful analytics include demand forecast, current stock, stockout risk, overstock risk, revenue exposure, carrying cost, and service level."],
-      ["How is LiquidityLens different from BI?", "BI often reports what happened. LiquidityLens focuses on what inventory action should happen next."],
+      ["How is LiquidityLink different from BI?", "BI often reports what happened. LiquidityLink focuses on what inventory action should happen next."],
       ["Can analytics support procurement reviews?", "Yes. The product is built to explain inputs, model context, controls, and outcomes for operational and executive review."],
     ],
   },
@@ -1159,7 +1165,7 @@ function inventoryTopicLinks() {
 function forecastingPilotWorkflow() {
   return `${marketingSection("Forecasting workflow", "From store data to a weekly inventory review.", "Start with a small group of products and compare recommendations with the decisions your team makes today.", marketingCards([
     { kicker: "1. Prepare", title: "Match sales history to the stock you can sell", copy: "Keep SKU identifiers and location names consistent across dated sales quantities and current inventory. Add unit costs where available so margin metrics have a reliable input. Review missing dates and unusual promotions before interpreting a trend." },
-    { kicker: "2. Review", title: "Read demand and stock together", copy: "LiquidityLens presents an eight-week outlook alongside inventory risk and suggested buy, sell, or hold actions. Review the selected store, recent sales history, available units, and lead-time assumptions before accepting a recommendation. The public preview uses illustrative data; your signed-in workspace uses imported records." },
+    { kicker: "2. Review", title: "Read demand and stock together", copy: "LiquidityLink presents an eight-week outlook alongside inventory risk and suggested buy, sell, or hold actions. Review the selected store, recent sales history, available units, and lead-time assumptions before accepting a recommendation. The public preview uses illustrative data; your signed-in workspace uses imported records." },
     { kicker: "3. Follow up", title: "Compare the next decision with what happened", copy: "Record the forecast, the action you chose, and the actual units sold over the same period. Compare against a simple recent-sales baseline. Review forecast errors alongside availability: a product that sold out cannot reveal all the demand you missed." },
   ]), "seo-section")}
   ${marketingSection("Before you rely on a forecast", "Know what the inputs can and cannot tell you.", "Forecasts support planner judgment. They do not guarantee sales, availability, or savings.", marketingCards([
@@ -1209,7 +1215,7 @@ function glassCommandOverlay() {
   return `<div class="glass-command-overlay" aria-label="Inventory command overlay">
     <div class="glass-command-copy">
       <span class="glass-kicker">Predictive command layer</span>
-      <strong>LiquidityLens Control Center</strong>
+      <strong>LiquidityLink Control Center</strong>
       <p>Forecast, risk, and transfer signals summarized for the next replenishment decision.</p>
     </div>
     <div class="glass-command-metrics">
@@ -1425,7 +1431,7 @@ function pageHero(eyebrow, title, copy, art, mood = "") {
   </section>`;
 }
 
-function marketingPage(title, copy, cards, eyebrow = "LiquidityLens") {
+function marketingPage(title, copy, cards, eyebrow = "LiquidityLink") {
   return `${pageHero(eyebrow, title, copy, "", eyebrow.toLowerCase().replace(/\s+/g, "-"))}
   <section class="marketing-section">${marketingCards(cards)}</section>`;
 }
@@ -1496,7 +1502,7 @@ function businessCollaboration() {
       <p class="eyebrow">Built with retailers</p>
       <h2 id="business-collaboration-title">It starts on the shop floor.</h2>
       <p>We work with local retailers to understand their stock challenges and build a pilot around the decisions they make every day.</p>
-      <a class="text-link" href="/about" data-route="/about">Meet LiquidityLens </a>
+      <a class="text-link" href="/about" data-route="/about">Meet LiquidityLink </a>
     </div>
   </section>`;
 }
@@ -1506,7 +1512,7 @@ function homePage() {
     <div class="marketing-hero-copy">
       <p class="eyebrow">Retail inventory planning</p>
       <h1>Less guesswork.<br>Better stocked.</h1>
-      <p>Know what to reorder, what to move, and what can wait. LiquidityLens turns sales and stock data into a clearer plan.</p>
+      <p>Know what to reorder, what to move, and what can wait. LiquidityLink turns sales and stock data into a clearer plan.</p>
       <div class="hero-actions">
         <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo </a>
         <a class="text-link" href="/platform" data-route="/platform">Explore the product</a>
@@ -1558,7 +1564,7 @@ function enterpriseFaq() {
   const questions = [
     ["What data do I need?", "Start with sales history and current stock from Shopify, Clover, or a CSV export. We’ll review the data and flag gaps before you rely on a forecast."],
     ["How does a pilot work?", "Choose one store or category, agree on a planning question, and review recommendations with your team. Scope and timing depend on your data."],
-    ["Does LiquidityLens place orders for me?", "No. Your team reviews the recommendations and stays in control of purchasing and stock transfers."],
+    ["Does LiquidityLink place orders for me?", "No. Your team reviews the recommendations and stays in control of purchasing and stock transfers."],
   ];
   return `<section class="compact-faq" aria-labelledby="faq-title"><div><p class="eyebrow">Before you start</p><h2 id="faq-title">A few common questions.</h2></div><div class="marketing-faq">
     ${questions.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
@@ -1632,7 +1638,7 @@ function documentationPage() {
     <p>The importer also recognizes common export names such as Lineitem SKU, Created at, Lineitem quantity, and Location. Missing location values can receive a fallback label, so include a location explicitly when comparing stores. A Shopify Products or Inventory export alone does not contain the dated sales history needed for forecasting; export Orders for sales quantities.</p>
     <p>Upload only the fields needed for planning. Remove customer names, emails, addresses, payment details, and unrelated columns before importing.</p>
     <h2>Connect Shopify and review the sync</h2>
-    <ol class="documentation-steps"><li>Open Connect Store and enter the store’s <code>.myshopify.com</code> domain.</li><li>Choose Connect Shopify and review the requested read permissions: <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>.</li><li>After returning to LiquidityLens, review the account and sync status. Use Sync now to refresh the imported data.</li><li>Check product variants, location quantities, sales dates, and missing prices before relying on an analysis.</li></ol>
+    <ol class="documentation-steps"><li>Open Connect Store and enter the store’s <code>.myshopify.com</code> domain.</li><li>Choose Connect Shopify and review the requested read permissions: <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>.</li><li>After returning to LiquidityLink, review the account and sync status. Use Sync now to refresh the imported data.</li><li>Check product variants, location quantities, sales dates, and missing prices before relying on an analysis.</li></ol>
     <p>Accessible history depends on Shopify permissions and app configuration. If authorization fails, review the error in Connect Store and reconnect after correcting access. Do not place access tokens in CSV files or public messages.</p>
     <h2>Read outputs in context</h2>
     <p>Connected-data forecasts currently use Holt-based planning estimates. Other model labels in comparison views are derived examples, rather than independently fitted models or calibrated probabilities. Sparse history and sample catalog items can limit the analysis; review the data notices before acting.</p>
@@ -1646,7 +1652,7 @@ function securityPage() {
     { title: "Access control", copy: "Authenticated sessions, role-based workspaces, protected app routes, and admin-only team management.", status: "Active" },
     { title: "Credential handling", copy: "Provider secrets, API keys, OAuth tokens, and email credentials stay server-side in environment variables.", status: "Active" },
     { title: "Audit readiness", copy: "Connection status, sync errors, imports, invitations, and admin activity are organized for operational review.", status: "Active" },
-    { title: "Data minimization", copy: "LiquidityLens uses SKU, order, location, and inventory signals needed for planning instead of broad customer profiles.", status: "Active" },
+    { title: "Data minimization", copy: "LiquidityLink uses SKU, order, location, and inventory signals needed for planning instead of broad customer profiles.", status: "Active" },
     { title: "Enterprise roadmap", copy: "SSO, SOC 2 readiness, custom retention, private deployments, and procurement workflows can be prioritized for larger accounts.", status: "Planned" },
     { title: "Transparent models", copy: "Forecast pages show inputs, assumptions, confidence ranges, comparison models, and recommended actions.", status: "Active" },
   ];
@@ -1664,13 +1670,13 @@ function integrationsPage() {
     <article><div class="integration-identity"><span class="csv-symbol" aria-hidden="true">${icon("file-text")}</span><h2>CSV import</h2></div><p>Upload exported sales history and current stock, with consistent SKUs, dates, and locations.</p><a class="text-link" href="/connect" data-route="/connect">Import a CSV</a></article>
   </section>
   <p class="integration-brand-note">Shopify and Clover are third-party products. References identify connection options and do not imply sponsorship or endorsement.</p><section class="compact-faq" aria-labelledby="integration-notes-title"><div><p class="eyebrow">Connection notes</p><h2 id="integration-notes-title">Know what’s included.</h2></div><div class="marketing-faq">
-    <details id="shopify-inventory-integration"><summary>Shopify setup and current limits</summary><p>Open Connect Store in LiquidityLens and enter your .myshopify.com domain. Authorize read-only product, order, inventory, and location access. Click Sync now and check the successful timestamp and imported counts against your store.</p><p>Sync is manual and currently reads up to 250 orders and 250 products, without pagination. Standard order access covers the latest 60 days. The connector does not change Shopify stock, prices, or orders. Thin history, missing costs, or duplicate SKUs can limit forecast usefulness.</p></details>
+    <details id="shopify-inventory-integration"><summary>Shopify setup and current limits</summary><p>Open Connect Store in LiquidityLink and enter your .myshopify.com domain. Authorize read-only product, order, inventory, and location access. Click Sync now and check the successful timestamp and imported counts against your store.</p><p>Sync is manual and currently reads up to 250 orders and 250 products, without pagination. Standard order access covers the latest 60 days. The connector does not change Shopify stock, prices, or orders. Thin history, missing costs, or duplicate SKUs can limit forecast usefulness.</p></details>
     <details><summary>Other systems and private inventory</summary><p>Square is planned. For now, use a CSV export. ERP, warehouse, and private API connections require agreed scope before a pilot. Public business listings support outreach; private retailer inventory requires the retailer’s authorization.</p></details>
   </div></section>`;
 }
 
 function aboutPage() {
-  return `${pageHero("About LiquidityLens", "Built around everyday retail.", "We’re building a clearer way for retailers to plan stock, with input from the people running the stores.", "", "about")}
+  return `${pageHero("About LiquidityLink", "Built around everyday retail.", "We’re building a clearer way for retailers to plan stock, with input from the people running the stores.", "", "about")}
   ${businessCollaboration()}
   ${marketingSection("How we work", "Start small. Learn from the shop floor.", "Each pilot starts with a real inventory question and a team who can review the results.", marketingCards([
     { title: "Listen first", copy: "Understand your stock challenges, your existing process, and the decisions you want to improve." },
@@ -1678,37 +1684,85 @@ function aboutPage() {
   ]))}`;
 }
 
-function contactPage() {
-  return `<section class="marketing-page-hero marketing-page-hero--no-art contact-hero"><div><p class="eyebrow">Contact</p><h1>Let’s talk inventory.</h1><p>For pilots, partnerships, or a question about LiquidityLens.</p><a class="contact-email" href="mailto:${companyLinks.email}">${companyLinks.email}</a><div class="hero-actions"><a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo</a></div></div></section>
-  <section class="contact-band"><div><h2>Find us elsewhere.</h2></div><div class="footer-social-links"><a href="${companyLinks.linkedin}" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="${companyLinks.instagram}" target="_blank" rel="noreferrer">Instagram ↗</a></div></section>`;
+const inquiryQuestions = [
+  {key:'topic',title:'What can we help you with?',options:[['demo','Book a demo'],['pricing','Pricing and subscriptions'],['integration','Connect my store'],['other','Another question']]},
+  {key:'platform',title:'Which system do you use?',options:[['shopify','Shopify'],['clover','Clover'],['csv','CSV or spreadsheet'],['other','Other / not connected yet']]},
+  {key:'priority',title:'What would you like to focus on?',options:[['stockouts','Prevent stockouts'],['excess','Reduce excess stock'],['forecasting','Understand demand'],['unsure','Not sure yet']]},
+];
+let inquiryDraft = {step:0,answers:{},contactMethod:'email',email:'',phone:'',consent:false,busy:false,sent:false,error:''};
+function policyPage(path) {
+  const contact = '<a href="mailto:liquiditylink@gmail.com">liquiditylink@gmail.com</a>';
+  const content = {
+    '/privacy': `<h2>Who we are</h2><p>LiquidityLink is a retail inventory planning business based in Texas, United States, serving U.S. businesses. Contact us at ${contact} about this policy or your information.</p>
+    <h2>Information we use</h2><ul><li>Account information: your name, email, password hash, verification records and optional phone information used for two-factor verification. If you choose an identity provider, we use the identifiers and basic account information it supplies.</li><li>Workspace information: names, memberships, permissions, invitations and activity records.</li><li>Retail planning information: product identifiers, sales dates and quantities, inventory, locations, prices, costs and the information you authorize through store integrations.</li><li>Enquiries: the three choices you select, your chosen email address or phone number, reply preference and consent time. Older demo requests may also include company, store count and the request description.</li><li>Security and operational information: authentication and activity logs may include IP addresses and browser details. Hosting providers may keep their own service logs.</li></ul>
+    <p>Provide business information needed for the task. Do not upload customer contact lists, payment card details, passwords or unrelated sensitive information.</p>
+    <h2>How we use it</h2><p>We use this information to provide accounts and workspaces, import and analyze authorized retail data, respond to your request, send requested authentication messages, prevent abuse and maintain the service. Selecting a phone reply permits a response about that request; it does not enroll you in automated calls, texts or a marketing list. Contact forms do not take payment.</p>
+    <h2>Services and connections</h2><p>Render hosts the website, app and database. Depending on configuration and your choices, SendGrid delivers transactional email, Twilio supports phone verification, Google or Microsoft provides sign-in, and Shopify or Clover supplies connected store data. Their services have their own terms and privacy practices. Disconnect a store or contact us if you no longer authorize a connection.</p>
+    <p>Marketplace searches send the entered location and search criteria to OpenStreetMap-related geocoding and directory services. Loading a map requests map tiles from OpenStreetMap, which can receive your IP address and browser information. Browser location is requested only when you select Use my location and permit it; entering a city or ZIP is an alternative. Public listings do not reveal private inventory.</p>
+    <p>The reviewed application does not use advertising pixels or behavioral analytics scripts. Transactional email open/click tracking is disabled in application requests. External social or business links open services governed by their own policies. See our <a href="/cookies" data-route="/cookies">cookie policy</a> for sign-in and preference storage.</p>
+    <h2>Retention and security</h2><p>We retain information as needed to provide the service, respond to requests, meet legal obligations and address legitimate security or dispute needs. Retention can differ between account data, retail records, enquiries, logs and backups. We do not promise immediate or automatic deletion on a fixed schedule. We use access controls and protected authentication, but no system guarantees absolute security.</p>
+    <h2>Your choices and rights</h2><p>You can edit account details, choose integrations and manage authorized workspace access. Email ${contact} to request access, correction, export, deletion or information about processing. We may verify identity and authority before acting. Depending on applicable U.S. state law, you may have additional rights concerning processing, opt-outs or an appeal of our response. Reply to the same contact to request an appeal. We respond as required by applicable law. For records controlled by your employer or retailer, that organization may need to handle your request.</p>
+    <h2>Children and changes</h2><p>The service is intended for business retail use and is not directed to children under 13. Contact us if a child has supplied personal information. We will update the date on this page for material changes and provide any additional notice required by law.</p>`,
+    '/cookies': `<h2>Necessary sign-in cookies</h2><p>LiquidityLink, based in Texas and serving U.S. businesses, uses cookies and browser storage to operate sign-in and remember interface choices.</p><div class="subscription-scroll" role="region" aria-label="Cookie and storage list" tabindex="0"><table class="subscription-table"><caption>Storage used by the application</caption><thead><tr><th scope="col">Name / technology</th><th scope="col">Purpose</th><th scope="col">Duration</th></tr></thead><tbody><tr><th scope="row">ll_refresh</th><td>Restore an authenticated session</td><td>Up to 7 days</td></tr><tr><th scope="row">ll_oauth</th><td>Complete your chosen identity-provider sign-in</td><td>Up to 10 minutes</td></tr><tr><th scope="row">ll_integration_oauth</th><td>Complete your chosen store connection</td><td>Up to 10 minutes</td></tr><tr><th scope="row">Local storage</th><td>Theme, workspace, model choice and first-entry preference</td><td>Until changed or cleared</td></tr><tr><th scope="row">Session storage</th><td>Temporary redirects and marketplace location preference</td><td>Browser session, subject to browser behavior</td></tr><tr><th scope="row">In-memory token</th><td>Authenticate active application requests</td><td>Active page/session</td></tr></tbody></table></div>
+    <h2>Tracking and external services</h2><p>The reviewed application contains no advertising or behavioral analytics cookies, pixels or media embeds. It does not load Google Fonts. Marketplace maps request OpenStreetMap tiles when you load a map; store connections and identity providers may use their own necessary storage on their sites.</p><h2>Your choices</h2><p>You can clear cookies and site storage through browser settings. Blocking sign-in cookies can prevent authentication and connections; clearing preferences resets them. There is no optional marketing-cookie banner for this implementation. We will reassess consent requirements before adding non-essential tracking. Contact ${contact} with questions. See the <a href="/privacy" data-route="/privacy">privacy policy</a> for other information handling.</p>`,
+    '/terms': `<h2>About the service</h2><p>LiquidityLink is based in Texas, United States, and provides inventory analysis and planning tools to U.S. business users. Contact: ${contact}.</p><h2>Accounts and authorized use</h2><p>Use only accounts, workspaces and store connections you are authorized to access. Keep credentials private and assign appropriate collaborator permissions. Do not upload unlawful material, access another business’s data without permission, misuse integrations or interfere with the service.</p><h2>Your data and content</h2><p>You retain rights to your data and authorize the processing needed to provide functions you request, subject to our <a href="/privacy" data-route="/privacy">privacy policy</a> and any applicable written agreement. You are responsible for having permission to provide the data. Do not submit payment-card details or unnecessary customer personal information.</p><h2>Planning estimates</h2><p>Forecasts, risk indicators and suggested actions depend on inputs and assumptions. Sample data and illustrative model comparisons are labeled. Review source records, variants, locations, supplier timing and commercial constraints before making decisions. LiquidityLink does not automatically place purchasing or transfer orders and does not guarantee forecast accuracy, savings, revenue or partner availability.</p><h2>Subscriptions and payment</h2><p>Published monthly prices are in U.S. dollars: Starter $19.99, Growth $49.99 and Professional $99.99; Enterprise is discussed individually. Payment, scope, billing, renewal, cancellation and refund terms will be discussed and confirmed in writing when a subscription is discussed, before you commit or pay. Browsing this website or submitting an enquiry does not start a paid subscription or authorize a charge.</p><h2>Third parties and intellectual property</h2><p>Third-party services have their own terms, availability and permissions. Their names identify compatibility or sources, rather than endorsement. The logo, interface and site content remain subject to their respective owners’ rights. Your own content remains yours.</p><h2>Questions and mandatory rights</h2><p>Contact ${contact} about access or service issues. Any separately agreed subscription terms govern the relevant paid service, subject to applicable law. Nothing here excludes rights that cannot lawfully be excluded. No arbitration agreement, automatic renewal commitment or waiver of statutory rights is created by an enquiry.</p>`,
+    '/refunds': `<h2>Before a subscription</h2><p>LiquidityLink serves U.S. businesses from Texas. Payment and refund rules are discussed when a subscription is discussed. We will confirm the agreed fees, billing period, renewal, cancellation method and refund arrangements in writing before payment or a subscription commitment.</p><p>This website has no online checkout and does not automatically enroll a visitor in a paid plan. Submitting an enquiry does not authorize a payment.</p><h2>If you have already paid</h2><p>Contact ${contact} using your account or business contact details and the relevant invoice or order reference. Do not send full payment-card information. Your agreed subscription terms and applicable mandatory law determine cancellation and refund rights. We have not imposed a blanket no-refund rule or invented a refund window.</p>`,
+    '/accessibility': `<h2>Our approach</h2><p>LiquidityLink aims to make its website and retail workspace usable by people with disabilities. We use WCAG 2.2 Level AA as a design target. This is an accessibility statement, not a certification of complete conformance.</p><h2>Features in place</h2><ul><li>Keyboard-operable links, forms, buttons and expandable settings, with visible focus styles.</li><li>Text labels for form controls and descriptive text for meaningful images.</li><li>Light and dark themes, responsive layouts and tabular numbers for data.</li><li>Reduced-motion preferences respected for transitions.</li><li>Chart descriptions and text context for planning figures, and local scrolling for wide tables.</li></ul><h2>Known limitations</h2><p>Interactive charts, maps, third-party sign-in and store-provider screens may have limitations depending on browser and assistive technology. The map is supplemented by a text list of business results and links. A complete independent assistive-technology audit has not been performed. We continue to review these areas.</p><h2>Report a barrier</h2><p>Email ${contact} with the page, what you were trying to do and, if you wish, the browser or assistive technology involved. Do not include passwords or sensitive records. You can request the relevant information in another usable format.</p>`,
+  };
+  return `<section class="marketing-page-hero marketing-page-hero--no-art"><div><p class="eyebrow">LiquidityLink · Texas, United States</p><h1>${esc(routes[path])}</h1><p>Last updated December 25, 2026</p></div></section><article class="policy-content">${content[path]}</article>`;
 }
-
-function bookDemoPage() {
-  return `<section class="marketing-page-hero marketing-page-hero--no-art demo-hero"><div><p class="eyebrow">Book a demo</p><h1>Start with your store.</h1><p>Tell us a little about your business and what you’d like to improve.</p></div></section>
-  <section class="marketing-demo-grid">
-    <form class="marketing-form" data-demo-form>
-      <input class="hidden" name="website" tabindex="-1" autocomplete="off" />
-      <label>Work email<input class="input" name="email" type="email" maxlength="254" required autocomplete="email" placeholder="you@company.com" /></label>
-      <label>Company (optional)<input class="input" name="company" maxlength="200" autocomplete="organization" placeholder="Company name" /></label>
-      <label>Number of stores (optional)<select class="input" name="stores"><option value="">Select a range</option><option>1-5 stores</option><option>5-50 stores</option><option>50+ stores</option><option>Enterprise network</option></select></label>
-      <label>What would you like to improve?<textarea class="input" name="goal" rows="3" maxlength="2000" required placeholder="For example, fewer stockouts or less excess stock."></textarea></label>
-      <p class="form-data-note">Use business information only. Do not include customer records, payment details, passwords, or other sensitive data.</p>
-      <label class="form-consent"><input type="checkbox" name="contactConsent" required /><span>I agree to be contacted about this demo request. My details will be used to respond, not added to a marketing list.</span></label>
-      <button class="btn-primary" type="submit" ${state.demoBusy ? "disabled" : ""}>${state.demoBusy ? spinner("Sending...") : "Request a demo"}</button>
-      ${state.demoMessage ? `<p role="status" class="form-status form-status--${esc(state.demoMessageType)}">${esc(state.demoMessage)}</p>` : ""}
-    </form>
-    <aside class="demo-note"><h2>A focused first conversation.</h2><p>We’ll discuss your current process, check which data you have, and agree on a useful starting point.</p><p>Prefer email?<br><a href="mailto:${companyLinks.email}">${companyLinks.email}</a></p></aside>
-  </section>`;
+function contactPage() { return inquiryPage(false); }
+function bookDemoPage() { return inquiryPage(true); }
+function inquiryPage(demo) {
+  const d = inquiryDraft;
+  const q = inquiryQuestions[d.step];
+  const method = d.contactMethod;
+  return `<section class="marketing-page-hero marketing-page-hero--no-art"><div><p class="eyebrow">${demo ? 'Book a demo' : 'Contact'}</p><h1>${demo ? 'Start with your store.' : 'Let’s talk inventory.'}</h1><p>Three quick choices. Then tell us how to reach you.</p></div></section>
+  <section class="inquiry-layout"><form class="inquiry-form" data-guided-inquiry>
+    ${d.sent ? `<div role="status"><h2>We have your request.</h2><p>Your answers have been saved. Your preferred reply is ${esc(method)}: ${esc(d[method])}.</p><button class="btn-ghost" type="button" data-inquiry-new>Send another request</button></div>` : `
+    <p class="inquiry-progress">${q ? `Question ${d.step+1} of 3` : 'Your reply details'}</p>
+    <input class="hidden" name="website" aria-label="Leave this field blank" tabindex="-1" autocomplete="off">
+    ${q ? `<fieldset><legend tabindex="-1">${q.title}</legend><div class="inquiry-options">${q.options.map(([value,label])=>`<label><input type="radio" name="${q.key}" value="${value}" ${d.answers[q.key]===value?'checked':''} required><span>${label}</span></label>`).join('')}</div></fieldset>` : `
+    <fieldset ${d.busy?'disabled':''}><legend>How should we reply?</legend><div class="inquiry-method">${['email','phone'].map(value=>`<label><input type="radio" name="contactMethod" value="${value}" ${method===value?'checked':''}><span>${value==='email'?'Email':'Phone call'}</span></label>`).join('')}</div></fieldset>
+    <label class="field" for="inquiry-contact">${method==='email'?'Email address':'U.S. phone number'}<input id="inquiry-contact" class="input" name="contactValue" type="${method==='email'?'email':'tel'}" value="${attr(d[method])}" autocomplete="${method==='email'?'email':'tel'}" maxlength="${method==='email'?'254':'32'}" placeholder="${method==='email'?'you@company.com':'(202) 555-0123'}" ${d.busy?'disabled':''} required></label>
+    <label class="form-consent"><input type="checkbox" name="contactConsent" ${d.consent?'checked':''} ${d.busy?'disabled':''} required><span>I agree to a reply about this request by ${method==='email'?'email':'phone call'}. This does not subscribe me to marketing. <a href="/privacy" data-route="/privacy">Privacy policy</a></span></label>
+    <p class="form-data-note">U.S. enquiries only. No payment details or customer records are needed.</p>`}
+    <p class="form-error" role="alert">${esc(d.error)}</p>
+    <div class="hero-actions">${d.step ? `<button class="btn-ghost" data-inquiry-back type="button" ${d.busy?'disabled':''}>Back</button>`:''}<button class="btn-primary" type="submit" ${d.busy?'disabled':''}>${d.busy?'Sending…':q?'Continue':'Send request'}</button></div>`}
+  </form><aside class="demo-note"><h2>A useful first conversation.</h2><p>We’ll use your choices to understand what you need. Payment, cancellation and refund terms are discussed before any subscription is agreed.</p><p>Prefer to write directly?<br><a href="mailto:${companyLinks.email}">${companyLinks.email}</a></p><p>LiquidityLink · Texas, United States</p></aside></section>`;
+}
+function bindInquiry() {
+  const form = document.querySelector('[data-guided-inquiry]');
+  if (!form) return;
+  form.querySelectorAll('input[type="radio"]').forEach(input=>input.addEventListener('change',()=>{
+    if (input.name==='contactMethod') { inquiryDraft.contactMethod=input.value; inquiryDraft.consent=false; render(); document.getElementById('inquiry-contact')?.focus(); }
+    else inquiryDraft.answers[input.name]=input.value;
+  }));
+  form.querySelector('[name="contactValue"]')?.addEventListener('input',event=>{inquiryDraft[inquiryDraft.contactMethod]=event.target.value;});
+  form.querySelector('[name="contactConsent"]')?.addEventListener('change',event=>{inquiryDraft.consent=event.target.checked;});
+  form.querySelector('[data-inquiry-back]')?.addEventListener('click',()=>{inquiryDraft.step--;inquiryDraft.error='';render();document.querySelector('.inquiry-form legend')?.focus();});
+  form.querySelector('[data-inquiry-new]')?.addEventListener('click',()=>{inquiryDraft={step:0,answers:{},contactMethod:'email',email:'',phone:'',consent:false,busy:false,sent:false,error:''};render();});
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(inquiryDraft.busy)return;
+    const values=Object.fromEntries(new FormData(form).entries());
+    if(inquiryDraft.step<3){const q=inquiryQuestions[inquiryDraft.step];inquiryDraft.answers[q.key]=values[q.key];inquiryDraft.step++;inquiryDraft.error='';render();(document.querySelector('.inquiry-form legend')||document.getElementById('inquiry-contact'))?.focus();return;}
+    inquiryDraft.busy=true;inquiryDraft.error='';render();
+    try{
+      const response=await fetch('/api/demo-request',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify({inquiryVersion:'guided-v1',...inquiryDraft.answers,contactMethod:inquiryDraft.contactMethod,contactValue:inquiryDraft[inquiryDraft.contactMethod],contactConsent:inquiryDraft.consent,website:values.website||''})});
+      const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not save the request. Please try again.');inquiryDraft.sent=true;
+    }catch(err){inquiryDraft.error=err.message;}finally{inquiryDraft.busy=false;render();document.querySelector('.inquiry-form [role="status"], .inquiry-form [role="alert"]')?.setAttribute('tabindex','-1');document.querySelector('.inquiry-form [role="status"], .inquiry-form [role="alert"]')?.focus();}
+  });
 }
 
 function loginPage() {
   const mode = state.authMode;
   const title = ({ signin: "Sign in", signup: "Create an account", forgot: "Reset your password", reset: "Choose a new password", mfa: "Check your verification code" })[mode];
-  const copy = ({ signin: "Continue to your inventory workspace.", signup: "Set up your LiquidityLens workspace.", forgot: "We’ll email you a link to reset your password.", reset: "Use at least 8 characters, including an uppercase letter, a number, and a symbol.", mfa: `Enter the 6-digit code sent to ${state.mfaDestination || "your verification method"}.` })[mode];
+  const copy = ({ signin: "Continue to your inventory workspace.", signup: "Set up your LiquidityLink workspace.", forgot: "We’ll email you a link to reset your password.", reset: "Use at least 8 characters, including an uppercase letter, a number, and a symbol.", mfa: `Enter the 6-digit code sent to ${state.mfaDestination || "your verification method"}.` })[mode];
   const hasSocialAuth = mode === "signin" || mode === "signup";
   return `<div class="marketing-site marketing-minimal auth-minimal">
     <header class="auth-minimal-header">
-      <a class="marketing-brand" href="/" aria-label="LiquidityLens home">${logo()}</a>
+      <a class="marketing-brand" href="/" aria-label="LiquidityLink home">${logo()}</a>
       <div class="auth-header-actions"><button class="theme-switch" data-theme type="button" aria-label="Switch to ${currentTheme() === "light" ? "dark" : "light"} mode">${icon(currentTheme() === "light" ? "moon" : "sun")}<span>${currentTheme() === "light" ? "Dark" : "Light"} mode</span></button><a class="auth-back-link" href="/">Website</a></div>
     </header>
     <main class="auth-minimal-main">
@@ -1719,10 +1773,10 @@ function loginPage() {
         ${authForm(mode)}
         ${!canUseAppRoutes() ? `<p role="status" class="auth-message auth-message--warning">${esc(authUnavailableMessage())}</p>` : ""}
         ${state.authMessage ? `<p role="status" class="auth-message">${esc(state.authMessage)}</p>` : ""}
-        ${hasSocialAuth ? `<p class="auth-switch">${mode === "signin" ? 'New to LiquidityLens? <button class="auth-link" data-auth-mode="signup" type="button">Create an account</button>' : 'Already have an account? <button class="auth-link" data-auth-mode="signin" type="button">Sign in</button>'}</p>` : ""}
+        ${hasSocialAuth ? `<p class="auth-switch">${mode === "signin" ? 'New to LiquidityLink? <button class="auth-link" data-auth-mode="signup" type="button">Create an account</button>' : 'Already have an account? <button class="auth-link" data-auth-mode="signin" type="button">Sign in</button>'}</p>` : ""}
       </section>
     </main>
-    <footer class="auth-minimal-footer">LiquidityLens · Inventory planning, made clearer.</footer>
+    <footer class="auth-minimal-footer">LiquidityLink · Inventory planning, made clearer. <a href="/privacy" data-route="/privacy">Privacy</a> · <a href="/terms" data-route="/terms">Terms</a> · <a href="/accessibility" data-route="/accessibility">Accessibility</a></footer>
   </div>`;
 }
 
@@ -2004,20 +2058,20 @@ function integrationPanel() {
         <summary>${icon("help")}<span>How do I connect Shopify?</span></summary>
         <ol class="instruction-list">
           <li><strong>Find your Shopify store domain.</strong> In Shopify Admin, look at the browser address or store settings and copy the domain that ends in <code>.myshopify.com</code>, such as <code>your-store.myshopify.com</code>. Do not paste <code>admin.shopify.com/store/...</code> or a customer-facing domain like <code>yourstore.com</code>.</li>
-          <li><strong>Click Connect Shopify.</strong> LiquidityLens opens Shopify's approval screen. The word “app” here means the Shopify integration connection that lets LiquidityLens read store data after the store owner approves it.</li>
-          <li><strong>Approve the requested read-only permissions.</strong> The integration needs <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>. These let LiquidityLens read order history, product and variant SKUs, inventory quantities, and store locations.</li>
-          <li><strong>Return to LiquidityLens.</strong> Shopify redirects back to this site after approval. LiquidityLens stores the access token server-side, not in the browser.</li>
+          <li><strong>Click Connect Shopify.</strong> LiquidityLink opens Shopify's approval screen. The word “app” here means the Shopify integration connection that lets LiquidityLink read store data after the store owner approves it.</li>
+          <li><strong>Approve the requested read-only permissions.</strong> The integration needs <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>. These let LiquidityLink read order history, product and variant SKUs, inventory quantities, and store locations.</li>
+          <li><strong>Return to LiquidityLink.</strong> Shopify redirects back to this site after approval. LiquidityLink stores the access token server-side, not in the browser.</li>
           <li><strong>Press Sync now.</strong> Sync imports Shopify products, variants, inventory levels, locations, and recent orders into the dashboard, forecasts, inventory table, and advanced analytics.</li>
           <li><strong>If forecasts still look empty, check order history.</strong> Inventory can sync without enough sales history. Add or sync completed Shopify orders for the SKUs you want forecasted, then press <strong>Sync now</strong> again.</li>
         </ol>
       </details>
       <div class="card connection-help">
         <p class="eyebrow">Required Shopify scopes</p>
-        <p>In the Shopify developer dashboard for the LiquidityLens integration, enable <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>. The callback URL must be <code>/api/integrations/shopify/callback</code> on this site.</p>
+        <p>In the Shopify developer dashboard for the LiquidityLink integration, enable <code>read_orders</code>, <code>read_products</code>, <code>read_inventory</code>, and <code>read_locations</code>. The callback URL must be <code>/api/integrations/shopify/callback</code> on this site.</p>
       </div>
       <div class="card connection-help">
         <p class="eyebrow">Pilot fallback</p>
-        <p>If Shopify app distribution is still pending, ask the store owner to create a Shopify custom app with the same read-only Admin API scopes, then paste the Admin API access token here. LiquidityLens stores it server-side and uses the same Sync now flow.</p>
+        <p>If Shopify app distribution is still pending, ask the store owner to create a Shopify custom app with the same read-only Admin API scopes, then paste the Admin API access token here. LiquidityLink stores it server-side and uses the same Sync now flow.</p>
         <div class="field">
           <label for="shopifyAccessToken">Admin API access token</label>
           <input id="shopifyAccessToken" class="input" name="accessToken" type="password" placeholder="shpat_..." autocomplete="off" />
@@ -2050,7 +2104,7 @@ function integrationPanel() {
       </details>
       <div class="card connection-help">
         <p class="eyebrow">Clover data imported</p>
-        <p>LiquidityLens imports Clover items as inventory and Clover order line items as sales history.</p>
+        <p>LiquidityLink imports Clover items as inventory and Clover order line items as sales history.</p>
       </div>
       <div class="toolbar">
         <button class="btn-primary" type="submit" ${state.connectionsBusy === "clover" ? "disabled" : ""}>${state.connectionsBusy === "clover" ? spinner("Opening Clover...") : status.status === "needs_reauth" ? "Reconnect Clover" : "Connect Clover"}</button>
@@ -2083,7 +2137,7 @@ function socialSignalsPage() {
       <article class="card card--accent">
         <p class="eyebrow">Promotion-aware forecasting</p>
         <h2 class="text-lg">Turn posts, comments, and engagement into demand signals.</h2>
-        <p>LiquidityLens will use authorized social data to compare promotion response against Shopify or CSV sales. Until API keys are added, use the manual promotion form to start collecting the same model inputs.</p>
+        <p>LiquidityLink will use authorized social data to compare promotion response against Shopify or CSV sales. Until API keys are added, use the manual promotion form to start collecting the same model inputs.</p>
       </article>
       <article class="card social-signal-kpis">
         <span><strong>${fmt(promotions.length)}</strong><em>tracked promotions</em></span>
@@ -2245,14 +2299,14 @@ function severity(n) {
 }
 
 function marketplaceListings() {
-  return state.marketplaceListings.length ? state.marketplaceListings : listings;
+  return state.marketplaceMode === 'sample' ? listings : state.marketplaceListings;
 }
 
 function marketplaceMessage() {
   const retailer = state.selectedRetailer;
   if (!retailer) return "";
   if (isDirectoryListing(retailer)) {
-    return `Public listing note for ${retailer.retailer}: this business is nearby, but private inventory and transfer requests require them to join LiquidityLens or connect their store. Use the website/phone if available for manual outreach.`;
+    return `Public listing note for ${retailer.retailer}: this business is nearby, but private inventory and transfer requests require them to join LiquidityLink or connect their store. Use the website/phone if available for manual outreach.`;
   }
   return `Hi ${retailer.retailer}, we're interested in discussing a transfer of ${retailer.product}. Can you confirm availability and pricing for ${retailer.qty} units?`;
 }
@@ -2262,62 +2316,58 @@ function isDirectoryListing(listing = {}) {
 }
 
 function marketplacePage() {
-  const activeListings = marketplaceListings();
-  const query = state.marketplaceBusinessQuery.trim().toLowerCase();
-  const city = state.marketplaceCityFilter.trim().toLowerCase();
-  const stateName = state.marketplaceStateFilter.trim().toLowerCase();
-  const baseFiltered = activeListings.filter(l => {
-    const distance = Number(l.dist);
-    return (state.typeFilter === "all" || l.type === state.typeFilter)
-      && (state.catFilter === "all" || l.cat === state.catFilter)
-      && (!Number.isFinite(distance) || distance <= state.distFilter);
-  });
-  const strictFiltered = baseFiltered.filter(l => {
-    const haystack = `${l.retailer || ""} ${l.product || ""} ${l.address || ""} ${l.brand || ""}`.toLowerCase();
-    const stateMatches = !stateName || haystack.includes(stateName) || (stateName === "texas" && /\btx\b/.test(haystack));
-    return (!query || haystack.includes(query))
-      && (!city || haystack.includes(city))
-      && stateMatches;
-  });
-  const textFilterMiss = !strictFiltered.length && baseFiltered.length && Boolean(query || city || stateName);
-  const filtered = textFilterMiss ? baseFiltered : strictFiltered;
-  const rankedFiltered = [...filtered].sort((a, b) => listingRecommendationScore(b) - listingRecommendationScore(a) || Number(a.dist || 999) - Number(b.dist || 999) || String(a.retailer).localeCompare(String(b.retailer)));
-  const outreachRows = rankedFiltered.length ? rankedFiltered : activeListings;
-  const hasRealResults = state.marketplaceListings.length > 0;
-  const msg = marketplaceMessage();
-  const subtitle = hasRealResults
-    ? `${filtered.length} nearby public business listing${filtered.length === 1 ? "" : "s"} from OpenStreetMap`
-    : `Showing ${filtered.length} of ${listings.length} demo partners`;
-  return pageShell("Marketplace", subtitle, `
-    <p class="eyebrow">PARTNER NETWORK</p>
-    <section class="card marketplace-search-card">
-      <form class="marketplace-search" data-marketplace-search>
-        <label class="field"><span>Find real nearby businesses</span><input class="input" name="location" value="${attr(state.marketplaceLocation)}" placeholder="City, ZIP, or street address" autocomplete="off"></label>
-        <label class="field"><span>Business name</span><input class="input" name="business" value="${attr(state.marketplaceBusinessQuery)}" placeholder="Optional name search" autocomplete="off"></label>
-        <label class="field"><span>City</span><input class="input" name="city" value="${attr(state.marketplaceCityFilter)}" placeholder="Optional city" autocomplete="off"></label>
-        <label class="field"><span>State</span><input class="input" name="state" value="${attr(state.marketplaceStateFilter)}" placeholder="Optional state" autocomplete="off"></label>
-        <label class="field"><span>Category</span><select class="select" name="category"><option value="all">All retail</option><option value="food">Food and grocery</option><option value="apparel">Apparel and outdoor</option><option value="electronics">Electronics</option><option value="home">Home and hardware</option><option value="health">Health and beauty</option></select></label>
-        <label class="field"><span>Radius</span><select class="select" name="radius"><option value="10">10 miles</option><option value="25">25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option></select></label>
-        <button class="btn-ghost marketplace-location-btn" data-use-location type="button">${icon("map-pin")} Use my location</button>
-        <button class="btn-primary" type="submit" ${state.marketplaceSearchBusy ? "disabled" : ""}>${state.marketplaceSearchBusy ? spinner("Searching...") : "Search nearby"}</button>
-      </form>
-      <p class="muted marketplace-note">Directory data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>. Your location search is sent to OpenStreetMap services only when you search. ${state.marketplaceDirectoryNote ? esc(state.marketplaceDirectoryNote) : "Search uses public OpenStreetMap business listings, so loading nearby stores can take a little time. These businesses do not expose private inventory unless they join or connect a store."}</p>
-      ${textFilterMiss ? `<p class="severity-medium">No exact match for your business/city text filters, so showing the broader nearby results returned by the public directory.</p>` : ""}
-      ${state.marketplaceError ? `<p class="severity-high">${esc(state.marketplaceError)}</p>` : ""}
-    </section>
-    <article class="card map-panel">${mapSvg(rankedFiltered)}</article>
-    <div class="toolbar">
-      <select class="select" aria-label="Listing type" data-market-filter="typeFilter" style="max-width:190px"><option value="all">All listing types</option><option value="directory">Nearby directory</option><option value="excess">Demo excess</option><option value="shortage">Demo shortage</option></select>
-      <select class="select" aria-label="Listing category" data-market-filter="catFilter" style="max-width:210px"><option value="all">All categories</option><option value="retail">General retail</option><option value="food">Food and grocery</option><option value="apparel">Apparel and outdoor</option><option value="electronics">Electronics</option><option value="home">Home and hardware</option><option value="health">Health and beauty</option><option value="footwear">Demo footwear</option><option value="outdoor">Demo outdoor</option></select>
-      <select class="select" aria-label="Listing distance" data-market-filter="distFilter" style="max-width:160px"><option value="10">10 miles</option><option value="25">25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option></select>
-      <input class="input" aria-label="Filter business name" data-market-text-filter="marketplaceBusinessQuery" style="max-width:240px" value="${attr(state.marketplaceBusinessQuery)}" placeholder="Filter business name" />
-      <input class="input" aria-label="Filter city" data-market-text-filter="marketplaceCityFilter" style="max-width:180px" value="${attr(state.marketplaceCityFilter)}" placeholder="Filter city" />
-      <input class="input" aria-label="Filter state" data-market-text-filter="marketplaceStateFilter" style="max-width:150px" value="${attr(state.marketplaceStateFilter)}" placeholder="Filter state" />
-    </div>
-    ${marketplaceInsights(rankedFiltered)}
-    <section class="listing-grid">${rankedFiltered.length ? rankedFiltered.map((l, index) => listingCard(l, rankedFiltered, index)).join("") : `<article class="card empty-state">No businesses match your filters. Try a broader category, radius, or nearby city.</article>`}</section>
-    <section class="card message-layout"><div>${outreachRows.map(l => `<button class="btn-ghost retailer-row ${String(state.selectedRetailer?.id) === String(l.id) ? "selected" : ""}" data-retailer="${attr(l.id)}" type="button"><span>${esc(l.retailer)}</span><span class="mono">${l.dist ?? "?"} mi</span></button>`).join("")}</div><form class="form-stack" data-message><label for="outreach-message">Outreach message</label><textarea id="outreach-message" class="textarea" name="message">${esc(msg)}</textarea><button class="btn-primary" type="submit" ${state.marketplaceBusy ? "disabled" : ""}>${state.marketplaceBusy ? spinner("Sending...") : state.selectedRetailer?.source === "OpenStreetMap" ? "Save outreach note" : "Send request"}</button>${state.messageSent ? `<p class="severity-low">${esc(state.messageSent)}</p>` : ""}</form></section>
+  const sample=state.marketplaceMode==='sample';
+  const rows=visibleMarketplaceBusinesses();
+  const selected=rows.find(item=>String(item.id)===String(state.selectedRetailer?.id));
+  const categories=[['all','All retail'],['food','Food and grocery'],['apparel','Apparel and outdoor'],['electronics','Electronics'],['home','Home and hardware'],['health','Health and beauty']];
+  return pageShell('Marketplace',sample?'Illustrative transfer workflow — sample partners':'Find nearby storefronts using public OpenStreetMap data.',`
+    <div class="market-mode" role="group" aria-label="Marketplace view"><button type="button" class="btn-ghost" data-market-mode="directory" aria-pressed="${!sample}">Public businesses</button><button type="button" class="btn-ghost" data-market-mode="sample" aria-pressed="${sample}">Sample transfers</button></div>
+    ${!sample?`<form class="marketplace-search market-search-compact" data-marketplace-search><label class="field">City, state or ZIP<input class="input" name="location" value="${attr(state.marketplaceLocation)}" maxlength="200" placeholder="For example, Denton, TX" required autocomplete="off"></label><label class="field">Business name (optional)<input class="input" name="business" value="${attr(state.marketplaceBusinessQuery)}" maxlength="120" placeholder="Name to search" autocomplete="off"></label><label class="field">Category<select class="select" name="category">${categories.map(([value,label])=>`<option value="${value}" ${state.catFilter===value?'selected':''}>${label}</option>`).join('')}</select></label><label class="field">Radius<select class="select" name="radius">${[10,25,50,100].map(value=>`<option value="${value}" ${Number(state.distFilter)===value?'selected':''}>${value} miles</option>`).join('')}</select></label><div class="hero-actions"><button class="btn-primary" type="submit" ${state.marketplaceSearchBusy?'disabled':''}>${state.marketplaceSearchBusy?'Searching…':'Search nearby'}</button><button class="btn-ghost" type="button" data-use-location>${icon('map-pin')} Use my location</button></div><details class="market-extra-filters"><summary>More location filters</summary><div><label class="field">City filter<input class="input" name="city" value="${attr(state.marketplaceCityFilter)}" placeholder="Optional city"></label><label class="field">State filter<input class="input" name="state" value="${attr(state.marketplaceStateFilter)}" placeholder="Optional state"></label></div></details></form>
+    <p class="marketplace-note">Searches and map tiles use OpenStreetMap services. <a href="/privacy" data-route="/privacy">Privacy details</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>. Public details may be incomplete or outdated; private inventory is not included.</p>
+    ${state.marketplaceError?`<p class="form-error" role="alert">${esc(state.marketplaceError)}</p>`:''}
+    ${state.marketplaceDirectoryNote?`<p class="marketplace-note">${esc(state.marketplaceDirectoryNote)}</p>`:''}
+    <section class="public-directory-layout"><div class="market-map-area"><div id="public-business-map" class="public-business-map" role="region" aria-label="Map of public business locations" tabindex="0">${state.marketplaceSearchBusy?'<p role="status">Looking up public storefronts…</p>':state.marketplaceOrigin?'<p>Loading the map…</p>':'<div class="map-empty">'+icon('map-pin')+'<h2>Start with a place.</h2><p>Search a city or ZIP to load a street map and public storefront information.</p></div>'}</div><p class="marketplace-note"><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">Report a map issue</a></p></div><div class="public-directory-results"><h2>${rows.length?`${rows.length} public ${rows.length===1?'business':'businesses'}`:state.marketplaceOrigin?'No matching public listings':'Business results'}</h2>${rows.length?rows.map((item,index)=>`<details class="public-business-row" data-business-id="${attr(item.id)}"><summary><span class="business-number">${index+1}</span><span><strong>${esc(item.retailer)}</strong><small>${esc(item.address||displayCategory(item.cat))}</small></span><span class="business-distance">${Number.isFinite(Number(item.dist))?`${Number(item.dist)} mi`:'Nearby'}</span></summary><div>${listingDetails(item,true)}${item.osmTags?.openingHours?`<p>Listed hours: ${esc(item.osmTags.openingHours)}</p>`:''}<p class="marketplace-note">Source: ${esc(item.source)}. Availability and inventory are not verified.</p>${listingActions(item,true)}</div></details>`).join(''):`<p class="muted">${state.marketplaceOrigin?'Try another category or a more specific location. We do not create placeholder businesses when the directory has no match.':'Names, addresses, contact links and listed hours will appear here when available.'}</p>`}</div></section>`:
+    `<p class="marketplace-note">These are sample partners and transfer quantities. They are not live business listings.</p><div class="toolbar"><label>Listing type<select class="select" data-market-filter="typeFilter"><option value="all">All samples</option><option value="excess">Excess</option><option value="shortage">Shortage</option></select></label><label>Category<select class="select" data-market-filter="catFilter">${categories.concat([['footwear','Footwear'],['outdoor','Outdoor']]).map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select></label><label>Distance<select class="select" data-market-filter="distFilter">${[10,25,50,100].map(value=>`<option>${value}</option>`).join('')}</select></label></div>${marketplaceInsights(rows)}<section class="listing-grid">${rows.filter(item=>state.typeFilter==='all'||item.type===state.typeFilter).map((item,index)=>listingCard(item,rows,index)).join('')}</section>`}
+    ${selected?`<section class="market-local-note"><h2>Note for ${esc(selected.retailer)}</h2><p class="marketplace-note">Notes stay in this tab and are not sent to the business. Use its listed contact links for outreach.</p><form class="form-stack" data-message><label for="outreach-message">Outreach note</label><textarea id="outreach-message" class="textarea" name="message">${esc(state.marketplaceNotes?.[selected.id]||marketplaceMessage())}</textarea><button class="btn-ghost" type="submit">Save local note</button>${state.messageSent?`<p role="status">${esc(state.messageSent)}</p>`:''}</form></section>`:''}
   `);
+}
+function visibleMarketplaceBusinesses(){
+  const sample=state.marketplaceMode==='sample';
+  const needle=sample?'':state.marketplaceBusinessQuery.trim().toLowerCase();const city=sample?'':state.marketplaceCityFilter.trim().toLowerCase();const region=sample?'':state.marketplaceStateFilter.trim().toLowerCase();
+  return marketplaceListings().filter(item=>{const text=`${item.retailer||''} ${item.address||''} ${item.brand||''}`.toLowerCase();return (state.catFilter==='all'||item.cat===state.catFilter)&&(!needle||text.includes(needle))&&(!city||text.includes(city))&&(!region||text.includes(region)||(region==='texas'&&/\btx\b/.test(text)));}).sort((a,b)=>Number(a.dist||0)-Number(b.dist||0));
+}
+let publicLeafletMap=null;
+let leafletLoading=null;
+function disposeMarketplaceMap(){if(publicLeafletMap){state.marketplaceMapView={center:publicLeafletMap.getCenter(),zoom:publicLeafletMap.getZoom()};publicLeafletMap.remove();publicLeafletMap=null;}}
+function loadLeaflet(){
+  if(window.L)return Promise.resolve(window.L);
+  if(leafletLoading)return leafletLoading;
+  leafletLoading=new Promise((resolve,reject)=>{
+    if(!document.getElementById('leaflet-style')){const link=document.createElement('link');link.id='leaflet-style';link.rel='stylesheet';link.href='/assets/vendor/leaflet/leaflet.css';document.head.append(link);}
+    const script=document.createElement('script');script.src='/assets/vendor/leaflet/leaflet.js';script.onload=()=>resolve(window.L);script.onerror=()=>{leafletLoading=null;script.remove();reject(new Error('Map could not load. The business list remains available.'));};document.head.append(script);
+  });return leafletLoading;
+}
+async function renderMarketplaceMap(){
+  const element=document.getElementById('public-business-map');
+  if(!element||!state.marketplaceOrigin||state.marketplaceSearchBusy)return;
+  const rows=visibleMarketplaceBusinesses().filter(item=>item.lat!=null&&item.lon!=null&&Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lon)));
+  try{
+    const L=await loadLeaflet();if(!element.isConnected)return;element.replaceChildren();
+    publicLeafletMap=L.map(element,{scrollWheelZoom:false,keyboard:true});
+    const map=publicLeafletMap;
+    L.tileLayer(window.LIQUIDITY_MAP_TILE_URL||'https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',crossOrigin:false}).addTo(map);
+    const bounds=[];
+    rows.forEach((item,index)=>{
+      const point=[Number(item.lat),Number(item.lon)];bounds.push(point);
+      const pin=L.marker(point,{title:item.retailer,keyboard:true,icon:L.divIcon({className:'business-map-pin',html:`<span><b>${index+1}</b></span>`,iconSize:[30,30],iconAnchor:[15,30]})}).addTo(map);
+      const popup=document.createElement('div');const title=document.createElement('strong');title.textContent=item.retailer;const address=document.createElement('p');address.textContent=item.address||'Address not listed';popup.append(title,address);pin.bindPopup(popup);
+      pin.on('click',()=>{document.querySelectorAll('[data-business-id]').forEach(row=>{row.open=String(row.dataset.businessId)===String(item.id);});});
+    });
+    if(state.marketplaceMapView)map.setView(state.marketplaceMapView.center,state.marketplaceMapView.zoom);
+    else if(bounds.length)map.fitBounds(bounds,{padding:[32,32],maxZoom:15});
+    else map.setView([state.marketplaceOrigin.lat,state.marketplaceOrigin.lon],12);
+    map.invalidateSize();let failures=0;map.eachLayer(layer=>{if(layer.on)layer.on('tileerror',()=>{if(++failures===3){const note=document.createElement('p');note.className='map-load-warning';note.textContent='Some map tiles could not load. Public business details are still available in the list.';element.append(note);}});});
+  }catch(err){if(element.isConnected){element.textContent=err.message;}}
 }
 
 function marketplaceInsights(items) {
@@ -2385,7 +2435,7 @@ function listingCard(l, rankedListings = [l], index = 0) {
     <div class="listing-top"><strong>${esc(l.retailer)}</strong><span class="badge badge--info">${l.dist ?? "?"} mi</span></div>
     ${signalMarkup}
     <div><p class="text-md">${esc(l.product)}</p>${listingDetails(l, isDirectory)}</div>
-    <div class="listing-meta"><span class="badge badge--${l.urgency}">${isDirectory ? "directory" : l.urgency}</span><span class="source-pill">${esc(l.source || "LiquidityLens")}</span><span class="source-pill">match ${Math.round(listingRecommendationScore(l))}</span></div>
+    <div class="listing-meta"><span class="badge badge--${l.urgency}">${isDirectory ? "directory" : l.urgency}</span><span class="source-pill">${esc(l.source || "LiquidityLink")}</span><span class="source-pill">match ${Math.round(listingRecommendationScore(l))}</span></div>
     ${listingActions(l, isDirectory)}
   </article>`;
 }
@@ -2486,6 +2536,7 @@ const knownBrandDomains = [
 function listingWebsite(l) {
   const explicit = normalizeExternalUrl(l.website || l.url || l.contactWebsite || l.brandWebsite);
   if (explicit) return explicit;
+  if(isDirectoryListing(l))return "";
   const domain = knownBrandDomain(l.retailer) || knownBrandDomain(l.brand);
   return domain ? `https://${domain}` : "";
 }
@@ -2557,30 +2608,7 @@ function shortUrl(value) {
   }
 }
 
-function mapSvg(items = marketplaceListings()) {
-  const visibleItems = items.slice(0, 7);
-  const pins = visibleItems.map((item, index) => {
-    const x = 174 + ((index * 131) % 600);
-    const y = 50 + ((index * 47) % 112);
-    const color = item.source === "OpenStreetMap" ? "var(--green)" : index % 2 ? "var(--blue)" : "var(--yellow)";
-    const distance = Number.isFinite(Number(item.dist)) ? `${Number(item.dist)} mi` : "nearby";
-    return pin(x, y, color, `${shortRetailerName(item.retailer)} · ${distance}`, 6, index + 1);
-  }).join("");
-  const list = visibleItems.map((item, index) => `<li><span>${index + 1}</span><strong>${esc(item.retailer)}</strong><em>${Number.isFinite(Number(item.dist)) ? `${Number(item.dist)} mi` : "nearby"}</em></li>`).join("");
-  return `<div class="market-map">
-    <svg viewBox="0 0 900 220" role="img" aria-label="Nearby partner map">
-      <defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="var(--border-default)" stroke-width="1"/></pattern></defs>
-      <rect width="900" height="220" fill="url(#grid)"/>
-      <g font-family="var(--font-mono)" font-size="11">${pin(450, 110, "var(--accent)", workspaceName(), 8, "LL")}${pins}</g>
-    </svg>
-    <div class="map-overlay">
-      <span class="eyebrow">LIVE PARTNER MAP</span>
-      <strong>${visibleItems.length ? `${visibleItems.length} visible listings` : "No listings in view"}</strong>
-      <p>${state.marketplaceListings.length ? "Public directory results near your search." : "Demo partner map. Search nearby for live businesses."}</p>
-      ${list ? `<ol>${list}</ol>` : ""}
-    </div>
-  </div>`;
-}
+
 function shortRetailerName(value) {
   const text = String(value || "Retailer").replace(/\s+/g, " ").trim();
   return text.length > 24 ? `${text.slice(0, 21)}...` : text;
@@ -2769,7 +2797,7 @@ function reportsPage() {
 }
 
 function marketingPricingPage() {
-  const plans = [["Starter", "$79", "1–5 locations"], ["Growth", "$199", "5–25 locations"], ["Professional", "$499", "25–100 locations"], ["Enterprise", "Custom", "100+ locations"]];
+  const plans = [["Starter", "$19.99", "1–5 locations"], ["Growth", "$49.99", "5–25 locations"], ["Professional", "$99.99", "25–100 locations"], ["Enterprise", "Custom", "100+ locations"]];
   const benefits = [
     ["Sales and stock imports", true, true, true, true],
     ["Demand forecasts and risk review", true, true, true, true],
@@ -2786,10 +2814,10 @@ function marketingPricingPage() {
         <table class="subscription-table"><caption class="sr-only">Monthly subscription prices in USD and included benefits</caption>
           <thead><tr><th scope="col">Monthly, USD</th>${plans.map(([name, price, size]) => `<th scope="col"><span class="plan-name">${name}</span><strong class="plan-price">${price}</strong><span class="plan-cadence">${price === "Custom" ? "Let’s talk" : "/ month"}</span><span class="plan-size">${size}</span></th>`).join("")}</tr></thead>
           <tbody>${benefits.map(([label, ...included]) => `<tr><th scope="row">${label}</th>${included.map(value => `<td><span class="benefit-${value ? "yes" : "no"}" aria-label="${value ? "Included" : "Not included"}">${value ? "✓" : "—"}</span></td>`).join("")}</tr>`).join("")}</tbody>
-          <tfoot><tr><th scope="row">Discuss your plan</th>${plans.map(([name]) => `<td><a class="text-link" href="mailto:${companyLinks.email}?subject=${encodeURIComponent("LiquidityLens " + name + " plan")}">Ask about ${name}</a></td>`).join("")}</tr></tfoot>
+          <tfoot><tr><th scope="row">Discuss your plan</th>${plans.map(([name]) => `<td><a class="text-link" href="mailto:${companyLinks.email}?subject=${encodeURIComponent("LiquidityLink " + name + " plan")}">Ask about ${name}</a></td>`).join("")}</tr></tfoot>
         </table>
       </div>
-      <p class="pricing-note">Indicative plan options. Scope, pricing, renewal, cancellation, and refund terms must be confirmed in a written offer before payment. This website does not process payments or start automatic subscriptions.</p>
+      <p class="pricing-note">Monthly prices in USD. Payment, service scope, renewal, cancellation and refund terms are discussed and confirmed in writing before a subscription. This website does not take payments or start automatic subscriptions.</p>
     </section>
     <section class="marketing-cta"><div><h2>Not sure where to start?</h2><p>Tell us about your stores and the inventory decisions you want to improve.</p></div><a class="btn-primary" href="/book-demo" data-route="/book-demo">Talk through a plan</a></section>`;
 }
@@ -2815,8 +2843,7 @@ function adminPage() {
   const activeKeys = apiKeys.filter(k => !k.revoked).length;
   const canManageUsers = (overview.permissions || []).includes("users:manage");
   const currentUserId = state.authUser?.id || state.authUser?.sub || "";
-  const ownerInboxEmail = "shreyaschoudhury23@gmail.com";
-  const canViewDemoRequests = String(state.authUser?.email || "").trim().toLowerCase() === ownerInboxEmail;
+  const canViewDemoRequests = enterprise.canViewInbox === true;
   const activeWorkspace = workspaces.find(workspace => workspace.id === state.enterprise.activeWorkspaceId) || {};
   const activeWorkspaceRole = activeWorkspace.roleName || activeWorkspace.role_name || organization.role_name || "";
   const canRenameWorkspace = ["owner", "admin"].includes(activeWorkspaceRole);
@@ -2870,15 +2897,14 @@ function adminPage() {
     <div class="report-row"><span><strong>${esc(item.action)}</strong><br><span class="muted">${esc(item.entityType || "system")}</span></span><span class="mono">${esc(new Date(item.createdAt).toLocaleString())}</span></div>
   `).join("") : `<p class="muted">No activity has been recorded yet.</p>`;
   const demoRows = demoRequests.length ? demoRequests.map(item => {
-    const createdAt = item.createdAt || item.created_at;
-    const delivery = item.emailDelivery || item.email_delivery || "pending";
-    return `<tr>
-      <td><strong>${esc(item.company)}</strong><br><span class="muted mono">${esc(item.email)}</span></td>
-      <td>${esc(item.stores)}</td>
-      <td>${esc(item.goal)}</td>
-      <td><span class="badge badge--${delivery === "sent" ? "success" : delivery === "failed" ? "warning" : "info"}">${esc(delivery.replaceAll("_", " "))}</span><br><span class="muted">${esc(createdAt ? new Date(createdAt).toLocaleString() : "No timestamp")}</span></td>
-    </tr>`;
-  }).join("") : `<tr><td colspan="4" class="muted">No demo requests yet. New Book Demo submissions will appear here.</td></tr>`;
+    const createdAt=item.createdAt||item.created_at;
+    const delivery=item.emailDelivery||item.email_delivery||'pending';
+    const method=item.contact_method||'email';
+    const contact=item.contact_value||item.email||'';
+    const href=method==='email'?`mailto:${contact}`:`tel:${contact.replace(/[^+0-9]/g,'')}`;
+    return `<tr><td><a href="${attr(href)}">${esc(contact)}</a><br><span class="muted">${method==='phone'?'Phone call':'Email'}${item.company?` · ${esc(item.company)}`:''}</span></td><td>${esc(item.goal)}${item.stores?`<br>${esc(item.stores)}`:''}</td><td>${esc(createdAt?new Date(createdAt).toLocaleString():'No timestamp')}</td><td>${esc(delivery.replaceAll('_',' '))}</td></tr>`;
+  }).join('') : '<tr><td colspan="4" class="muted">No requests on this page.</td></tr>';
+
   const workspaceRows = workspaces.length ? workspaces.map(workspace => `
     <div class="workspace-row ${workspace.id === state.enterprise.activeWorkspaceId ? "active" : ""}">
       <div>
@@ -2916,9 +2942,9 @@ function adminPage() {
   const demoRequestsCard = canViewDemoRequests ? `
       <article class="card">
         <p class="eyebrow">Marketing leads</p>
-        <h2 class="text-lg">Demo requests</h2>
-        <p class="muted admin-card-note">Book Demo form submissions are private to ${ownerInboxEmail} and are emailed there when SendGrid is configured.</p>
-        <div class="table-wrap"><table><thead><tr><th>Company</th><th>Stores</th><th>Goal</th><th>Status</th></tr></thead><tbody>${demoRows}</tbody></table></div>
+        <h2 class="text-lg">Contact inbox</h2>
+        <p class="muted admin-card-note">Contact and demo answers are private to your verified website-owner account. Email notifications are sent when configured.</p>
+        <div class="table-wrap"><table><thead><tr><th>Reply contact</th><th>Answers</th><th>Received</th><th>Notification</th></tr></thead><tbody>${demoRows}</tbody></table></div><div class="hero-actions"><button class="btn-ghost" data-inbox-page="-1" type="button" ${(state.inboxPage||1)===1?'disabled':''}>Previous</button><span>Page ${state.inboxPage||1}</span><button class="btn-ghost" data-inbox-page="1" type="button" ${demoRequests.length<25?'disabled':''}>Next</button><button class="btn-ghost" data-inbox-export type="button" ${!demoRequests.length?'disabled':''}>Export this page</button></div>
       </article>` : "";
 
   return pageShell("Admin", "Production controls for users, permissions, alerts, integrations, API access, and audit history.", `
@@ -2976,7 +3002,7 @@ function adminPage() {
       <article class="card">
         <p class="eyebrow">Team and roles</p>
         <h2 class="text-lg">Access control</h2>
-        <p class="muted admin-card-note">Who can view or manage LiquidityLens data for this workspace.</p>
+        <p class="muted admin-card-note">Who can view or manage LiquidityLink data for this workspace.</p>
         <div class="table-wrap"><table><thead><tr><th>User</th><th>Role</th><th>Email</th><th>Last login</th><th>Actions</th></tr></thead><tbody>${userRows}</tbody></table></div>
       </article>
       <article class="card">
@@ -3031,9 +3057,9 @@ function profilePage() {
   const initials = `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase() || "LL";
   const mfaLabel = user.twoFactorEnabled ? `${user.twoFactorMethod === "phone" ? "Phone" : "Email"} verification enabled` : "Not enabled";
   const name = workspaceName();
-  const row = (id, title, description, body) => `<details class="profile-settings-row" name="profile-settings" data-profile-section="${id}" ${state.profileSection === id ? "open" : ""}><summary><span><strong>${title}</strong><small>${description}</small></span><span class="settings-action">Manage ${icon("chevron-down")}</span></summary><div class="profile-settings-body">${body}</div></details>`;
+  const row = (id, title, description, body) => `<article class="profile-settings-row" data-profile-section="${id}"><div class="profile-setting-header"><div><h2>${title}</h2><p>${description}</p></div><button class="btn-ghost settings-action" type="button" data-profile-manage="${id}" aria-expanded="${state.profileSection===id}" aria-controls="profile-panel-${id}" aria-label="${state.profileSection===id?'Collapse '+title:'Manage '+title}">${state.profileSection===id?icon('chevron-down'):'Manage'}</button></div><div id="profile-panel-${id}" class="profile-settings-body" ${state.profileSection===id?'':'hidden'}>${body}</div></article>`;
   return pageShell("Profile", "Manage your account and sign-in settings.", `
-    <header class="profile-identity"><div class="profile-avatar">${esc(initials)}</div><div><h2>${esc(`${user.firstName || ""} ${user.lastName || ""}`.trim() || "LiquidityLens user")}</h2><p>${esc(user.email || "")}</p></div><span class="profile-workspace">${esc(name)}</span></header>
+    <header class="profile-identity"><div class="profile-avatar">${esc(initials)}</div><div><h2>${esc(`${user.firstName || ""} ${user.lastName || ""}`.trim() || "LiquidityLink user")}</h2><p>${esc(user.email || "")}</p></div><span class="profile-workspace">${esc(name)}</span></header>
     <div class="profile-settings-list">
       ${row("account", "Account details", "Name, email, and account information.", `        <form class="form-stack" data-profile-form>
           <div class="auth-name-grid">
@@ -3042,6 +3068,7 @@ function profilePage() {
           </div>
           <div class="field"><label for="profileEmail">Email</label><input id="profileEmail" class="input" value="${esc(user.email || "")}" disabled /></div>
           <button class="btn-primary" type="submit" ${state.profileBusy ? "disabled" : ""}>${state.profileBusy ? spinner("Saving...") : "Save profile"}</button>
+          <button class="btn-ghost" type="button" data-audience-reset>Change starting preference</button>
         </form>
 <p class="profile-status-note">Email status: ${user.emailVerified ? "Verified" : "Unverified"}</p>`)}
       ${row("password", "Password", "Change your password or request a reset email.", `        <form class="form-stack" data-password-form>
@@ -3078,7 +3105,23 @@ function profilePage() {
   `);
 }
 
+const audienceChoices = [['retailer','I run a retail business','Start with your store, stock and next buying decision.','store'],['operations','I work in inventory or operations','Review demand, stock health and action priorities.','boxes'],['exploring','I’m exploring LiquidityLink','Get familiar with the workspace and its planning tools.','chart-line']];
+function audiencePreference() {
+  try { const value=localStorage.getItem(`ll_audience_${state.authUser?.id||state.authUser?.sub||'user'}`); return audienceChoices.some(item=>item[0]===value)?value:null; } catch { return null; }
+}
+function welcomePage() {
+  return `<div class="marketing-site marketing-minimal welcome-site">${inventoryBackdrop()}<header class="marketing-header"><a href="/" data-route="/" aria-label="LiquidityLink home">${logo()}</a><div class="welcome-region">United States<button class="btn-icon" data-theme type="button" aria-label="Switch theme">${icon(currentTheme()==='dark'?'sun':'moon')}</button></div></header><main class="welcome-main" id="main-content"><p>Welcome to LiquidityLink</p><h1>Choose your starting point.</h1><p>How do you work with inventory? You can change this preference later in Profile.</p><div class="welcome-choices">${audienceChoices.map(([value,title,copy,ico])=>`<button type="button" data-audience="${value}">${icon(ico)}<span><strong>${title}</strong><small>${copy}</small></span>${icon('chevron-right')}</button>`).join('')}</div><p class="form-data-note">This preference does not grant or change workspace permissions.</p><nav class="footer-policy-links" aria-label="Welcome policies"><a href="/privacy" data-route="/privacy">Privacy</a><a href="/cookies" data-route="/cookies">Cookies</a><a href="/accessibility" data-route="/accessibility">Accessibility</a></nav></main></div>`;
+}
+function bindWelcome() {
+  document.querySelectorAll('[data-audience]').forEach(button=>button.addEventListener('click',()=>{
+    state.audienceChoice=button.dataset.audience;
+    try{localStorage.setItem(`ll_audience_${state.authUser?.id||state.authUser?.sub||'user'}`,state.audienceChoice);}catch{}
+    const target=state.path==='/dashboard'?({retailer:'/dashboard',operations:'/inventory',exploring:'/connect'}[state.audienceChoice]):state.path;
+    transitionContent(()=>{state.path=target;replacePath(target);render();});
+  }));
+}
 function render() {
+  disposeMarketplaceMap();
   document.documentElement.dataset.surface = "";
   if (!state.authReady) {
     const loading = `<main class="auth-loading"><span class="spinner" aria-hidden="true"></span><span>Checking your session...</span></main>`;
@@ -3091,6 +3134,7 @@ function render() {
     return;
   }
   const publicViews = { "/": homePage, "/platform": platformPage, "/features": featuresPage, "/solutions": solutionsPage, "/pricing": marketingPricingPage, "/resources": resourcesPage, "/blog": blogPage, "/docs": documentationPage, "/security": securityPage, "/integrations": integrationsPage, "/about": aboutPage, "/contact": contactPage, "/book-demo": bookDemoPage };
+  policyPaths.forEach(path => { publicViews[path] = () => policyPage(path); });
   seoLandingPaths.forEach(path => {
     publicViews[path] = () => seoLandingPage(path);
   });
@@ -3104,6 +3148,7 @@ function render() {
     bind();
     return;
   }
+  if (!state.audienceChoice && !audiencePreference()) { app.innerHTML=welcomePage(); bind(); window.scrollTo({top:0,behavior:'instant'}); return; }
   const views = { "/dashboard": dashboard, "/connect": connectPage, "/forecasts": forecastsPage, "/inventory": inventoryPage, "/analytics": advancedAnalyticsPage, "/marketplace": marketplacePage, "/social": socialSignalsPage, "/community": communityPage, "/admin": adminPage, "/reports": reportsPage, "/profile": profilePage };
   document.documentElement.dataset.surface = "workspace";
   app.innerHTML = layout((views[state.path] || dashboard)());
@@ -3116,10 +3161,23 @@ function syncWorkspaceNavigation() {
 }
 
 function bind() {
+  bindWelcome();
+  document.querySelectorAll('[data-market-mode]').forEach(button=>button.addEventListener('click',()=>{state.marketplaceMode=button.dataset.marketMode;state.selectedRetailer=null;state.typeFilter='all';render();}));
+  renderMarketplaceMap();
+  bindInquiry();
+  document.querySelector('[data-audience-reset]')?.addEventListener('click',()=>{state.audienceChoice=null;try{localStorage.removeItem(`ll_audience_${state.authUser?.id||state.authUser?.sub||'user'}`);}catch{}render();});
+  document.querySelectorAll('[data-inbox-page]').forEach(button=>button.addEventListener('click',async()=>{
+    const page=Math.max(1,(state.inboxPage||1)+Number(button.dataset.inboxPage));button.disabled=true;
+    try{const response=await apiAuthedGet(`/api/demo-requests?limit=25&page=${page}`);state.enterprise.demoRequests=apiPayload(response,'demoRequests');state.inboxPage=page;render();}catch(err){showToast(err.message,'error');button.disabled=false;}
+  }));
+  document.querySelector('[data-inbox-export]')?.addEventListener('click',()=>{
+    const rows=[['Reply method','Reply contact','Answers','Received'],...(state.enterprise.demoRequests||[]).map(item=>[item.contact_method||'email',item.contact_value||item.email,item.goal,item.created_at||item.createdAt])];
+    const csv=rows.map(row=>row.map(value=>{let text=String(value||'');if(/^[\s]*[=+@\-\t\r]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"';}).join(',')).join('\r\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='liquiditylink-contact-inbox.csv';link.click();URL.revokeObjectURL(url);
+  });
   syncWorkspaceNavigation();
-  document.querySelectorAll('[data-profile-section]').forEach(row => row.addEventListener('toggle', () => {
-    if (row.open) state.profileSection = row.dataset.profileSection;
-    else if (state.profileSection === row.dataset.profileSection) state.profileSection = null;
+  document.querySelectorAll('[data-profile-manage]').forEach(button=>button.addEventListener('click',()=>{
+    const id=button.dataset.profileManage;state.profileSection=state.profileSection===id?null:id;render();document.querySelector(`[data-profile-manage="${id}"]`)?.focus({preventScroll:true});
   }));
   if (publicWebsite) {
     document.querySelectorAll('a[href]').forEach(link => {
@@ -3318,7 +3376,7 @@ async function loadLiveStatistics() {
     if (followerDetail) {
       followerDetail.textContent = stats.instagramFollowersSource === "instagram_graph_api"
         ? `Current follower count from ${companyLinks.instagram}. Updated ${new Date(stats.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`
-        : "Followers since the first LiquidityLens Instagram launch posts in July.";
+        : "Followers since the first LiquidityLink Instagram launch posts in July.";
     }
     if (status) {
       status.textContent = stats.instagramFollowersSource === "instagram_graph_api"
@@ -3411,7 +3469,7 @@ async function authStatus() {
   try {
     response = await fetch("/api/auth/status", { credentials: "same-origin" });
   } catch {
-    throw new Error("The authentication server is not reachable. Start the LiquidityLens backend and open http://localhost:4174.");
+    throw new Error("The authentication server is not reachable. Start the LiquidityLink backend and open http://localhost:4174.");
   }
   const contentType = response.headers.get("content-type") || "";
   const data = contentType.includes("application/json") ? await response.json().catch(() => ({})) : {};
@@ -3675,6 +3733,7 @@ async function loadEnterpriseData() {
       apiAuthedGet("/api/activity?limit=25"),
       apiAuthedGet("/api/demo-requests?limit=25").catch(err => err.code === "DEMO_REQUESTS_PRIVATE" ? { data: { demoRequests: [] } } : Promise.reject(err)),
     ]);
+    state.inboxPage=1;
     const workspacePayload = apiPayload(workspacesResponse);
     const workspaces = (workspacePayload.workspaces || []).map(normalizeWorkspace);
     const pendingInvites = (workspacePayload.pendingInvites || []).map(normalizeWorkspace);
@@ -3692,6 +3751,7 @@ async function loadEnterpriseData() {
       apiKeys: apiPayload(apiKeys, "apiKeys"),
       activity: apiPayload(activity, "activity"),
       demoRequests: apiPayload(demoRequests, "demoRequests"),
+      canViewInbox:apiPayload(demoRequests).canViewInbox===true,
     };
     state.enterpriseError = "";
   } catch (err) {
@@ -3818,7 +3878,7 @@ async function handleAuthSubmit(e) {
   } catch (err) {
     state.authBusy = false;
     if (mode === "signup" && err.code === "EMAIL_EXISTS") {
-      goToAuth("signin", "That email already has a LiquidityLens account. Sign in instead, or use Forgot password if you need a reset link.");
+      goToAuth("signin", "That email already has a LiquidityLink account. Sign in instead, or use Forgot password if you need a reset link.");
       showToast("Account already exists. Use sign in.", "info");
       return;
     }
@@ -3861,6 +3921,7 @@ async function signOut() {
   }
   state.accessToken = null;
   state.authUser = null;
+  state.audienceChoice=null;
   state.salesRecords = [];
   state.inventoryItems = [];
   state.advancedAnalytics = null;
@@ -3981,7 +4042,7 @@ function parseSalesCsv(text) {
   if (indexes.sku < 0 && indexes.productName < 0) missing.push("sku or product name");
   if (missing.length) {
     const guidance = looksLikeShopifyProductExport
-      ? " This looks like a Shopify Products/Inventory CSV. For forecasts, upload Shopify Admin > Orders > Export CSV because LiquidityLens needs order dates and line item quantities."
+      ? " This looks like a Shopify Products/Inventory CSV. For forecasts, upload Shopify Admin > Orders > Export CSV because LiquidityLink needs order dates and line item quantities."
       : " Upload a Shopify Orders CSV or a sales CSV with SKU/product name, date, and quantity sold columns.";
     return {
       rows,
@@ -4406,6 +4467,7 @@ async function searchMarketplaceBusinesses(e) {
   if (!locationValue) return showToast("Enter a city, ZIP code, or address.", "error");
 
   state.marketplaceSearchBusy = true;
+  state.marketplaceListings=[];state.marketplaceOrigin=null;
   state.marketplaceError = "";
   state.marketplaceLocation = locationValue;
   state.marketplaceBusinessQuery = String(values.business || "").trim();
@@ -4428,7 +4490,8 @@ async function searchMarketplaceBusinesses(e) {
     state.marketplaceOrigin = data.origin || null;
     state.marketplaceDirectoryNote = data.note || "";
     state.typeFilter = "all";
-    state.selectedRetailer = state.marketplaceListings[0] || listings[0];
+    state.selectedRetailer = null;
+    state.marketplaceMapView=null;
     state.messageSent = "";
     showToast(state.marketplaceListings.length ? `Found ${state.marketplaceListings.length} nearby businesses.` : "No nearby businesses found. Try a broader radius.", state.marketplaceListings.length ? "success" : "info");
   } catch (err) {
@@ -4441,21 +4504,10 @@ async function searchMarketplaceBusinesses(e) {
 }
 
 function sendMessage(e) {
-  e.preventDefault();
-  const text = e.target.message.value.trim();
-  if (!text) return showToast("Message cannot be empty", "error");
-  state.marketplaceBusy = true; render();
-  setTimeout(() => {
-    const retailer = state.selectedRetailer.retailer;
-    state.marketplaceBusy = false;
-    const isDirectory = isDirectoryListing(state.selectedRetailer);
-    state.messageSent = isDirectory
-      ? `Saved outreach note for ${retailer}. Use their listed website or phone for manual contact until they join LiquidityLens.`
-      : `Request sent to ${retailer}. They typically respond within 24 hours.`;
-    render();
-    showToast(isDirectory ? `Outreach note saved for ${retailer}.` : `Transaction request sent to ${retailer}.`, "success");
-    if (!isDirectory) setTimeout(() => { state.selectedRetailer = marketplaceListings()[0] || listings[0]; state.messageSent = ""; render(); }, 3000);
-  }, 1800);
+  e.preventDefault();const text=e.target.message.value.trim();
+  if(!text||!state.selectedRetailer)return showToast('Add a note for the selected business.','error');
+  state.marketplaceNotes ||= {};state.marketplaceNotes[state.selectedRetailer.id]=text;
+  state.messageSent='Saved in this tab. This note has not been sent to the business.';render();showToast('Local note saved.','success');
 }
 
 function postCommunity(e) {
@@ -4611,7 +4663,7 @@ async function disableMfa() {
 }
 
 function openHow() {
-  modalRoot.innerHTML = `<div class="modal-overlay" data-modal-close><article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="how-dialog-title"><button class="btn-icon modal-close" data-modal-x aria-label="Close">${icon("x")}</button><h2 id="how-dialog-title" class="text-xl">How LiquidityLens works</h2><ol class="steps"><li><div><strong>Connect your store</strong><p>Connect an available store integration or prepare a CSV import. Setup time and access depend on your provider.</p></div></li><li><div><strong>Import your data</strong><p>LiquidityLens pulls your sales history, current inventory levels, and product catalog.</p></div></li><li><div><strong>Get your forecast</strong><p>Review the forecast and its assumptions. Connected-data forecasts currently use a Holt-based planning model; the public model comparison is illustrative.</p></div></li><li><div><strong>Act on recommendations</strong><p>Each SKU gets a clear action: buy, sell, hold, or transfer, with quantities and urgency.</p></div></li><li><div><strong>Track your savings</strong><p>Review available inventory and risk estimates. Compare recommendations with actual results; savings are not guaranteed.</p></div></li></ol></article></div>`;
+  modalRoot.innerHTML = `<div class="modal-overlay" data-modal-close><article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="how-dialog-title"><button class="btn-icon modal-close" data-modal-x aria-label="Close">${icon("x")}</button><h2 id="how-dialog-title" class="text-xl">How LiquidityLink works</h2><ol class="steps"><li><div><strong>Connect your store</strong><p>Connect an available store integration or prepare a CSV import. Setup time and access depend on your provider.</p></div></li><li><div><strong>Import your data</strong><p>LiquidityLink pulls your sales history, current inventory levels, and product catalog.</p></div></li><li><div><strong>Get your forecast</strong><p>Review the forecast and its assumptions. Connected-data forecasts currently use a Holt-based planning model; the public model comparison is illustrative.</p></div></li><li><div><strong>Act on recommendations</strong><p>Each SKU gets a clear action: buy, sell, hold, or transfer, with quantities and urgency.</p></div></li><li><div><strong>Track your savings</strong><p>Review available inventory and risk estimates. Compare recommendations with actual results; savings are not guaranteed.</p></div></li></ol></article></div>`;
   const close = () => { modalRoot.innerHTML = ""; document.querySelector('[data-how]')?.focus(); };
   modalRoot.querySelector("[data-modal-close]").addEventListener("click", e => { if (e.target.dataset.modalClose !== undefined || e.target.closest("[data-modal-x]")) close(); });
   modalRoot.querySelector('[data-modal-x]').focus();
@@ -4632,7 +4684,7 @@ function downloadReport() {
       return counts;
     }, {});
     const csv = [
-      ["LiquidityLens Executive Report", new Date().toLocaleDateString("en-US", { day: "2-digit", month: "long", year: "numeric" })],
+      ["LiquidityLink Executive Report", new Date().toLocaleDateString("en-US", { day: "2-digit", month: "long", year: "numeric" })],
       [],
       ["Inventory Health Summary"],
       ...summaryRows,
@@ -4640,11 +4692,11 @@ function downloadReport() {
       ["Data Source", state.salesRecords.length ? `${state.salesRecords.length} synced sales rows` : "Starter sample data"],
       ["Inventory Source", state.inventoryItems.length ? `${state.inventoryItems.length} synced inventory items` : "Estimated from sample data"],
       ["SKU Action Summary", `Buy: ${actionCounts.buy || 0} SKUs`, `Sell: ${actionCounts.sell || 0} SKUs`, `Transfer: ${actionCounts.transfer || 0} SKUs`, `Hold: ${actionCounts.hold || 0} SKUs`],
-      ["Generated by LiquidityLens", "Confidential"],
+      ["Generated by LiquidityLink", "Confidential"],
     ].map(r => r.map(c => `"${String(c).replaceAll('"', '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = `LiquidityLens-Report-${iso}.csv`;
+    a.download = `LiquidityLink-Report-${iso}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
     state.reportBusy = false;
@@ -4795,12 +4847,15 @@ document.documentElement.dataset.theme = localStorage.getItem("ll_theme") === "d
 // Plain-text content editing: values are never interpreted as HTML.
 const websiteTextKeys = new WeakMap();
 let websiteDraggedItem = null;
+function normalizeWebsiteBrand(values) {
+  return Object.fromEntries(Object.entries(values||{}).map(([key,value])=>[key.replaceAll('LiquidityLens','LiquidityLink'),typeof value==='string'?value.replaceAll('LiquidityLens','LiquidityLink'):value]));
+}
 async function loadWebsiteCopy() {
   try {
     const response = await fetch('/api/site-content', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
     if (!response.ok) throw new Error('Website content unavailable');
     const payload = await response.json();
-    websiteCopy = payload.data.overrides || {};
+    websiteCopy = normalizeWebsiteBrand(payload.data.overrides);
     websiteCopyAvailable = true;
   } catch {
     websiteCopyAvailable = false;
@@ -5142,7 +5197,7 @@ function openWebsiteTextEditor(key, original, current, textNode, element, initia
     dialog.querySelector('[role="alert"]').textContent = 'Saving…';
     try {
       const result = await apiPatch('/api/site-content', {updates});
-      websiteCopy = result.data.overrides;
+      websiteCopy = normalizeWebsiteBrand(result.data.overrides);
       close(false); render(); showToast('Website changes published.', 'success');
     } catch (err) {
       dialog.querySelector('[role="alert"]').textContent = err.message;

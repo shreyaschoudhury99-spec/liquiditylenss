@@ -21,6 +21,7 @@ const context = vm.createContext({
   location: new URL(publicOrigin),
   localStorage: { getItem() { return null; } }, sessionStorage: { getItem() { return null; } },
   console, URL, URLSearchParams, Intl, setTimeout() {}, clearTimeout() {},
+  process: {env:{MAP_TILE_URL:process.env.MAP_TILE_URL}},
   appBaseUrl: publicOrigin, publicSiteBaseUrl: publicOrigin,
 });
 const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
@@ -41,7 +42,7 @@ for (const route of routes) {
   if (!rendered.includes('marketing-main')) throw new Error(`Public page did not render: ${route}`);
   let html = vm.runInContext('renderShell({ path: currentRoute })', context);
   html = html.replace(/<div id="app">[\s\S]*?<\/div>\s*<script src="\/app\.js\?v=\d+"><\/script>/,
-    () => `<div id="app">${rendered}</div>\n<script src="/public-config.js"></script>\n<script src="/app.js?v=51"></script>`);
+    () => `<div id="app">${rendered}</div>\n<script src="/public-config.js"></script>\n<script src="/app.js?v=52"></script>`);
   // Keep app access on its existing origin, and expose the owner editor there.
   html = html.replace(/href="\/(login|dashboard|connect|forecasts|inventory|analytics|marketplace|social|community|admin|reports|profile)(\?[^"]*)?"/g,
     (_match, routeName, query = '') => `href="${appOrigin}/${routeName}${query}"`);
@@ -58,5 +59,5 @@ fs.writeFileSync(path.join(output, 'public-config.js'), `window.LIQUIDITY_PUBLIC
 fs.writeFileSync(path.join(output, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${publicOrigin}/sitemap.xml\n`);
 fs.writeFileSync(path.join(output, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(route => `  <url><loc>${publicOrigin}${route}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(output, 'google3a56a25c5ae125f2.html'), 'google-site-verification: google3a56a25c5ae125f2.html');
-fs.writeFileSync(path.join(output, '404.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page not found | LiquidityLens</title><h1>Page not found</h1><a href="/">Return to LiquidityLens</a></html>');
+fs.writeFileSync(path.join(output, '404.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page not found | LiquidityLink</title><h1>Page not found</h1><a href="/">Return to LiquidityLink</a></html>');
 console.log(`Built ${routes.length} complete public pages in dist-public for ${publicOrigin}`);

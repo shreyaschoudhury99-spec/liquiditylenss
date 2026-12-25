@@ -11,7 +11,8 @@ import { Pool } from "pg";
 import sgMail from "@sendgrid/mail";
 import { createShopifyTokenManager, shopifyTokenFields, isShopifyLegacyTokenError } from "./integrations/shopify-tokens.mjs";
 
-import { validateDemoRequest, minimizePlanningRow, transactionalEmail, CONTACT_NOTICE_VERSION } from "./integrations/privacy-controls.mjs";
+import { validateDemoRequest, validateGuidedInquiry, minimizePlanningRow, transactionalEmail, CONTACT_NOTICE_VERSION } from "./integrations/privacy-controls.mjs";
+import { sourceBackedBusinesses } from "./integrations/public-directory.mjs";
 import { websiteContentUpdates } from "./integrations/website-design.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -28,7 +29,7 @@ const refreshTokenMs = 7 * 24 * 60 * 60 * 1000;
 const resetTokenMs = 60 * 60 * 1000;
 const mfaTokenMs = 10 * 60 * 1000;
 const bcryptCost = 12;
-const marketplaceUserAgent = process.env.MARKETPLACE_USER_AGENT || `LiquidityLens/1.0 (${appBaseUrl})`;
+const marketplaceUserAgent = process.env.MARKETPLACE_USER_AGENT || `LiquidityLink/1.0 (${appBaseUrl})`;
 const demoRequestOwnerEmail = String(process.env.DEMO_REQUEST_OWNER_EMAIL || "shreyaschoudhury23@gmail.com").trim().toLowerCase();
 const demoRequestInbox = demoRequestOwnerEmail;
 const instagramFallbackFollowers = process.env.INSTAGRAM_FOLLOWERS_FALLBACK || "350";
@@ -92,6 +93,7 @@ async function ensureSchema() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`);
   await pool.query("ALTER TABLE demo_requests ADD COLUMN IF NOT EXISTS contact_consent_at TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS consent_version TEXT");
+  await pool.query("ALTER TABLE demo_requests ADD COLUMN IF NOT EXISTS contact_method TEXT NOT NULL DEFAULT 'email', ADD COLUMN IF NOT EXISTS contact_value TEXT NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS inquiry_answers JSONB NOT NULL DEFAULT '{}'::jsonb");
   await pool.query("CREATE INDEX IF NOT EXISTS demo_requests_created_idx ON demo_requests (created_at DESC)");
   await pool.query(`CREATE TABLE IF NOT EXISTS refresh_tokens (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -701,12 +703,12 @@ async function sendMfaCode({ method, destination, code }) {
       await sendTransactionalMail({
         to: destination,
         from: process.env.SENDGRID_FROM_EMAIL,
-        subject: "Your LiquidityLens verification code",
-        text: `Your LiquidityLens verification code is ${code}. It expires in 10 minutes.`,
-        html: `<p>Your LiquidityLens verification code is <strong>${code}</strong>.</p><p>This code expires in 10 minutes.</p>`,
+        subject: "Your LiquidityLink verification code",
+        text: `Your LiquidityLink verification code is ${code}. It expires in 10 minutes.`,
+        html: `<p>Your LiquidityLink verification code is <strong>${code}</strong>.</p><p>This code expires in 10 minutes.</p>`,
       });
     } else {
-      console.info(`LiquidityLens email 2FA code for ${destination}: ${code}`);
+      console.info(`LiquidityLink email 2FA code for ${destination}: ${code}`);
     }
     return;
   }
@@ -715,7 +717,7 @@ async function sendMfaCode({ method, destination, code }) {
     const body = new URLSearchParams({
       To: destination,
       From: process.env.TWILIO_FROM_PHONE,
-      Body: `Your LiquidityLens verification code is ${code}. It expires in 10 minutes.`,
+      Body: `Your LiquidityLink verification code is ${code}. It expires in 10 minutes.`,
     });
     const auth = Buffer.from(`${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`).toString("base64");
     const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${process.env.TWILIO_ACCOUNT_SID}/Messages.json`, {
@@ -725,7 +727,7 @@ async function sendMfaCode({ method, destination, code }) {
     });
     if (!response.ok) throw new Error("Could not send SMS verification code.");
   } else {
-    console.info(`LiquidityLens phone 2FA code for ${destination}: ${code}`);
+    console.info(`LiquidityLink phone 2FA code for ${destination}: ${code}`);
   }
 }
 
@@ -861,7 +863,7 @@ async function ensureDefaultOrganization(userId) {
   const user = userResult.rows[0];
   if (!user) throw new Error("User not found");
 
-  const baseName = `${user.first_name || "LiquidityLens"} Workspace`;
+  const baseName = `${user.first_name || "LiquidityLink"} Workspace`;
   const baseSlug = slugify(baseName);
   for (let attempt = 0; attempt < 10; attempt += 1) {
     const slug = attempt === 0
@@ -1892,7 +1894,19 @@ function haversineMiles(a, b) {
   return earthMiles * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
 
+const directoryResponseCache = new Map();
+let nextNominatimRequestAt = 0;
 async function fetchExternalJson(url, options = {}, timeoutMs = 12000) {
+  const host = new URL(url).hostname;
+  const directoryRequest = /(?:nominatim|overpass)/.test(host) || host === new URL(process.env.NOMINATIM_BASE_URL || 'https://nominatim.openstreetmap.org').hostname;
+  const cacheKey = directoryRequest ? String(url) + '::' + String(options.body || '') : null;
+  const cached = cacheKey && directoryResponseCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.data;
+  if (host === new URL(process.env.NOMINATIM_BASE_URL || 'https://nominatim.openstreetmap.org').hostname) {
+    const start = Math.max(Date.now(), nextNominatimRequestAt);
+    nextNominatimRequestAt = start + 1100;
+    if (start > Date.now()) await new Promise(resolve => setTimeout(resolve, start-Date.now()));
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -1903,6 +1917,7 @@ async function fetchExternalJson(url, options = {}, timeoutMs = 12000) {
       err.status = response.status;
       throw err;
     }
+    if (cacheKey) { if(directoryResponseCache.size>=200)directoryResponseCache.delete(directoryResponseCache.keys().next().value); directoryResponseCache.set(cacheKey,{data,expiresAt:Date.now()+10*60*1000}); }
     return data;
   } finally {
     clearTimeout(timer);
@@ -1943,10 +1958,11 @@ async function geocodeMarketplaceLocation(location) {
       return { lat, lon, label: "Your current location" };
     }
   }
-  const url = new URL("https://nominatim.openstreetmap.org/search");
+  const url = new URL("/search", process.env.NOMINATIM_BASE_URL || "https://nominatim.openstreetmap.org");
   url.searchParams.set("format", "jsonv2");
   url.searchParams.set("limit", "1");
   url.searchParams.set("q", location);
+  url.searchParams.set("countrycodes", "us");
   const data = await fetchExternalJson(url, {
     headers: {
       "User-Agent": marketplaceUserAgent,
@@ -2013,95 +2029,22 @@ function buildNominatimAddress(place = {}) {
   return parts.join(", ") || place.display_name || "";
 }
 
-function syntheticMarketplaceBusinesses({ location, origin, radiusMiles, category }) {
-  const city = String(location || "your area").split(",")[0].trim() || "your area";
-  const categoryNames = {
-    food: ["Market", "Grocery", "Bakery"],
-    apparel: ["Boutique", "Apparel", "Footwear"],
-    electronics: ["Electronics", "Device Shop", "Repair"],
-    home: ["Home Goods", "Hardware", "Decor"],
-    health: ["Pharmacy", "Beauty", "Wellness"],
-    retail: ["Retail", "Shop", "Boutique"],
-    all: ["Boutique", "Market", "Home Goods"],
-  };
-  const labels = categoryNames[category] || categoryNames.all;
-  const base = [
-    { name: "Golden Girl Boutique", cat: "apparel", product: "Apparel retailer" },
-    { name: `${city} Outfitters`, cat: "apparel", product: "Outdoor and apparel retailer" },
-    { name: `${city} Market`, cat: "food", product: "Local grocery and specialty retail" },
-    { name: `${city} Home & Gift`, cat: "home", product: "Home goods retailer" },
-  ].filter(item => category === "all" || category === "retail" || item.cat === category);
-  const rows = (base.length ? base : labels.map((label, index) => ({
-    name: `${city} ${label}`,
-    cat: marketplaceCategory(label),
-    product: `${label} retailer`,
-  }))).slice(0, 8);
-  return rows.map((item, index) => ({
-    id: `demo-directory-${slugify(item.name)}-${index}`,
-    retailer: item.name,
-    brand: "",
-    dist: Math.min(radiusMiles, 2 + index * 3),
-    type: "directory",
-    cat: item.cat || "apparel",
-    product: item.product,
-    qty: null,
-    price: null,
-    urgency: "low",
-    source: "Demo directory fallback",
-    address: `${city}, TX`,
-    phone: "",
-    email: item.email || "",
-    website: "",
-    imageUrl: "",
-    lat: Number.isFinite(origin?.lat) ? origin.lat + (index + 1) * 0.006 : null,
-    lon: Number.isFinite(origin?.lon) ? origin.lon - (index + 1) * 0.006 : null,
-    osmUrl: "",
-    osmTags: { shop: item.cat || "retail", brand: "", operator: "", openingHours: "" },
-  }));
-}
-
 function businessMatchesQuery(business, query) {
   const needle = String(query || "").trim().toLowerCase();
   if (!needle) return true;
   return `${business.retailer || ""} ${business.address || ""} ${business.brand || ""}`.toLowerCase().includes(needle);
 }
 
-function manualMarketplaceLead({ business, location, origin, category }) {
-  const name = String(business || "").trim();
-  if (!name) return null;
-  const city = String(location || "").split(",")[0].trim();
-  return {
-    id: `manual-directory-${slugify(name)}`,
-    retailer: name,
-    brand: "",
-    dist: 0,
-    type: "directory",
-    cat: category && category !== "all" ? category : "retail",
-    product: "Manual business lead",
-    qty: null,
-    price: null,
-    urgency: "low",
-    source: "Manual lead",
-    address: city ? `${city}, TX` : "Location from search",
-    phone: "",
-    email: "",
-    website: "",
-    imageUrl: "",
-    lat: Number.isFinite(origin?.lat) ? origin.lat : null,
-    lon: Number.isFinite(origin?.lon) ? origin.lon : null,
-    osmUrl: "",
-    osmTags: { shop: "retail", brand: "", operator: "", openingHours: "" },
-  };
-}
 
 async function searchNearbyNominatimBusinesses({ location, origin, radiusMiles, category, business = "" }) {
-  const url = new URL("https://nominatim.openstreetmap.org/search");
+  const url = new URL("/search", process.env.NOMINATIM_BASE_URL || "https://nominatim.openstreetmap.org");
   url.searchParams.set("format", "jsonv2");
   url.searchParams.set("addressdetails", "1");
   url.searchParams.set("extratags", "1");
   url.searchParams.set("namedetails", "1");
   url.searchParams.set("limit", "24");
   url.searchParams.set("q", business ? `${business} near ${location}` : `${marketplaceSearchTerms(category)} near ${location}`);
+  url.searchParams.set("countrycodes","us");
   const data = await fetchExternalJson(url, {
     headers: {
       "User-Agent": marketplaceUserAgent,
@@ -2116,7 +2059,7 @@ async function searchNearbyNominatimBusinesses({ location, origin, radiusMiles, 
     const shop = inferShopFromPlace(place, category);
     const name = place.namedetails?.name || place.name || String(place.display_name || "").split(",")[0] || titleCase(shop);
     const distance = Number.isFinite(lat) && Number.isFinite(lon)
-      ? Math.round(haversineMiles(origin, { lat, lon }))
+      ? Math.round(haversineMiles(origin, { lat, lon }) * 10) / 10
       : null;
     const website = sanitizeExternalUrl(place.extratags?.website || place.extratags?.["contact:website"] || place.extratags?.url);
     const email = String(place.extratags?.email || place.extratags?.["contact:email"] || "").trim();
@@ -2169,7 +2112,7 @@ function normalizeOsmBusiness(element, origin, index) {
   const email = String(tags.email || tags["contact:email"] || "").trim();
   const imageUrl = sanitizeExternalUrl(tags.image || tags["contact:image"] || tags.logo);
   const distance = Number.isFinite(lat) && Number.isFinite(lon)
-    ? Math.round(haversineMiles(origin, { lat, lon }))
+    ? Math.round(haversineMiles(origin, { lat, lon }) * 10) / 10
     : null;
   return {
     id: `osm-${element.type}-${element.id || index}`,
@@ -3173,35 +3116,41 @@ app.post("/api/auth/signup", authLimiter, asyncRoute(async (req, res) => {
 
 app.post("/api/demo-request", demoLimiter, asyncRoute(async (req, res) => {
   if (String(req.body.website || '').trim()) return res.json({ok:true});
-  const checked = validateDemoRequest(req.body);
+  const guided = req.body.inquiryVersion === 'guided-v1';
+  const checked = guided ? validateGuidedInquiry(req.body) : validateDemoRequest(req.body);
   if (checked.error) return error(res,400,checked.error,checked.code);
   const {email, company, stores, goal} = checked.data;
+  const contactMethod = checked.data.contactMethod || 'email';
+  const contactValue = checked.data.contactValue || email;
+  const answers = checked.data.answers || {};
   const submittedAt = new Date();
 
   const lines = [
-    "New LiquidityLens demo request",
+    "New LiquidityLink demo request",
     "",
-    `Work email: ${email}`,
+    `Reply method: ${contactMethod}`,
+    `Reply contact: ${contactValue}`,
     `Company: ${company}`,
     `Store count: ${stores}`,
     `Goal: ${goal}`,
     `Submitted at: ${submittedAt.toISOString()}`,
   ];
   const storedRequest = await pool.query(
-    `INSERT INTO demo_requests (email, company, stores, goal, email_delivery, contact_consent_at, consent_version)
-     VALUES ($1, $2, $3, $4, 'pending', $5, $6)
+    `INSERT INTO demo_requests (email, company, stores, goal, email_delivery, contact_consent_at, consent_version, contact_method, contact_value, inquiry_answers)
+     VALUES ($1, $2, $3, $4, 'pending', $5, $6, $7, $8, $9::jsonb)
      RETURNING id`,
-    [email, company, stores, goal, submittedAt, CONTACT_NOTICE_VERSION]
+    [email, company, stores, goal, submittedAt, guided ? 'guided-v1' : CONTACT_NOTICE_VERSION, contactMethod, contactValue, JSON.stringify(answers)]
   );
   const demoRequestId = storedRequest.rows[0].id;
   const emailPayload = {
     to: demoRequestInbox,
     from: process.env.SENDGRID_FROM_EMAIL,
-    replyTo: email,
-    subject: `LiquidityLens demo request from ${company}`,
+    ...(email ? {replyTo:email} : {}),
+    subject: guided ? "New LiquidityLink contact request" : `LiquidityLink demo request from ${company}`,
     text: lines.join("\n"),
-    html: `<h2>New LiquidityLens demo request</h2><table>${[
-      ["Work email", email],
+    html: `<h2>New LiquidityLink demo request</h2><table>${[
+      ["Reply method", contactMethod],
+      ["Reply contact", contactValue],
       ["Company", company],
       ["Store count", stores],
       ["Goal", goal],
@@ -3306,18 +3255,19 @@ app.get("/api/live-statistics", asyncRoute(async (req, res) => {
 }));
 
 app.get("/api/demo-requests", authUser, asyncRoute(async (req, res) => {
-  if (normalizeEmail(req.user.email) !== demoRequestOwnerEmail) {
-    return error(res, 403, "Demo requests are private to the LiquidityLens owner inbox.", "DEMO_REQUESTS_PRIVATE");
+  if (!await websiteEditorAllowed(req)) {
+    return error(res, 403, "Contact requests are private to the LiquidityLink owner inbox.", "DEMO_REQUESTS_PRIVATE");
   }
   const { limit, offset, page } = parsePagination(req, 25, 100);
   const result = await pool.query(
-    `SELECT id, email, company, stores, goal, email_delivery, created_at
+    `SELECT id, email, company, stores, goal, email_delivery, created_at, contact_method, contact_value, inquiry_answers, contact_consent_at
      FROM demo_requests
      ORDER BY created_at DESC
      LIMIT $1 OFFSET $2`,
     [limit, offset]
   );
-  apiOk(res, { demoRequests: result.rows }, { page, limit });
+  res.set("Cache-Control", "no-store");
+  apiOk(res, { demoRequests: result.rows, canViewInbox:true }, { page, limit });
 }));
 
 app.post("/api/auth/signin", authLimiter, asyncRoute(async (req, res) => {
@@ -3476,9 +3426,9 @@ app.post("/api/auth/forgot-password", authLimiter, asyncRoute(async (req, res) =
       await sendTransactionalMail({
         to: user.email,
         from: process.env.SENDGRID_FROM_EMAIL,
-        subject: "Reset your LiquidityLens password",
+        subject: "Reset your LiquidityLink password",
         text: `Hi ${user.first_name}, reset your password here: ${resetUrl}`,
-        html: `<p>Hi ${user.first_name},</p><p><a href="${resetUrl}">Reset your LiquidityLens password</a>. This link expires in 1 hour.</p>`,
+        html: `<p>Hi ${user.first_name},</p><p><a href="${resetUrl}">Reset your LiquidityLink password</a>. This link expires in 1 hour.</p>`,
       });
     } else {
       console.info(`Password reset link for ${user.email}: ${resetUrl}`);
@@ -3839,14 +3789,14 @@ app.post("/api/users", authUser, asyncRoute(async (req, res) => {
         to: email,
         from: process.env.SENDGRID_FROM_EMAIL,
         replyTo: demoRequestInbox,
-        subject: `${req.user.firstName || "A teammate"} invited you to LiquidityLens`,
+        subject: `${req.user.firstName || "A teammate"} invited you to LiquidityLink`,
         text: [
-          `You were invited to join ${org.name} on LiquidityLens as ${roleName}.`,
+          `You were invited to join ${org.name} on LiquidityLink as ${roleName}.`,
           "",
           `Sign in or create an account with ${email}, then open Admin > Workspace invites to accept it.`,
           `${appBaseUrl}/login`,
         ].join("\n"),
-        html: `<p>You were invited to join <strong>${org.name}</strong> on LiquidityLens as <strong>${roleName}</strong>.</p><p>Sign in or create an account with <strong>${email}</strong>, then open Admin &gt; Workspace invites to accept it.</p><p><a href="${appBaseUrl}/login">Open LiquidityLens</a></p>`,
+        html: `<p>You were invited to join <strong>${org.name}</strong> on LiquidityLink as <strong>${roleName}</strong>.</p><p>Sign in or create an account with <strong>${email}</strong>, then open Admin &gt; Workspace invites to accept it.</p><p><a href="${appBaseUrl}/login">Open LiquidityLink</a></p>`,
       });
       inviteDelivery = "sent";
     } catch (err) {
@@ -4154,12 +4104,13 @@ app.delete("/api/inventory/:id", authUser, asyncRoute(async (req, res) => {
   apiOk(res, { deleted: true });
 }));
 
-app.get("/api/marketplace/nearby", authUser, asyncRoute(async (req, res) => {
-  const location = String(req.query.location || "").trim();
+const marketplaceLimiter = rateLimit({windowMs:60000,max:10,standardHeaders:true,legacyHeaders:false,message:{error:'Please wait a minute before searching again.',code:'DIRECTORY_RATE_LIMIT'}});
+app.get("/api/marketplace/nearby", authUser, marketplaceLimiter, asyncRoute(async (req, res) => {
+  const location = String(req.query.location || "").trim().slice(0,200);
   if (!location) return error(res, 400, "Enter a city, ZIP code, or address to find nearby businesses.", "LOCATION_REQUIRED");
 
   const radiusMiles = clampNumber(req.query.radius, 25, 1, 100);
-  const businessQuery = String(req.query.business || "").trim();
+  const businessQuery = String(req.query.business || "").trim().slice(0,120);
   const category = String(req.query.category || "all").toLowerCase();
   const allowedCategories = new Set(["all", "food", "apparel", "electronics", "home", "health", "retail"]);
   const selectedCategory = allowedCategories.has(category) ? category : "all";
@@ -4168,7 +4119,7 @@ app.get("/api/marketplace/nearby", authUser, asyncRoute(async (req, res) => {
   try {
     origin = await geocodeMarketplaceLocation(location);
   } catch (err) {
-    console.error("Marketplace geocode failed:", err);
+    console.error("Marketplace geocode failed.", {code:err.code||err.name});
     return error(res, 502, "Could not reach the public business directory. Try again in a minute.", "MARKETPLACE_GEOCODE_FAILED");
   }
   if (!origin || !Number.isFinite(origin.lat) || !Number.isFinite(origin.lon)) {
@@ -4209,7 +4160,7 @@ app.get("/api/marketplace/nearby", authUser, asyncRoute(async (req, res) => {
       .sort((a, b) => a.dist - b.dist || a.retailer.localeCompare(b.retailer))
       .slice(0, 24);
     let source = "OpenStreetMap";
-    let note = "These are public nearby business listings. Private inventory and transfer data is available only after a business connects to LiquidityLens.";
+    let note = "These are public nearby business listings. Private inventory and transfer data is available only after a business connects to LiquidityLink.";
 
     const businessNeedle = businessQuery.toLowerCase();
     const hasBusinessMatch = businessNeedle && businesses.some(business => businessMatchesQuery(business, businessNeedle));
@@ -4229,18 +4180,11 @@ app.get("/api/marketplace/nearby", authUser, asyncRoute(async (req, res) => {
         effectiveRadiusMiles = radiusMiles;
         source = "OpenStreetMap Search";
         note = businessNeedle
-          ? `Showing public directory search results for ${businessQuery}. Private inventory is available only after a business connects to LiquidityLens.`
-          : "Showing public directory search results because the nearby map index returned no matching shops. Private inventory is available only after a business connects to LiquidityLens.";
+          ? `Showing public directory search results for ${businessQuery}. Private inventory is available only after a business connects to LiquidityLink.`
+          : "Showing public directory search results because the nearby map index returned no matching shops. Private inventory is available only after a business connects to LiquidityLink.";
       }
     }
-    if (businessNeedle && !businesses.some(business => businessMatchesQuery(business, businessNeedle))) {
-      const manualLead = manualMarketplaceLead({ business: businessQuery, location, origin, category: selectedCategory });
-      if (manualLead) {
-        businesses = [manualLead, ...businesses].slice(0, 24);
-        source = "Manual lead + public directory";
-        note = `${businessQuery} was not returned by the public map directory, so LiquidityLens added it as a manual lead and kept broader nearby directory results underneath. Private inventory is available only after a business connects to LiquidityLens.`;
-      }
-    }
+    businesses = sourceBackedBusinesses(businesses, businessQuery);
 
     const limitedBroadSearch = effectiveRadiusMiles < radiusMiles;
     res.json({
@@ -4252,11 +4196,11 @@ app.get("/api/marketplace/nearby", authUser, asyncRoute(async (req, res) => {
       businesses,
       source,
       note: limitedBroadSearch && source === "OpenStreetMap"
-        ? `Showing public listings within ${effectiveRadiusMiles} miles for this broad search. Pick a category or enter a more specific city/state to search farther. Private inventory is available only after a business connects to LiquidityLens.`
+        ? `Showing public listings within ${effectiveRadiusMiles} miles for this broad search. Pick a category or enter a more specific city/state to search farther. Private inventory is available only after a business connects to LiquidityLink.`
         : note,
     });
   } catch (err) {
-    console.error("Marketplace lookup failed:", err);
+    console.error("Marketplace lookup failed.", {code:err.code||err.name});
     const fallbackBusinesses = await searchNearbyNominatimBusinesses({
       location,
       origin,
@@ -4273,23 +4217,13 @@ app.get("/api/marketplace/nearby", authUser, asyncRoute(async (req, res) => {
         radiusMiles,
         effectiveRadiusMiles: radiusMiles,
         category: selectedCategory,
-        count: fallbackBusinesses.length,
-        businesses: fallbackBusinesses.slice(0, 24),
+        count: sourceBackedBusinesses(fallbackBusinesses, businessQuery).length,
+        businesses: sourceBackedBusinesses(fallbackBusinesses, businessQuery).slice(0, 24),
         source: "OpenStreetMap Search",
-        note: "The live map index was temporarily unavailable, so LiquidityLens used public directory search results. Private inventory is available only after a business connects to LiquidityLens.",
+        note: "The live map index was temporarily unavailable, so LiquidityLink used public directory search results. Private inventory is available only after a business connects to LiquidityLink.",
       });
     }
-    const demoBusinesses = syntheticMarketplaceBusinesses({ location, origin, radiusMiles, category: selectedCategory });
-    return res.json({
-      origin,
-      radiusMiles,
-      effectiveRadiusMiles: radiusMiles,
-      category: selectedCategory,
-      count: demoBusinesses.length,
-      businesses: demoBusinesses,
-      source: "Demo directory fallback",
-      note: "The live public directory is slow or unavailable, so LiquidityLens is showing demo nearby businesses for planning. Private inventory is available only after a business connects to LiquidityLens.",
-    });
+    return error(res, 503, "The public directory is temporarily unavailable. Please try again later. No sample businesses have been substituted.", "PUBLIC_DIRECTORY_UNAVAILABLE");
   }
 }));
 
@@ -4964,39 +4898,45 @@ for (const provider of Object.keys(oauthProviders)) {
 
 function metaForPath(pathname) {
   const pages = {
-    "/": ["LiquidityLens | Retail Inventory Forecasting Software", "LiquidityLens helps retailers forecast demand, identify stockout and excess inventory risk, and plan replenishment and store transfers. Explore a focused pilot."],
-    "/platform": ["Retail Inventory Intelligence Platform | LiquidityLens", "Explore LiquidityLens inventory forecasting, stockout risk signals, replenishment decisions, and reporting for retail operations teams."],
-    "/features": ["Features | LiquidityLens", "Forecast accuracy, replenishment signals, risk scoring, marketplace matching, and reporting for modern retail teams."],
-    "/solutions": ["Solutions | LiquidityLens", "Inventory planning workflows for supply chain, operations, finance, and executive teams."],
-    "/dashboard": ["LiquidityLens Dashboard", "Inventory risk score, revenue exposure, and SKU recommendations for retail operators."],
-    "/connect": ["Connect Store | LiquidityLens", "Connect POS, ERP, or CSV inventory data to start forecasting."],
-    "/forecasts": ["Forecasts | LiquidityLens", "Demand forecasts with confidence bands and model comparison."],
-    "/inventory": ["Inventory | LiquidityLens", "SKU-level buy, sell, hold, and transfer recommendations."],
-    "/analytics": ["Advanced Analytics | LiquidityLens", "Track GMROI, service levels, reorder points, safety stock, ABC classes, and SKU diagnostics from connected sales and inventory data."],
-    "/marketplace": ["Marketplace | LiquidityLens", "Find nearby retailers with matching inventory excess or shortage signals."],
-    "/community": ["Community | LiquidityLens", "Coordinate markdowns, delivery routes, and bulk buys with retail peers."],
-    "/pricing": ["Pricing | LiquidityLens", "Compare LiquidityLens monthly subscriptions and benefits for retail inventory planning."],
-    "/resources": ["Retail Inventory Planning Guides & Pilot Checklist | LiquidityLens", "Explore retail inventory forecasting and stockout guides, a practical pilot playbook, and a sales and stock data preparation checklist."],
-    "/blog": ["Blog | LiquidityLens", "Inventory intelligence essays, forecasting methods, and retail operations analysis."],
-    "/docs": ["Sales CSV Format & Shopify Setup | LiquidityLens Documentation", "Prepare sales CSV fields, review Shopify read permissions and sync status, and understand location-level planning outputs and forecast limitations in LiquidityLens."],
-    "/security": ["Security | LiquidityLens", "Enterprise security, privacy, and data governance for retail inventory systems."],
-    "/integrations": ["Shopify & POS Inventory Data Integrations | LiquidityLens", "Connect Shopify orders, products and location inventory to LiquidityLens. Review read-only access, manual sync, data limits, and a checklist for your first forecast."],
-    "/about": ["About | LiquidityLens", "LiquidityLens helps retailers prevent stockouts, reduce excess inventory, and improve working capital."],
-    "/contact": ["Contact | LiquidityLens", "Talk to LiquidityLens about inventory intelligence, pilots, and enterprise deployments."],
-    "/book-demo": ["Book Demo | LiquidityLens", "Book a LiquidityLens demo for your retail planning, operations, or finance team."],
-    "/inventory-forecasting-software": ["Inventory Forecasting Software for Retailers | LiquidityLens", "Review retail inventory forecasting by SKU and location. Explore required data, an eight-week planning workflow, a reorder-point example, and pilot limitations."],
-    "/stockout-prevention": ["Stockout Prevention Software for Retailers | LiquidityLens", "Prevent retail stockouts with SKU-level risk scoring, demand forecasting, lost-sales exposure, and transfer or replenishment recommendations."],
-    "/retail-demand-forecasting": ["Retail Demand Forecasting Software | LiquidityLens", "Use retail demand forecasting to plan inventory, understand confidence, and coordinate replenishment decisions across products and locations."],
-    "/inventory-optimization": ["Inventory Optimization Software for Retailers | LiquidityLens", "Optimize retail inventory by reducing stockouts, excess inventory, carrying cost, and working-capital exposure with SKU-level recommendations."],
-    "/retail-inventory-analytics": ["Retail Inventory Analytics Platform | LiquidityLens", "Track inventory risk, demand forecasts, service level, excess cost, and executive inventory reports in one retail analytics platform."],
-    "/reports": ["Reports | LiquidityLens", "Executive inventory health reports for finance and operations teams."],
-    "/profile": ["Profile | LiquidityLens", "Manage your LiquidityLens account profile, password, and active session."],
-    "/login": ["Sign In | LiquidityLens", "Secure access to LiquidityLens inventory intelligence."],
+    "/privacy": ["Privacy Policy | LiquidityLink", "How Texas-based LiquidityLink handles account, enquiry and retail planning information for U.S. businesses."],
+    "/cookies": ["Cookie Policy | LiquidityLink", "Sign-in cookies, browser preferences and storage used by LiquidityLink."],
+    "/terms": ["Terms and Conditions | LiquidityLink", "Authorized use, planning estimates and subscription discussions for LiquidityLink."],
+    "/refunds": ["Refund and Cancellation Policy | LiquidityLink", "Payment, cancellation and refund terms are discussed before a LiquidityLink subscription is agreed."],
+    "/accessibility": ["Accessibility | LiquidityLink", "LiquidityLink accessibility features, known limitations and how to report a barrier."],
+    "/": ["LiquidityLink | Retail Inventory Forecasting Software", "LiquidityLink helps retailers forecast demand, identify stockout and excess inventory risk, and plan replenishment and store transfers. Explore a focused pilot."],
+    "/platform": ["Retail Inventory Intelligence Platform | LiquidityLink", "Explore LiquidityLink inventory forecasting, stockout risk signals, replenishment decisions, and reporting for retail operations teams."],
+    "/features": ["Features | LiquidityLink", "Forecast accuracy, replenishment signals, risk scoring, marketplace matching, and reporting for modern retail teams."],
+    "/solutions": ["Solutions | LiquidityLink", "Inventory planning workflows for supply chain, operations, finance, and executive teams."],
+    "/dashboard": ["LiquidityLink Dashboard", "Inventory risk score, revenue exposure, and SKU recommendations for retail operators."],
+    "/connect": ["Connect Store | LiquidityLink", "Connect POS, ERP, or CSV inventory data to start forecasting."],
+    "/forecasts": ["Forecasts | LiquidityLink", "Demand forecasts with confidence bands and model comparison."],
+    "/inventory": ["Inventory | LiquidityLink", "SKU-level buy, sell, hold, and transfer recommendations."],
+    "/analytics": ["Advanced Analytics | LiquidityLink", "Track GMROI, service levels, reorder points, safety stock, ABC classes, and SKU diagnostics from connected sales and inventory data."],
+    "/marketplace": ["Marketplace | LiquidityLink", "Find nearby retailers with matching inventory excess or shortage signals."],
+    "/community": ["Community | LiquidityLink", "Coordinate markdowns, delivery routes, and bulk buys with retail peers."],
+    "/pricing": ["Pricing | LiquidityLink", "Compare LiquidityLink monthly subscriptions and benefits for retail inventory planning."],
+    "/resources": ["Retail Inventory Planning Guides & Pilot Checklist | LiquidityLink", "Explore retail inventory forecasting and stockout guides, a practical pilot playbook, and a sales and stock data preparation checklist."],
+    "/blog": ["Blog | LiquidityLink", "Inventory intelligence essays, forecasting methods, and retail operations analysis."],
+    "/docs": ["Sales CSV Format & Shopify Setup | LiquidityLink Documentation", "Prepare sales CSV fields, review Shopify read permissions and sync status, and understand location-level planning outputs and forecast limitations in LiquidityLink."],
+    "/security": ["Security | LiquidityLink", "Enterprise security, privacy, and data governance for retail inventory systems."],
+    "/integrations": ["Shopify & POS Inventory Data Integrations | LiquidityLink", "Connect Shopify orders, products and location inventory to LiquidityLink. Review read-only access, manual sync, data limits, and a checklist for your first forecast."],
+    "/about": ["About | LiquidityLink", "LiquidityLink helps retailers prevent stockouts, reduce excess inventory, and improve working capital."],
+    "/contact": ["Contact | LiquidityLink", "Talk to LiquidityLink about inventory intelligence, pilots, and enterprise deployments."],
+    "/book-demo": ["Book Demo | LiquidityLink", "Book a LiquidityLink demo for your retail planning, operations, or finance team."],
+    "/inventory-forecasting-software": ["Inventory Forecasting Software for Retailers | LiquidityLink", "Review retail inventory forecasting by SKU and location. Explore required data, an eight-week planning workflow, a reorder-point example, and pilot limitations."],
+    "/stockout-prevention": ["Stockout Prevention Software for Retailers | LiquidityLink", "Prevent retail stockouts with SKU-level risk scoring, demand forecasting, lost-sales exposure, and transfer or replenishment recommendations."],
+    "/retail-demand-forecasting": ["Retail Demand Forecasting Software | LiquidityLink", "Use retail demand forecasting to plan inventory, understand confidence, and coordinate replenishment decisions across products and locations."],
+    "/inventory-optimization": ["Inventory Optimization Software for Retailers | LiquidityLink", "Optimize retail inventory by reducing stockouts, excess inventory, carrying cost, and working-capital exposure with SKU-level recommendations."],
+    "/retail-inventory-analytics": ["Retail Inventory Analytics Platform | LiquidityLink", "Track inventory risk, demand forecasts, service level, excess cost, and executive inventory reports in one retail analytics platform."],
+    "/reports": ["Reports | LiquidityLink", "Executive inventory health reports for finance and operations teams."],
+    "/profile": ["Profile | LiquidityLink", "Manage your LiquidityLink account profile, password, and active session."],
+    "/login": ["Sign In | LiquidityLink", "Secure access to LiquidityLink inventory intelligence."],
   };
   return pages[pathname] || pages["/"];
 }
 
 const publicSeoPaths = [
+  "/privacy", "/cookies", "/terms", "/refunds", "/accessibility",
   "/",
   "/platform",
   "/features",
@@ -5042,28 +4982,28 @@ const seoFaqs = {
   "/inventory-forecasting-software": [
     ["What data does inventory forecasting software need?", "Start with dated sales quantities, consistent SKU and location identifiers, and current available inventory. Unit costs and realistic lead times improve the context for margin and replenishment decisions. Inventory without sales history is not enough to establish demand."],
     ["Can I use Shopify data or a CSV for a pilot?", "Yes. Review the integrations guide for Shopify's read-only access and manual sync limits, or begin with prepared CSV records. Verify both inventory and sales imports before interpreting the forecast."],
-    ["Does LiquidityLens automatically place purchase orders?", "No. Recommendations support an operator's review; they are not automatically executed purchases or confirmed transfers. Check supplier timing and stock availability before acting."],
+    ["Does LiquidityLink automatically place purchase orders?", "No. Recommendations support an operator's review; they are not automatically executed purchases or confirmed transfers. Check supplier timing and stock availability before acting."],
     ["How should I evaluate forecast accuracy?", "Save predictions before the period occurs, then compare them with actual results and a simple recent-sales baseline over matching periods. Review errors by SKU and location, and account for stockouts and limited history. No accuracy percentage or savings outcome is guaranteed."],
-    ["How is this different from an inventory spreadsheet?", "A spreadsheet can be a useful baseline. LiquidityLens brings imported sales, current inventory, forecast indicators, and ranked inventory actions into one review workflow so teams can investigate exceptions together."],
+    ["How is this different from an inventory spreadsheet?", "A spreadsheet can be a useful baseline. LiquidityLink brings imported sales, current inventory, forecast indicators, and ranked inventory actions into one review workflow so teams can investigate exceptions together."],
   ],
   "/stockout-prevention": [
-    ["How does LiquidityLens help prevent stockouts?", "It combines observed demand, current inventory, forecast range, and operational context to rank products likely to run short."],
+    ["How does LiquidityLink help prevent stockouts?", "It combines observed demand, current inventory, forecast range, and operational context to rank products likely to run short."],
     ["Can it support multi-location retailers?", "Yes. The product is designed around SKU and location-level planning so teams can compare where stock is needed and where excess may exist."],
     ["What data is needed to start?", "A pilot can begin with sales history and current inventory from CSV, Shopify, Clover, or another connected system."],
   ],
   "/retail-demand-forecasting": [
     ["Who uses retail demand forecasting?", "Inventory planners, supply chain managers, operations leaders, and finance teams use it to plan buys, transfers, and markdowns."],
     ["Why does forecast confidence matter?", "Confidence bands show when history is thin or volatile, helping teams avoid overreacting to weak signals."],
-    ["Can LiquidityLens forecast from Shopify data?", "Yes. Shopify orders and product inventory can be used as a starting data source for a focused forecasting pilot."],
+    ["Can LiquidityLink forecast from Shopify data?", "Yes. Shopify orders and product inventory can be used as a starting data source for a focused forecasting pilot."],
   ],
   "/inventory-optimization": [
     ["What is inventory optimization?", "It is the process of matching inventory levels to expected demand while protecting margin, service level, and working capital."],
-    ["How does LiquidityLens reduce excess inventory?", "It identifies slow-moving or over-covered products and recommends markdown, hold, or transfer actions based on operational context."],
+    ["How does LiquidityLink reduce excess inventory?", "It identifies slow-moving or over-covered products and recommends markdown, hold, or transfer actions based on operational context."],
     ["Is this only for enterprise retailers?", "No. The workflow can start with smaller retailers and scale into multi-store or enterprise networks."],
   ],
   "/retail-inventory-analytics": [
     ["What metrics should retail inventory analytics include?", "Useful analytics include demand forecast, current stock, stockout risk, overstock risk, revenue exposure, carrying cost, and service level."],
-    ["How is LiquidityLens different from BI?", "BI often reports what happened. LiquidityLens focuses on what inventory action should happen next."],
+    ["How is LiquidityLink different from BI?", "BI often reports what happened. LiquidityLink focuses on what inventory action should happen next."],
     ["Can analytics support procurement reviews?", "Yes. The product is built to explain inputs, model context, controls, and outcomes for operational and executive review."],
   ],
 };
@@ -5074,7 +5014,9 @@ function structuredDataForPath(pathname, title, description, canonical) {
     {
       "@type": "Organization",
       "@id": `${siteBaseUrl}/#organization`,
-      name: "LiquidityLens",
+      name: "LiquidityLink",
+      address: {"@type":"PostalAddress",addressRegion:"TX",addressCountry:"US"},
+      areaServed:"US",
       url: siteBaseUrl,
       logo: `${siteBaseUrl}/assets/liquiditylink-logo.png`,
       sameAs: [
@@ -5085,14 +5027,14 @@ function structuredDataForPath(pathname, title, description, canonical) {
     {
       "@type": "WebSite",
       "@id": `${siteBaseUrl}/#website`,
-      name: "LiquidityLens",
+      name: "LiquidityLink",
       url: siteBaseUrl,
       publisher: { "@id": `${siteBaseUrl}/#organization` },
     },
     {
       "@type": "SoftwareApplication",
       "@id": `${siteBaseUrl}/#software`,
-      name: "LiquidityLens",
+      name: "LiquidityLink",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       url: siteBaseUrl,
@@ -5135,6 +5077,7 @@ function renderShell(req) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('ll_theme')==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}</script>
+    <script>window.LIQUIDITY_MAP_TILE_URL=${JSON.stringify(process.env.MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png').replace(/</g,'\\u003c')};</script>
     <title>${htmlAttr(title)}</title>
     <meta name="description" content="${htmlAttr(description)}" />
     <meta property="og:title" content="${htmlAttr(title)}" />
@@ -5147,17 +5090,17 @@ function renderShell(req) {
     <meta name="google-site-verification" content="hACdu8dNNbQ3uvcgqv4Hux00TU1oxYM8nw8RiBgEoj0" />
     <link rel="canonical" href="${htmlAttr(canonical)}" />
     <link rel="icon" href="/assets/liquiditylink-logo.png" />
-    <link rel="stylesheet" href="/styles.css?v=51" />
-    <link rel="stylesheet" href="/marketing.css?v=51" />
-    <link rel="stylesheet" href="/workspace.css?v=51" />
-    <link rel="stylesheet" href="/design-system.css?v=51" />
+    <link rel="stylesheet" href="/styles.css?v=52" />
+    <link rel="stylesheet" href="/marketing.css?v=52" />
+    <link rel="stylesheet" href="/workspace.css?v=52" />
+    <link rel="stylesheet" href="/design-system.css?v=52" />
     ${structuredData}
   </head>
   <body>
     <div id="toastRoot" class="toast-container" aria-live="polite"></div>
     <div id="modalRoot"></div>
     <div id="app"><main class="ssr-fallback"><h1>${htmlAttr(title.split(" | ")[0])}</h1><p>${htmlAttr(description)}</p><ul><li>SKU-level demand forecasts</li><li>Stockout and overstock risk signals</li><li>Transfer marketplace and executive reports</li></ul></main></div>
-    <script src="/app.js?v=51"></script>
+    <script src="/app.js?v=52"></script>
   </body>
 </html>`;
 }
@@ -5218,7 +5161,7 @@ app.get("*", asyncRoute(async (req, res) => {
     const user = result.rows[0];
     if (!user) return res.redirect(302, signIn);
     if (!user.email_verified || normalizeEmail(user.email) !== demoRequestOwnerEmail) {
-      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=51"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
+      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=52"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
     }
   }
   if (publicSeoPaths.includes(req.path) && req.query.edit !== "1") {
@@ -5244,6 +5187,6 @@ ensureSchema()
   .catch(err => console.error("Database schema setup failed:", err))
   .finally(() => {
     app.listen(port, () => {
-      console.log(`LiquidityLens running at ${appBaseUrl}`);
+      console.log(`LiquidityLink running at ${appBaseUrl}`);
     });
   });

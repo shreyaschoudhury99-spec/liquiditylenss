@@ -90,3 +90,21 @@ A connection badge is not proof of a current import. Open **Connect Store**, cho
 Current limits: manual sync; at most the first 250 products and 250 orders, without cursor pagination; standard Shopify order access normally covers the latest 60 days. Existing stored sales history is retained when a later sync sees a smaller recent-order window. Larger catalogs/history and new public app distribution need a separate GraphQL/pagination implementation and validation. A successful sync to the owner's store does not establish App Store approval or compatibility with every retailer.
 
 Run token migration, refresh, failure, and credential handling tests with `npm run test:shopify`. No real store credentials are used in these tests.
+
+## Contact inbox and policies
+
+The marketing Contact and Book Demo pages share a three-choice enquiry flow, then collect the visitor's chosen email or U.S. phone contact plus explicit reply consent. The existing `/api/demo-request` rewrite is retained. Submissions are stored in `demo_requests` with `contact_method`, `contact_value`, `inquiry_answers` and consent metadata. `ensureSchema` adds these columns without deleting existing leads. Phone enquiries intentionally leave the legacy email field empty; no email address is invented.
+
+The verified owner configured by `DEMO_REQUEST_OWNER_EMAIL` can open **Admin → Contact inbox**, page through responses and export the displayed page to CSV. Other authenticated users receive 403; unauthenticated users receive 401. Notification emails are optional, and a mail failure does not remove the stored enquiry. The endpoint never automatically calls/texts a phone contact or subscribes anyone to marketing.
+
+Published policies: `/privacy`, `/cookies`, `/terms`, `/refunds`, `/accessibility`. Business: LiquidityLink, Texas, United States; U.S. businesses. Subscription payment, renewal, cancellation and refund terms are discussed and confirmed in writing before commitment/payment. Displayed monthly USD prices are Starter $19.99, Growth $49.99 and Professional $99.99.
+
+## Public marketplace map
+
+Leaflet 1.9.4 is vendored under `assets/vendor/leaflet` with its BSD-2-Clause license. Public searches use OSM source records and actual coordinates, with OpenStreetMap attribution. Sample transfers are a separately labeled mode. Lookup failures never generate public businesses or manual "matches". Store inventory is not inferred from public listings. Contact links are taken from source data; missing details remain unknown. Local notes stay in the current tab and are never sent to another business.
+
+This is a deliberate choice for a moderate-traffic retail application, not a generic geocoding service. Nominatim's policy requires at most one request/second across the app, caching and no autocomplete/bulk lookups: https://operations.osmfoundation.org/policies/nominatim/. Provider results are cached for ten minutes and outbound Nominatim requests are spaced at least 1.1 seconds apart. This in-process limit assumes the present single app instance; use a shared limiter or a suitable provider before scaling instances. User-initiated searches only. Services are best-effort and may be unavailable.
+
+`NOMINATIM_BASE_URL` can point to a Nominatim-compatible provider. `MAP_TILE_URL` sets the public, OSM-compatible tile template sent to the browser (do not place a server-only secret in it). Default tiles: `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. Honor the tile service policy, including attribution, normal browser caching, accurate Referer and no bulk/prefetch/offline tile feature: https://operations.osmfoundation.org/policies/tiles/. Changing providers or adding tracking requires a privacy/cookie review.
+
+The first signed-in workspace entry asks for a starting preference and stores it locally per account. It never changes server authorization or workspace roles. Profile account settings can reopen the chooser.

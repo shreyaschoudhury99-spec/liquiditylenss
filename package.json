@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "check": "node --check server.js && node --check app.js && node --check integrations/shopify-tokens.mjs && node --check integrations/website-design.mjs && node --check integrations/privacy-controls.mjs",
+    "check": "node --check server.js && node --check app.js && node --check integrations/shopify-tokens.mjs && node --check integrations/website-design.mjs && node --check integrations/privacy-controls.mjs && node --check integrations/public-directory.mjs",
     "check:auth": "node scripts/check-auth-setup.mjs",
     "build:public": "node scripts/build-public-site.mjs",
     "test:shopify": "node --test test/shopify-tokens.test.mjs"
