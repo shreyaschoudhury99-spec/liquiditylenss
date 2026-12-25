@@ -13,6 +13,7 @@ import { createShopifyTokenManager, shopifyTokenFields, isShopifyLegacyTokenErro
 
 import { validateDemoRequest, validateGuidedInquiry, minimizePlanningRow, transactionalEmail, CONTACT_NOTICE_VERSION } from "./integrations/privacy-controls.mjs";
 import { sourceBackedBusinesses } from "./integrations/public-directory.mjs";
+import { directoryJson, createOverpassClient, nearbyShopQuery } from "./integrations/directory-client.mjs";
 import { websiteContentUpdates } from "./integrations/website-design.mjs";
 import { integrationReturnDestination } from "./integrations/app-routing.mjs";
 
@@ -1914,47 +1915,18 @@ async function fetchExternalJson(url, options = {}, timeoutMs = 12000) {
     nextNominatimRequestAt = start + 1100;
     if (start > Date.now()) await new Promise(resolve => setTimeout(resolve, start-Date.now()));
   }
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(url, { ...options, signal: controller.signal });
-    const data = await response.json().catch(() => null);
-    if (!response.ok) {
-      const err = new Error(data?.remark || data?.error || `Directory request failed with ${response.status}.`);
-      err.status = response.status;
-      throw err;
-    }
-    if (cacheKey) { if(directoryResponseCache.size>=200)directoryResponseCache.delete(directoryResponseCache.keys().next().value); directoryResponseCache.set(cacheKey,{data,expiresAt:Date.now()+10*60*1000}); }
-    return data;
-  } finally {
-    clearTimeout(timer);
+  const data = await directoryJson(url, options, timeoutMs);
+  if (cacheKey) {
+    if (directoryResponseCache.size >= 200) directoryResponseCache.delete(directoryResponseCache.keys().next().value);
+    directoryResponseCache.set(cacheKey, { data, expiresAt: Date.now() + 10 * 60 * 1000 });
   }
+  return data;
 }
 
-async function fetchOverpassJson(query) {
-  const endpoints = [
-    "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
-  ];
-  let lastError;
-  for (const endpoint of endpoints) {
-    try {
-      return await fetchExternalJson(endpoint, {
-        method: "POST",
-        headers: {
-          "User-Agent": marketplaceUserAgent,
-          Accept: "application/json",
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({ data: query }).toString(),
-      }, 22000);
-    } catch (err) {
-      lastError = err;
-      console.warn(`Marketplace Overpass endpoint failed (${endpoint}):`, err.message);
-    }
-  }
-  throw lastError || new Error("Public directory lookup failed.");
-}
+const fetchOverpassJson = createOverpassClient({
+  endpoints: (process.env.OVERPASS_ENDPOINTS || "https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter").split(",").map(value => value.trim()).filter(Boolean),
+  userAgent: marketplaceUserAgent,
+});
 
 async function geocodeMarketplaceLocation(location) {
   const coordinateMatch = String(location || "").trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
@@ -1985,12 +1957,10 @@ async function geocodeMarketplaceLocation(location) {
   };
 }
 
-async function searchNearbyOsmShops({ lat, lon, radiusMiles, category }) {
-  const radiusMeters = Math.round(radiusMiles * 1609.344);
-  const shopFilter = overpassShopFilter(category);
-  const query = `[out:json][timeout:25];(node${shopFilter}(around:${radiusMeters},${lat},${lon});way${shopFilter}(around:${radiusMeters},${lat},${lon});relation${shopFilter}(around:${radiusMeters},${lat},${lon}););out center tags 80;`;
-  const data = await fetchOverpassJson(query);
-  return Array.isArray(data?.elements) ? data.elements : [];
+async function searchNearbyOsmShops({ lat, lon, radiusMiles, category, business = "" }) {
+  const shopFilter = category === "all" || category === "retail" ? '["shop"]' : overpassShopFilter(category);
+  const data = await fetchOverpassJson(nearbyShopQuery({ lat, lon, radiusMiles, shopFilter, business }));
+  return data.elements;
 }
 
 function marketplaceSearchTerms(category) {
@@ -2044,6 +2014,8 @@ function businessMatchesQuery(business, query) {
 
 
 async function searchNearbyNominatimBusinesses({ location, origin, radiusMiles, category, business = "" }) {
+  // Geocoding is not a category/POI directory. Only use a specific named-place search.
+  if (!String(business).trim()) return [];
   const url = new URL("/search", process.env.NOMINATIM_BASE_URL || "https://nominatim.openstreetmap.org");
   url.searchParams.set("format", "jsonv2");
   url.searchParams.set("addressdetails", "1");
@@ -4145,12 +4117,14 @@ app.get("/api/marketplace/nearby", authUser, marketplaceLimiter, asyncRoute(asyn
           lon: origin.lon,
           radiusMiles: candidateRadius,
           category: selectedCategory,
+          business: businessQuery,
         });
         effectiveRadiusMiles = candidateRadius;
         if (elements.length || candidateRadius === radiusPlan[radiusPlan.length - 1]) break;
       } catch (err) {
         lastLookupError = err;
-        if (candidateRadius === radiusPlan[radiusPlan.length - 1]) throw err;
+        // An upstream failure is not a reason to repeat a larger query.
+        throw err;
       }
     }
     if (!elements.length && lastLookupError) throw lastLookupError;
@@ -4230,7 +4204,8 @@ app.get("/api/marketplace/nearby", authUser, marketplaceLimiter, asyncRoute(asyn
         note: "The live map index was temporarily unavailable, so LiquidityLink used public directory search results. Private inventory is available only after a business connects to LiquidityLink.",
       });
     }
-    return error(res, 503, "The public directory is temporarily unavailable. Please try again later. No sample businesses have been substituted.", "PUBLIC_DIRECTORY_UNAVAILABLE");
+    res.set("Retry-After", "30");
+    return error(res, 503, "Business search is busy right now. Wait 30 seconds, then try again with a smaller radius.", "PUBLIC_DIRECTORY_UNAVAILABLE");
   }
 }));
 
