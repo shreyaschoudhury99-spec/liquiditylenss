@@ -41,7 +41,7 @@ for (const route of routes) {
   if (!rendered.includes('marketing-main')) throw new Error(`Public page did not render: ${route}`);
   let html = vm.runInContext('renderShell({ path: currentRoute })', context);
   html = html.replace(/<div id="app">[\s\S]*?<\/div>\s*<script src="\/app\.js\?v=\d+"><\/script>/,
-    () => `<div id="app">${rendered}</div>\n<script src="/public-config.js"></script>\n<script src="/app.js?v=46"></script>`);
+    () => `<div id="app">${rendered}</div>\n<script src="/public-config.js"></script>\n<script src="/app.js?v=47"></script>`);
   // Keep app access on its existing origin, and expose the owner editor there.
   html = html.replace(/href="\/(login|dashboard|connect|forecasts|inventory|analytics|marketplace|social|community|admin|reports|profile)(\?[^"]*)?"/g,
     (_match, routeName, query = '') => `href="${appOrigin}/${routeName}${query}"`);
@@ -52,7 +52,7 @@ for (const route of routes) {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, html);
 }
-for (const file of ['app.js', 'styles.css', 'marketing.css', 'workspace.css']) fs.copyFileSync(path.join(root, file), path.join(output, file));
+for (const file of ['app.js', 'styles.css', 'marketing.css', 'workspace.css', 'design-system.css']) fs.copyFileSync(path.join(root, file), path.join(output, file));
 fs.cpSync(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(output, 'public-config.js'), `window.LIQUIDITY_PUBLIC_SITE = ${JSON.stringify({ appOrigin })};\n`);
 fs.writeFileSync(path.join(output, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${publicOrigin}/sitemap.xml\n`);

@@ -4,6 +4,8 @@ let websiteCopyAvailable = false;
 let websiteCanEdit = false;
 let websiteEditMode = false;
 let websiteEditorToken = null;
+let websiteEditorView = "text";
+let websiteCloseInspector = null;
 const app = document.getElementById("app");
 const toastRoot = document.getElementById("toastRoot");
 const modalRoot = document.getElementById("modalRoot");
@@ -823,7 +825,8 @@ function rebrandBanner() { return ""; }
 function layout(content) {
   const unread = state.notifications.some(n => !n.read);
   const name = workspaceName();
-  const initials = workspaceInitials();
+  const user = state.authUser || {};
+  const initials = `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase() || workspaceInitials();
   const workspaces = state.enterprise.workspaces || [];
   const pendingCount = state.enterprise.pendingInvites?.length || 0;
   const groups = [
@@ -863,7 +866,7 @@ function layout(content) {
         <div class="notification-wrap"><button class="btn-icon" data-notifications type="button" aria-label="Notifications">${icon("bell")}${unread ? '<span class="unread-dot"></span>' : ""}</button>${state.notificationsOpen ? notificationsPanel() : ""}</div>
         <button class="btn-icon" data-theme type="button" aria-label="Switch to ${currentTheme() === "light" ? "dark" : "light"} theme">${icon(currentTheme() === "light" ? "moon" : "sun")}</button>
         <button class="btn-ghost workspace-export" data-download type="button" aria-label="Download report" ${state.reportBusy ? "disabled" : ""}>${state.reportBusy ? spinner("Exporting…") : `${icon("file-text")}<span class="download-label">Export report</span>`}</button>
-        <a class="avatar" href="/profile" data-route="/profile" aria-label="Profile: ${esc(name)}">${esc(initials)}</a>
+        <a class="avatar" href="/profile" data-route="/profile" aria-label="Profile: ${esc(`${user.firstName || ""} ${user.lastName || ""}`.trim() || name)}">${esc(initials)}</a>
       </div>
     </header>
     <main id="workspace-main" tabindex="-1" class="main ${state.syncing ? "syncing" : ""}">${content}</main>
@@ -921,7 +924,6 @@ function marketingLayout(content) {
             <a href="/pricing" data-route="/pricing">Pricing</a>
             <a href="/docs" data-route="/docs">Documentation</a>
             ${seoLandingPaths.map(path => `<a href="${path}" data-route="${path}">${esc(routes[path])}</a>`).join("")}
-            <a href="${publicWebsite ? attr(publicWebsite.appOrigin) : ""}/?edit=1">Website editor</a>
           </div>
         </details>
       </nav>
@@ -1477,7 +1479,7 @@ function businessCollaboration() {
       <p class="eyebrow">Built with retailers</p>
       <h2 id="business-collaboration-title">It starts on the shop floor.</h2>
       <p>We work with local retailers to understand their stock challenges and build a pilot around the decisions they make every day.</p>
-      <a class="text-link" href="/about" data-route="/about">Meet LiquidityLens <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href="/about" data-route="/about">Meet LiquidityLens </a>
     </div>
   </section>`;
 }
@@ -1489,7 +1491,7 @@ function homePage() {
       <h1>Less guesswork.<br>Better stocked.</h1>
       <p>Know what to reorder, what to move, and what can wait. LiquidityLens turns sales and stock data into a clearer plan.</p>
       <div class="hero-actions">
-        <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo <span aria-hidden="true">↗</span></a>
+        <a class="btn-primary" href="/book-demo" data-route="/book-demo">Book a demo </a>
         <a class="text-link" href="/platform" data-route="/platform">Explore the product</a>
       </div>
       <p class="hero-data-note">Works with Shopify, Clover, and CSV exports.</p>
@@ -1502,7 +1504,7 @@ function homePage() {
   ${enterpriseFaq()}
   <section class="marketing-cta">
     <div><h2>Start with your store.</h2><p>Bring one inventory challenge. We’ll help scope a focused pilot.</p></div>
-    <a class="btn-primary" href="/book-demo" data-route="/book-demo">Let’s talk <span aria-hidden="true">↗</span></a>
+    <a class="btn-primary" href="/book-demo" data-route="/book-demo">Let’s talk </a>
   </section>`;
 }
 
@@ -1549,7 +1551,7 @@ function enterpriseFaq() {
 function platformPage() {
   return `${pageHero("The product", "Your stock. A clearer plan.", "Connect sales and inventory data, review what needs attention, and decide what to do next.", inventoryPreview(), "platform")}
   ${productOverview()}
-  ${marketingSection("Getting started", "From your data to a daily review.", "Start with one store or category.", `<ol class="minimal-steps"><li><h3>Connect</h3><p>Import from Shopify, Clover, or a CSV export.</p></li><li><h3>Review</h3><p>Check forecasts, stock cover, and the data behind each recommendation.</p></li><li><h3>Decide</h3><p>Prioritize reorders and transfers with your team.</p></li></ol><a class="text-link" href="/integrations" data-route="/integrations">View integrations <span aria-hidden="true">↗</span></a>`)}
+  ${marketingSection("Getting started", "From your data to a daily review.", "Start with one store or category.", `<ol class="minimal-steps"><li><h3>Connect</h3><p>Import from Shopify, Clover, or a CSV export.</p></li><li><h3>Review</h3><p>Check forecasts, stock cover, and the data behind each recommendation.</p></li><li><h3>Decide</h3><p>Prioritize reorders and transfers with your team.</p></li></ol><a class="text-link" href="/integrations" data-route="/integrations">View integrations </a>`)}
   ${enterpriseFaq()}`;
 }
 
@@ -1580,7 +1582,7 @@ function resourcesPage() {
     ["/retail-inventory-analytics", "Measuring progress", "Choose consistent metrics for your planning review."],
   ];
   return `${pageHero("Resources", "A little guidance for your next decision.", "Practical reading for retail teams planning their first inventory pilot.", "", "resources")}
-  <section class="guide-list" aria-label="Inventory planning guides">${guides.map(([path, title, copy]) => `<a href="${path}" data-route="${path}"><div><h2>${title}</h2><p>${copy}</p></div><span aria-hidden="true">↗</span></a>`).join("")}</section>
+  <section class="guide-list" aria-label="Inventory planning guides">${guides.map(([path, title, copy]) => `<a href="${path}" data-route="${path}"><div><h2>${title}</h2><p>${copy}</p></div></a>`).join("")}</section>
   <section class="compact-faq" aria-labelledby="pilot-notes-title"><div><p class="eyebrow">Pilot notes</p><h2 id="pilot-notes-title">Before connecting your data.</h2></div><div class="marketing-faq">
     <details id="pilot-playbook"><summary>How to scope a pilot</summary><p>Pick one store or category and one decision to improve. Record your current process and a baseline, check the imported data, then review recommendations with a planner. Compare results using the same definitions. Timing depends on your data and supplier cycles; extend the pilot if the sample is too small.</p></details>
     <details id="data-checklist"><summary>What to include in your data</summary><p>Prepare consistent SKUs, dates, sales quantities, and locations, plus a dated inventory snapshot. Flag returns, stockout periods, promotions, and missing records. Keep incoming orders separate from available stock, and note supplier lead times and order minimums. Confirm import fields in the <a href="/docs" data-route="/docs">documentation</a>.</p></details>
@@ -1844,9 +1846,10 @@ function marketplaceMockup() {
 }
 
 function skeletonPage(kind = "cards") {
-  if (kind === "table") return `<div class="card">${[100, 70, 85].map(w => `<div class="skeleton skel-line" style="width:${w}%"></div>`).join("")}</div>`;
-  if (kind === "chart") return `<div class="card"><div class="skeleton" style="height:280px"></div></div>`;
-  return `<div class="kpi-grid">${Array.from({ length: 4 }, () => `<div class="skeleton skel-card"></div>`).join("")}</div>`;
+  const body = kind === "table" ? `<div class="card">${[100, 70, 85].map(w => `<div class="skeleton skel-line" style="width:${w}%"></div>`).join("")}</div>`
+    : kind === "chart" ? `<div class="card"><div class="skeleton" style="height:280px"></div></div>`
+    : `<div class="kpi-grid">${Array.from({ length: 4 }, () => `<div class="skeleton skel-card"></div>`).join("")}</div>`;
+  return `<section class="workspace-loading" role="status" aria-live="polite" aria-busy="true"><p class="muted">Loading workspace…</p>${body}</section>`;
 }
 
 function dashboard() {
@@ -1874,7 +1877,7 @@ function dashboard() {
     <section class="kpi-grid" aria-label="Inventory summary">${cards.map((c, i) => kpiCard(c, i)).join("")}</section>
     <section class="grid-2 dashboard-planning">
       <article class="card"><div class="toolbar-spread"><h2 class="text-lg">Demand outlook</h2><span class="muted text-sm">Next 8 weeks</span></div><div class="chart">${lineChart(chartData, 640, 250)}</div><div class="legend"><span><i style="background:var(--accent)"></i>Ensemble</span><span><i style="background:var(--blue)"></i>XGBoost</span><span><i style="background:var(--text-muted)"></i>ARIMA</span></div><p class="chart-caption">Weekly unit forecast. The shaded band shows the confidence range.</p></article>
-      <article class="card"><div class="toolbar-spread"><h2 class="text-lg">Action queue</h2><a class="workspace-text-link" href="/inventory" data-route="/inventory">View inventory</a></div><div class="report-list">${products.slice(0, 5).map(s => `<div class="report-row"><span>${esc(s.product)}</span><span class="badge badge--${s.action}">${s.action}</span></div>`).join("")}</div></article>
+      <article class="card"><div class="toolbar-spread"><h2 class="text-lg">Action queue</h2><a class="workspace-text-link" href="/inventory" data-route="/inventory">View inventory</a></div><div class="report-list">${products.slice(0, 5).map(s => `<div class="report-row action-queue-row"><div><strong>${esc(s.product)}</strong><small>${esc([s.sku, s.location].filter(Boolean).join(" · "))}</small><small>${fmt(s.current)} on hand · ${s.recommendedQty != null ? `${fmt(s.recommendedQty)} recommended units · ` : ""}${s.rationale ? esc(s.rationale) : `${fmt(s.forecast)} projected demand`}</small></div><span class="badge badge--${s.action}">${s.action}</span></div>`).join("")}</div></article>
     </section>
     ${shopifyOperatingHub(products)}
   `, "", refresh);
@@ -1893,7 +1896,7 @@ function kpiCard([label, value, badge, trend, subtext, trendClass, accent, badge
   const tone = badgeTone || (index === 0 ? "high" : "warning");
   return `<article class="card kpi-card">
     <div class="kpi-top"><h2 class="kpi-label">${label}</h2>${badge ? `<span class="badge badge--${tone}">${badge}</span>` : ""}</div>
-    ${index === 0 ? `<div class="risk-layout">${riskGauge(value)}<span class="trend ${trendClass}">${trend}</span></div>` : `<div class="metric-value ${String(value).length > 14 ? "metric-value--text" : ""}">${value}</div><span class="trend ${trendClass}">${trend}</span>`}
+    ${index === 0 ? `<div class="risk-layout"><div class="risk-value">${value}<small>/ 100</small></div><span class="risk-ring" aria-hidden="true">${riskGauge(value)}</span><span class="trend ${trendClass}">${trend}</span></div>` : `<div class="metric-value ${String(value).length > 14 ? "metric-value--text" : ""}">${value}</div><span class="trend ${trendClass}">${trend}</span>`}
     <details class="metric-detail"><summary>About this metric</summary><p>${subtext}</p></details>
   </article>`;
 }
@@ -3153,7 +3156,13 @@ function render() {
   bind();
 }
 
+function syncWorkspaceNavigation() {
+  const sidebar = document.querySelector('.workspace-shell .sidebar');
+  if (sidebar) sidebar.inert = window.innerWidth <= 760 && !state.sidebarOpen;
+}
+
 function bind() {
+  syncWorkspaceNavigation();
   if (publicWebsite) {
     document.querySelectorAll('a[href]').forEach(link => {
       const url = new URL(link.getAttribute('href'), location.href);
@@ -3183,10 +3192,11 @@ function bind() {
   document.querySelectorAll("[data-auth-form]").forEach(el => el.addEventListener("submit", handleAuthSubmit));
   document.querySelector("[data-signout]")?.addEventListener("click", signOut);
   document.querySelector("[data-how]")?.addEventListener("click", openHow);
-  document.querySelector("[data-menu]")?.addEventListener("click", () => { state.sidebarOpen = true; render(); });
+  document.querySelector("[data-menu]")?.addEventListener("click", () => { state.sidebarOpen = true; render(); document.querySelector(".sidebar.open .nav-link.active")?.focus(); });
   document.querySelectorAll("[data-close-sidebar]").forEach(el => el.addEventListener("click", () => { state.sidebarOpen = false; render(); document.querySelector("[data-menu]")?.focus(); }));
   document.querySelector(".workspace-shell")?.addEventListener("keydown", event => {
     if (event.key !== "Escape" || !state.sidebarOpen) return;
+    event.preventDefault(); event.stopPropagation();
     state.sidebarOpen = false;
     render();
     document.querySelector("[data-menu]")?.focus();
@@ -3213,7 +3223,7 @@ function bind() {
       if (input && cursor !== null) input.setSelectionRange(cursor, cursor);
     }, 200);
   });
-  document.querySelector("[data-global-search]")?.addEventListener("keydown", e => { if (e.key === "Escape") { state.searchOpen = false; render(); } });
+  document.querySelector("[data-global-search]")?.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); state.searchOpen = false; render(); document.querySelector("[data-global-search]")?.focus(); } });
   document.querySelectorAll("[data-search-sku]").forEach(el => el.addEventListener("click", () => { state.highlightedSku = Number(el.dataset.searchSku); sessionStorage.setItem("ll_highlight_sku", state.highlightedSku); navigate("/inventory"); }));
   document.querySelector("[data-notifications]")?.addEventListener("click", () => { state.notificationsOpen = !state.notificationsOpen; render(); });
   document.querySelector("[data-mark-read]")?.addEventListener("click", () => { state.notifications = state.notifications.map(n => ({ ...n, read: true })); render(); });
@@ -3250,7 +3260,7 @@ function bind() {
   });
   document.getElementById("website-menu")?.addEventListener("keydown", event => {
     if (event.key !== "Escape" || !state.marketingMenuOpen) return;
-    event.preventDefault();
+    event.preventDefault(); event.stopPropagation();
     document.querySelector("[data-marketing-menu]")?.click();
     document.querySelector("[data-marketing-menu]")?.focus();
   });
@@ -3818,6 +3828,7 @@ async function handleAuthSubmit(e) {
       const next = state.mfaRedirectTo || sessionStorage.getItem("ll_redirect_after_login") || "/dashboard";
       clearMfaState();
       sessionStorage.removeItem("ll_redirect_after_login");
+      if (next.includes("?edit=1")) { location.assign(next); return; }
       replacePath(next);
       state.path = next in routes ? next : "/dashboard";
       render();
@@ -3840,6 +3851,7 @@ async function handleAuthSubmit(e) {
     await loadConnectionData();
     const next = sessionStorage.getItem("ll_redirect_after_login") || "/dashboard";
     sessionStorage.removeItem("ll_redirect_after_login");
+    if (next.includes("?edit=1")) { location.assign(next); return; }
     replacePath(next);
     state.path = next in routes ? next : "/dashboard";
     render();
@@ -4640,8 +4652,14 @@ async function disableMfa() {
 }
 
 function openHow() {
-  modalRoot.innerHTML = `<div class="modal-overlay" data-modal-close><article class="modal-card" role="dialog" aria-modal="true"><button class="btn-icon modal-close" data-modal-x aria-label="Close">${icon("x")}</button><h2 class="text-xl">How LiquidityLens works</h2><ol class="steps"><li><div><strong>Connect your store</strong><p>Link your POS or ERP system in under 2 minutes using OAuth or API keys.</p></div></li><li><div><strong>Import your data</strong><p>LiquidityLens pulls your sales history, current inventory levels, and product catalog.</p></div></li><li><div><strong>Get your forecast</strong><p>ARIMA and XGBoost models generate an 8-week demand forecast blended into one ensemble output.</p></div></li><li><div><strong>Act on recommendations</strong><p>Each SKU gets a clear action: buy, sell, hold, or transfer, with quantities and urgency.</p></div></li><li><div><strong>Track your savings</strong><p>See recovered revenue, avoided stockouts, and reduced markdowns in the executive report.</p></div></li></ol></article></div>`;
-  modalRoot.querySelector("[data-modal-close]").addEventListener("click", e => { if (e.target.dataset.modalClose !== undefined || e.target.closest("[data-modal-x]")) modalRoot.innerHTML = ""; });
+  modalRoot.innerHTML = `<div class="modal-overlay" data-modal-close><article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="how-dialog-title"><button class="btn-icon modal-close" data-modal-x aria-label="Close">${icon("x")}</button><h2 id="how-dialog-title" class="text-xl">How LiquidityLens works</h2><ol class="steps"><li><div><strong>Connect your store</strong><p>Link your POS or ERP system in under 2 minutes using OAuth or API keys.</p></div></li><li><div><strong>Import your data</strong><p>LiquidityLens pulls your sales history, current inventory levels, and product catalog.</p></div></li><li><div><strong>Get your forecast</strong><p>ARIMA and XGBoost models generate an 8-week demand forecast blended into one ensemble output.</p></div></li><li><div><strong>Act on recommendations</strong><p>Each SKU gets a clear action: buy, sell, hold, or transfer, with quantities and urgency.</p></div></li><li><div><strong>Track your savings</strong><p>See recovered revenue, avoided stockouts, and reduced markdowns in the executive report.</p></div></li></ol></article></div>`;
+  const close = () => { modalRoot.innerHTML = ""; document.querySelector('[data-how]')?.focus(); };
+  modalRoot.querySelector("[data-modal-close]").addEventListener("click", e => { if (e.target.dataset.modalClose !== undefined || e.target.closest("[data-modal-x]")) close(); });
+  modalRoot.querySelector('[data-modal-x]').focus();
+  modalRoot.querySelector('[role="dialog"]').addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); }
+    if (event.key === 'Tab') { event.preventDefault(); modalRoot.querySelector('[data-modal-x]').focus(); }
+  });
 }
 
 function downloadReport() {
@@ -4682,14 +4700,19 @@ function scrollHighlighted() {
 }
 
 function lineChart(data, w, h) {
-  const pad = { l: 52, r: 18, t: 18, b: 34 };
+  const pad = { l: 56, r: 20, t: 40, b: 40 };
   const cleanData = (data?.length ? data : forecastData).map(safeForecastPoint);
   const vals = cleanData.flatMap(d => [d.lower, d.upper, d.arima, d.xgboost, d.ensemble]).filter(Number.isFinite);
   const low = vals.length ? Math.min(...vals) : 0;
   const high = vals.length ? Math.max(...vals) : 1;
   const padding = Math.max(1, Math.round((high - low) * 0.18), Math.round(high * 0.08));
-  const min = Math.max(0, (Number.isFinite(low) ? low : 0) - padding);
-  const max = Math.max(min + 1, (Number.isFinite(high) ? high : 0) + padding);
+  const rawMin = Math.max(0, (Number.isFinite(low) ? low : 0) - padding);
+  const rawMax = Math.max(rawMin + 1, (Number.isFinite(high) ? high : 0) + padding);
+  const magnitude = 10 ** Math.floor(Math.log10((rawMax - rawMin) / 4));
+  const step = [1, 2, 5, 10].find(unit => unit * magnitude >= (rawMax - rawMin) / 4) * magnitude;
+  const min = Math.floor(rawMin / step) * step;
+  const max = Math.ceil(rawMax / step) * step;
+  const ticks = Array.from({length: Math.round((max - min) / step) + 1}, (_, i) => min + step * i);
   const x = i => pad.l + i * ((w - pad.l - pad.r) / Math.max(1, cleanData.length - 1));
   const y = v => h - pad.b - ((finiteNumber(v) - min) / Math.max(1, max - min)) * (h - pad.t - pad.b);
   const path = key => cleanData.map((d, i) => `${i ? "L" : "M"}${x(i)},${y(d[key])}`).join(" ");
@@ -4704,7 +4727,7 @@ function lineChart(data, w, h) {
     const tip = `<strong>${d.week} · ${label}</strong><span>Projected demand: ${fmt(d[key])} units</span><span>Confidence band: ${fmt(d.lower)}-${fmt(d.upper)} units (${variance}% width)</span><span>${note}</span>`;
     return `<g class="chart-point" tabindex="0" data-chart-tip="${attr(tip)}" aria-label="${attr(`${d.week} ${label}: ${fmt(d[key])} units`)}"><circle cx="${x(i)}" cy="${y(d[key])}" r="12" fill="var(--bg-base)" opacity="0.001"/><circle cx="${x(i)}" cy="${y(d[key])}" r="${key === "ensemble" ? 4.5 : 3.5}" fill="${color}"/></g>`;
   }).join("")).join("");
-  return `<svg viewBox="0 0 ${w} ${h}"><text x="${pad.l}" y="14" fill="var(--text-muted)">Projected units</text>${[0, 1, 2, 3].map(i => { const value = Math.round(max - ((max - min) * i) / 3); return `<line class="chart-grid" x1="${pad.l}" x2="${w - pad.r}" y1="${pad.t + i * 55}" y2="${pad.t + i * 55}"/><text x="8" y="${pad.t + i * 55 + 4}" fill="var(--text-muted)">${fmt(value)}</text>`; }).join("")}<path d="${area}" fill="var(--accent-dim)"/><path d="${path("arima")}" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="5 5"/><path d="${path("xgboost")}" fill="none" stroke="var(--blue)" stroke-width="1.5"/><path d="${path("ensemble")}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${cleanData.map((d, i) => `<line x1="${x(i)}" x2="${x(i)}" y1="${pad.t}" y2="${h - pad.b}" class="chart-hit-line"/>`).join("")}${points}${cleanData.map((d, i) => `<text x="${x(i)}" y="${h - 10}" text-anchor="middle">${d.week}</text>`).join("")}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}"><text x="${pad.l}" y="14" fill="var(--text-muted)">Projected units</text>${ticks.map(value => `<line class="chart-grid" x1="${pad.l}" x2="${w - pad.r}" y1="${y(value)}" y2="${y(value)}"/><text x="8" y="${y(value) + 4}" fill="var(--text-muted)">${fmtDecimal(value, step < 1 ? Math.max(0, -Math.floor(Math.log10(step))) : 0)}</text>`).join("")}<path class="confidence-band" d="${area}" fill="var(--accent-dim)" stroke="none"/><path d="${path("arima")}" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="5 5"/><path d="${path("xgboost")}" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="2 4"/><path d="${path("ensemble")}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${cleanData.map((d, i) => `<line x1="${x(i)}" x2="${x(i)}" y1="${pad.t}" y2="${h - pad.b}" class="chart-hit-line"/>`).join("")}${points}${cleanData.map((d, i) => `<text x="${x(i)}" y="${h - 10}" text-anchor="middle">${d.week}</text>`).join("")}</svg>`;
 }
 
 function areaChart(data = null) {
@@ -4796,7 +4819,14 @@ function hideChartTip(e) {
 }
 
 window.addEventListener("popstate", () => { state.path = location.pathname in routes ? location.pathname : "/"; render(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { modalRoot.innerHTML = ""; state.searchOpen = false; state.notificationsOpen = false; render(); } });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || e.target.closest("#website-text-dialog")) return;
+  e.preventDefault();
+  const focus = state.sidebarOpen ? '[data-menu]' : state.marketingMenuOpen ? '[data-marketing-menu]' : null;
+  modalRoot.innerHTML = ""; state.searchOpen = false; state.notificationsOpen = false;
+  state.sidebarOpen = false; state.marketingMenuOpen = false; render();
+  if (focus) document.querySelector(focus)?.focus();
+});
 document.addEventListener("click", e => {
   if (!e.target.closest(".topbar-search") && state.searchOpen) { state.searchOpen = false; render(); }
 });
@@ -4818,6 +4848,7 @@ async function loadWebsiteCopy() {
 
 function applyWebsiteCopy() {
   if (!publicRoutes.has(state.path)) return;
+  applyWebsiteDesign();
   const roots = document.querySelectorAll('.marketing-main, .marketing-footer');
   roots.forEach(root => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -4838,7 +4869,7 @@ function applyWebsiteCopy() {
       if (parent.closest('button') && !parent.closest('.traction-card')) return;
       const original = node.textContent.trim();
       const value = Object.hasOwn(websiteCopy, key) ? websiteCopy[key] : original;
-      if (websiteEditMode && websiteCanEdit) {
+      if (websiteEditMode && websiteCanEdit && websiteEditorView === "text") {
         const span = document.createElement('span');
         span.dataset.siteCopy = key;
         span.textContent = value;
@@ -4846,7 +4877,7 @@ function applyWebsiteCopy() {
         span.tabIndex = 0;
         span.setAttribute('role', 'button');
         span.setAttribute('aria-label', `Edit: ${value.slice(0, 80)}`);
-        const open = event => { event.preventDefault(); event.stopImmediatePropagation(); openWebsiteTextEditor(key, original, span.textContent); };
+        const open = event => { event.preventDefault(); event.stopImmediatePropagation(); openWebsiteTextEditor(key, original, span.textContent, span, parent.closest("h1,h2,h3,h4,p,dt,dd,th,td,a,figcaption") || parent); };
         span.addEventListener('click', open);
         span.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') open(event); });
         node.replaceWith(span);
@@ -4858,6 +4889,7 @@ function applyWebsiteCopy() {
 }
 
 async function bindWebsiteEditor() {
+  websiteCloseInspector?.();
   document.getElementById('website-editor-toolbar')?.remove();
   if (!state.accessToken) {
     websiteCanEdit = false;
@@ -4886,45 +4918,213 @@ async function bindWebsiteEditor() {
   button.disabled = !websiteCopyAvailable;
   button.addEventListener('click', () => { websiteEditMode = !websiteEditMode; render(); });
   const hint = document.createElement('span');
-  hint.textContent = !websiteCopyAvailable ? 'Content storage unavailable. Reload to try again.' : websiteEditMode ? 'Click outlined text or a statistic to edit. Saves are public.' : 'Owner controls';
-  bar.append(hint, button);
+  hint.textContent = !websiteCopyAvailable ? 'Content storage unavailable. Reload to try again.' : websiteEditMode ? 'Select an outlined item. Preview first, then save.' : 'Owner controls';
+  bar.append(hint);
+  if (websiteEditMode) {
+    const modes = document.createElement('div');
+    modes.className = 'website-editor-modes';
+    modes.setAttribute('role', 'group');
+    modes.setAttribute('aria-label', 'What to edit');
+    for (const [value, label] of [['text', 'Text & style'], ['layout', 'Sections & images']]) {
+      const mode = document.createElement('button');
+      mode.type = 'button'; mode.textContent = label;
+      mode.setAttribute('aria-pressed', String(websiteEditorView === value));
+      mode.addEventListener('click', () => { websiteEditorView = value; render(); });
+      modes.append(mode);
+    }
+    bar.append(modes);
+  }
+  bar.append(button);
   document.getElementById('website-editor-toolbar')?.remove();
   document.body.append(bar);
   applyWebsiteCopy();
 }
 
-function openWebsiteTextEditor(key, original, current) {
-  document.getElementById('website-text-dialog')?.remove();
+const websiteDesignBases = new WeakMap();
+
+function websiteDesignKey(element) {
+  if (element.dataset.websiteDesignKey) return element.dataset.websiteDesignKey;
+  const root = element.closest('.marketing-main, .marketing-footer');
+  if (!root || element === root) return null;
+  const path = [];
+  for (let current = element; current !== root; current = current.parentElement) {
+    path.unshift(Array.prototype.indexOf.call(current.parentElement.children, current));
+  }
+  return `${state.path}::design::${root.classList[0]}:${path.join('.')}`;
+}
+
+function styleWebsiteElement(element, design = {}) {
+  if (!websiteDesignBases.has(element)) websiteDesignBases.set(element, element.getAttribute('style'));
+  const original = websiteDesignBases.get(element);
+  if (original === null) element.removeAttribute('style'); else element.setAttribute('style', original);
+  const baseSize = parseFloat(getComputedStyle(element).fontSize);
+  if (typeof design.textScale === 'number') element.style.fontSize = `${baseSize * design.textScale / 100}px`;
+  if (design.weight) element.style.fontWeight = design.weight;
+  if (typeof design.lineHeight === 'number') element.style.lineHeight = String(design.lineHeight);
+  if (typeof design.letterSpacing === 'number') element.style.letterSpacing = `${design.letterSpacing}em`;
+  if (design.align) element.style.textAlign = design.align;
+  if (design.color) element.style.color = `var(--${({primary:'text-primary',secondary:'text-secondary',accent:'accent'})[design.color]})`;
+  if (typeof design.width === 'number') { element.style.width = `${design.width}%`; element.style.maxWidth = '100%'; }
+  for (const [key, css] of Object.entries({spaceBefore:'marginTop',spaceAfter:'marginBottom',paddingTop:'paddingTop',paddingBottom:'paddingBottom',paddingInline:'paddingInline',radius:'borderRadius'})) {
+    if (typeof design[key] === 'number') element.style[css] = `${design[key]}px`;
+  }
+  if (element.tagName === 'IMG') {
+    if (typeof design.imageHeight === 'number') { element.style.height = `${design.imageHeight}px`; element.style.maxHeight = 'none'; }
+    if (design.fit) element.style.objectFit = design.fit;
+  }
+}
+
+function applyWebsiteDesign() {
+  document.querySelectorAll('.marketing-main, .marketing-footer').forEach(root => {
+    if (!root.dataset.designMapped) {
+      root.querySelectorAll('*').forEach(element => {
+        if (element instanceof HTMLElement) element.dataset.websiteDesignKey = websiteDesignKey(element);
+      });
+      root.dataset.designMapped = 'true';
+    }
+    if (!root.dataset.designApplied) {
+      root.querySelectorAll('[data-website-design-key]').forEach(element => {
+        const design = websiteCopy[element.dataset.websiteDesignKey];
+        if (design && typeof design === 'object' && !Array.isArray(design)) styleWebsiteElement(element, design);
+      });
+      root.dataset.designApplied = 'true';
+    }
+    if (websiteEditMode && websiteCanEdit && websiteEditorView === 'layout') {
+      root.querySelectorAll('img, :scope > section, :scope > .feature-zigzag > article').forEach(element => {
+        if (element.classList.contains('website-layout-editable')) return;
+        element.classList.add('website-layout-editable');
+        element.tabIndex = 0;
+        element.setAttribute('role', 'button');
+        const label = element.tagName === 'IMG' ? `Image: ${element.alt || 'Website image'}` : `Section: ${element.querySelector('h1,h2,h3')?.textContent || 'Website section'}`;
+        element.setAttribute('aria-label', `Edit ${label.slice(0, 100)}`);
+        element.addEventListener('click', event => {
+          event.preventDefault(); event.stopImmediatePropagation();
+          const selected = event.target.closest('img.website-layout-editable') || element;
+          openWebsiteTextEditor(null, null, null, null, selected);
+        }, true);
+        element.addEventListener('keydown', event => {
+          if (event.target === element && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault(); event.stopPropagation(); openWebsiteTextEditor(null, null, null, null, element);
+          }
+        });
+      });
+    }
+  });
+}
+
+window.addEventListener('resize', () => {
+  syncWorkspaceNavigation();
+  if (websiteCloseInspector || !publicRoutes.has(state.path)) return;
+  document.querySelectorAll('.marketing-main, .marketing-footer').forEach(root => {
+    root.querySelectorAll('[data-website-design-key]').forEach(element => {
+      if (!websiteDesignBases.has(element)) return;
+      const original = websiteDesignBases.get(element);
+      if (original === null) element.removeAttribute('style'); else element.setAttribute('style', original);
+    });
+    delete root.dataset.designApplied;
+  });
+  applyWebsiteDesign();
+});
+
+function openWebsiteTextEditor(key, original, current, textNode, element) {
+  websiteCloseInspector?.();
+  const designKey = websiteDesignKey(element);
+  if (!designKey) return;
+  const saved = websiteCopy[designKey];
+  let draft = saved && typeof saved === 'object' ? {...saved} : {};
+  const previousStyle = element.getAttribute('style');
+  const computed = getComputedStyle(element);
+  const isImage = element.tagName === 'IMG';
   const dialog = document.createElement('dialog');
   dialog.id = 'website-text-dialog';
   dialog.setAttribute('aria-labelledby', 'website-text-title');
-  dialog.innerHTML = `<form class="form-stack"><h2 id="website-text-title">Edit website text</h2><p>Save publishes this text for everyone on this page.</p><label for="website-text-value">Text</label><textarea id="website-text-value" class="input" rows="6" maxlength="10000" required></textarea><p class="form-error" role="alert"></p><div class="website-editor-actions"><button type="button" class="btn-ghost" data-cancel>Cancel</button><button type="button" class="btn-ghost" data-restore>Restore original</button><button type="submit" class="btn-primary">Save changes</button></div></form>`;
+  const range = (name, label, min, max, step, value, unit) => `<label class="website-design-field" for="design-${name}"><span>${label}<output for="design-${name}" data-output="${name}">${value}${unit}</output></span><input id="design-${name}" type="range" data-design="${name}" min="${min}" max="${max}" step="${step}" value="${value}" data-unit="${unit}"></label>`;
+  const select = (name, label, options) => `<label class="website-design-field" for="design-${name}">${label}<select id="design-${name}" data-design="${name}"><option value="">Original</option>${options.map(([value, text]) => `<option value="${value}" ${draft[name] === value ? 'selected' : ''}>${text}</option>`).join('')}</select></label>`;
+  const px = name => Math.round(parseFloat(computed[name]) || 0);
+  dialog.innerHTML = `<form>
+    <div class="website-inspector-head"><h2 id="website-text-title">${key ? 'Text & style' : isImage ? 'Image size & spacing' : 'Section layout'}</h2><button class="website-inspector-close" type="button" data-cancel aria-label="Close editor">×</button></div>
+    <p class="website-inspector-note">Preview changes on the page. Save publishes them for everyone.</p>
+    ${key ? `<label class="website-design-field" for="website-text-value">Text<textarea id="website-text-value" rows="3" maxlength="10000" required></textarea></label>` : ''}
+    ${key ? `<fieldset><legend>Typography</legend>
+      ${range('textScale','Text size',50,200,5,draft.textScale ?? 100,'%')}
+      <p class="website-control-note">100% keeps the original responsive size.</p>
+      ${select('weight','Weight',[['400','Regular'],['500','Medium'],['600','Semibold']])}
+      ${range('lineHeight','Line spacing',1,2.5,.05,draft.lineHeight ?? Math.round((parseFloat(computed.lineHeight) / parseFloat(computed.fontSize) || 1.5) * 20) / 20,'×')}
+      ${range('letterSpacing','Letter spacing',-.05,.2,.01,draft.letterSpacing ?? Math.round((parseFloat(computed.letterSpacing) / parseFloat(computed.fontSize) || 0) * 100) / 100,'em')}
+      ${select('align','Alignment',[['start','Left'],['center','Center'],['end','Right']])}
+      ${select('color','Text color',[['primary','Main text'],['secondary','Muted text'],['accent','Blue']])}
+    </fieldset>` : ''}
+    <fieldset><legend>${isImage ? 'Image' : 'Size & spacing'}</legend>
+      ${range('width','Width',25,100,5,draft.width ?? 100,'%')}
+      ${isImage ? `${range('imageHeight','Image height',80,800,10,draft.imageHeight ?? Math.min(800,Math.max(80,Math.round(element.getBoundingClientRect().height))), 'px')}${select('fit','Image fit',[['cover','Fill & crop'],['contain','Show whole image']])}${range('radius','Corner rounding',0,32,1,draft.radius ?? px('borderTopLeftRadius'),'px')}` : ''}
+      ${range('spaceBefore','Space above',0,160,4,draft.spaceBefore ?? Math.min(160,px('marginTop')),'px')}
+      ${range('spaceAfter','Space below',0,160,4,draft.spaceAfter ?? Math.min(160,px('marginBottom')),'px')}
+      ${!key ? `${range('paddingTop','Inside top',0,160,4,draft.paddingTop ?? Math.min(160,px('paddingTop')),'px')}${range('paddingBottom','Inside bottom',0,160,4,draft.paddingBottom ?? Math.min(160,px('paddingBottom')),'px')}${range('paddingInline','Inside sides',0,80,4,draft.paddingInline ?? Math.min(80,px('paddingLeft')),'px')}` : ''}
+    </fieldset>
+    <p class="form-error" role="alert"></p>
+    <div class="website-editor-actions"><button type="button" data-reset>Reset style</button>${key ? '<button type="button" data-original>Restore original text</button>' : ''}<button type="button" data-cancel>Cancel</button><button type="submit" class="website-publish">Save changes</button></div>
+  </form>`;
   const field = dialog.querySelector('textarea');
-  field.value = current;
-  const close = () => { dialog.close(); dialog.remove(); };
-  dialog.querySelector('[data-cancel]').addEventListener('click', close);
-  dialog.addEventListener('cancel', event => { event.preventDefault(); event.stopPropagation(); close(); });
-  const save = async value => {
-    dialog.querySelectorAll('button').forEach(button => { button.disabled = true; });
+  if (field) { field.value = current; field.addEventListener('input', () => { textNode.textContent = field.value; }); }
+  const close = (restore = true) => {
+    if (restore) {
+      if (previousStyle === null) element.removeAttribute('style'); else element.setAttribute('style', previousStyle);
+      if (textNode) textNode.textContent = current;
+    }
+    element.classList.remove('website-selected');
+    dialog.close(); dialog.remove(); websiteCloseInspector = null;
+    if (textNode?.isConnected) textNode.focus({preventScroll:true});
+    else if (element.isConnected && element.classList.contains('website-layout-editable')) element.focus({preventScroll:true});
+  };
+  websiteCloseInspector = close;
+  dialog.querySelectorAll('[data-cancel]').forEach(button => button.addEventListener('click', () => close()));
+  dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); } });
+  dialog.querySelectorAll('[data-design]').forEach(control => control.addEventListener('input', () => {
+    const property = control.dataset.design;
+    if (control.value === '') delete draft[property];
+    else draft[property] = control.type === 'range' ? Number(control.value) : control.value;
+    const output = dialog.querySelector(`[data-output="${property}"]`);
+    if (output) output.textContent = `${control.value}${control.dataset.unit}`;
+    styleWebsiteElement(element, draft);
+  }));
+  dialog.querySelector('[data-reset]').addEventListener('click', () => {
+    draft = {}; styleWebsiteElement(element, draft);
+    const defaults = getComputedStyle(element);
+    const values = {textScale:100, width:100, lineHeight:Math.round((parseFloat(defaults.lineHeight)/parseFloat(defaults.fontSize)||1.5)*20)/20, letterSpacing:Math.round((parseFloat(defaults.letterSpacing)/parseFloat(defaults.fontSize)||0)*100)/100,
+      spaceBefore:parseFloat(defaults.marginTop)||0, spaceAfter:parseFloat(defaults.marginBottom)||0, paddingTop:parseFloat(defaults.paddingTop)||0, paddingBottom:parseFloat(defaults.paddingBottom)||0, paddingInline:parseFloat(defaults.paddingLeft)||0, imageHeight:element.getBoundingClientRect().height, radius:parseFloat(defaults.borderTopLeftRadius)||0};
+    dialog.querySelectorAll('[data-design]').forEach(control => {
+      control.value = control.type === 'range' ? values[control.dataset.design] : '';
+      const output = dialog.querySelector(`[data-output="${control.dataset.design}"]`);
+      if (output) output.textContent = `${control.value}${control.dataset.unit}`;
+    });
+    dialog.querySelector('[role="alert"]').textContent = 'Original style previewed. Save changes to publish the reset.';
+  });
+  dialog.querySelector('[data-original]')?.addEventListener('click', () => { field.value = original; textNode.textContent = original; });
+  dialog.querySelector('form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (field && !field.value.trim()) return;
+    const updates = [{key: designKey, value: Object.keys(draft).length ? draft : null}];
+    if (key) updates.push({key, value: field.value.trim() === original ? null : field.value.trim()});
+    dialog.querySelectorAll('button, input, select, textarea').forEach(control => { control.disabled = true; });
+    dialog.querySelector('[role="alert"]').textContent = 'Saving…';
     try {
-      const result = await apiPatch('/api/site-content', { key, value });
+      const result = await apiPatch('/api/site-content', {updates});
       websiteCopy = result.data.overrides;
-      close();
-      render();
-      showToast(value === null ? 'Original text restored for all visitors.' : 'Website updated for all visitors.', 'success');
+      close(false); render(); showToast('Website changes published.', 'success');
     } catch (err) {
       dialog.querySelector('[role="alert"]').textContent = err.message;
-      dialog.querySelectorAll('button').forEach(button => { button.disabled = false; });
+      dialog.querySelectorAll('button, input, select, textarea').forEach(control => { control.disabled = false; });
     }
-  };
-  dialog.querySelector('form').addEventListener('submit', event => { event.preventDefault(); if (field.value.trim()) save(field.value.trim()); });
-  dialog.querySelector('[data-restore]').addEventListener('click', () => save(null));
-  document.body.append(dialog);
-  dialog.showModal();
-  field.focus();
+  });
+  document.body.append(dialog); element.classList.add('website-selected'); dialog.show();
+  (field || dialog.querySelector('input')).focus({preventScroll:true});
 }
 
 async function bootAuth() {
+  if (publicWebsite && new URLSearchParams(location.search).get('edit') === '1') {
+    location.replace(new URL(location.pathname + location.search, publicWebsite.appOrigin).href);
+    return;
+  }
   if (publicWebsite) {
     const publicPath = location.pathname.replace(/\/+$/, "") || "/";
     if (!publicRoutes.has(publicPath)) {
@@ -4941,6 +5141,10 @@ async function bootAuth() {
   }
   await loadWebsiteCopy();
   const params = new URLSearchParams(location.search);
+  if (params.get('websiteEditor') === '1') {
+    const editorPath = params.get('editorPath') || '/';
+    if (publicRoutes.has(editorPath)) sessionStorage.setItem('ll_redirect_after_login', `${editorPath}?edit=1`);
+  }
   const oauthError = params.get("error");
   const integrationMessage = params.get("integrationMessage");
   const mfaChallenge = params.get("mfa");
@@ -4984,6 +5188,7 @@ async function bootAuth() {
   if (auth() && authRoutes.has(location.pathname)) {
     const next = sessionStorage.getItem("ll_redirect_after_login") || "/dashboard";
     sessionStorage.removeItem("ll_redirect_after_login");
+    if (next.includes("?edit=1")) { location.assign(next); return; }
     replacePath(next);
   }
   state.path = location.pathname in routes ? location.pathname : "/dashboard";

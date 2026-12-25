@@ -544,3 +544,55 @@ html[data-theme="dark"] .integration-identity img { filter: brightness(0) invert
 }
 
 .marketing-minimal .subscription-table :is(.plan-name,.plan-price,.plan-cadence,.plan-size) { white-space: nowrap; overflow-wrap: normal; }
+
+/* Owner inspector: blue ink, compact controls and a live page preview. */
+#website-editor-toolbar, #website-text-dialog {
+  --editor-bg: #ffffff; --editor-ink: #192c49; --editor-muted: #52637b;
+  --editor-line: #c8d5e9; --editor-blue: #255bc1; --editor-button-ink: #ffffff;
+  background: var(--editor-bg); color: var(--editor-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  border: 1px solid var(--editor-line); border-radius: 6px; box-shadow: 0 8px 32px #10203a20;
+}
+html[data-theme="dark"] :is(#website-editor-toolbar,#website-text-dialog) {
+  --editor-bg: #172232; --editor-ink: #ecf2fb; --editor-muted: #b2c2d9;
+  --editor-line: #506989; --editor-blue: #99bcff; --editor-button-ink: #10203a;
+}
+#website-editor-toolbar { padding: 10px 14px; gap: 16px; flex-wrap: wrap; justify-content: center; }
+#website-editor-toolbar > span { font-size: 12px; color: var(--editor-muted); }
+#website-editor-toolbar button, #website-text-dialog button {
+  min-height: 36px; padding: 8px 12px; border: 1px solid var(--editor-line);
+  border-radius: 4px; background: transparent; color: var(--editor-ink); font: 500 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer; box-shadow: none;
+}
+#website-editor-toolbar > button, #website-text-dialog .website-publish { background: var(--editor-blue); border-color: var(--editor-blue); color: var(--editor-button-ink); }
+.website-editor-modes { display: flex; gap: 4px; }
+#website-editor-toolbar .website-editor-modes [aria-pressed="true"] { background: var(--editor-blue); color: var(--editor-button-ink); border-color: var(--editor-blue); }
+#website-text-dialog {
+  position: fixed; inset: 92px 20px auto auto; z-index: 600; width: min(360px,calc(100vw - 32px));
+  max-height: calc(100dvh - 116px); margin: 0; padding: 20px; overflow-y: auto; overscroll-behavior: contain;
+}
+#website-text-dialog form { display: grid; gap: 18px; }
+.website-inspector-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+#website-text-dialog h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+#website-text-dialog .website-inspector-close { padding: 4px; min-width: 32px; min-height: 32px; font-size: 22px; border: 0; }
+#website-text-dialog p { margin: 0; color: var(--editor-muted); font-size: 12px; line-height: 1.6; }
+#website-text-dialog .website-control-note { margin: -6px 0 0; font-size: 11px; }
+#website-text-dialog fieldset { display: grid; gap: 18px; min-width: 0; margin: 0; padding: 18px 0 0; border: 0; border-top: 1px solid var(--editor-line); }
+#website-text-dialog legend { padding: 0 10px 0 0; color: var(--editor-ink); font-size: 12px; font-weight: 600; }
+.website-design-field { display: grid; gap: 8px; font-size: 12px; line-height: 1.5; }
+.website-design-field > span { display: flex; justify-content: space-between; gap: 20px; }
+.website-design-field output { color: var(--editor-muted); font-variant-numeric: tabular-nums; }
+#website-text-dialog textarea, #website-text-dialog select { width: 100%; border: 1px solid var(--editor-line); border-radius: 4px; padding: 9px; background: var(--editor-bg); color: var(--editor-ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+#website-text-dialog input[type="range"] { width: 100%; margin: 0; min-height: 28px; accent-color: var(--editor-blue); cursor: pointer; }
+#website-text-dialog .website-editor-actions { display: flex; justify-content: start; gap: 8px; padding-top: 8px; border-top: 1px solid var(--editor-line); }
+#website-text-dialog :is(button,input,select,textarea):focus-visible, #website-editor-toolbar button:focus-visible { outline: 2px solid var(--editor-blue); outline-offset: 3px; }
+.website-layout-editable { outline: 1px dashed #6699df; outline-offset: 5px; cursor: pointer; }
+.website-layout-editable:hover, .website-layout-editable:focus-visible, .website-selected { outline: 2px solid #6699df; outline-offset: 5px; }
+.website-selected { scroll-margin: 100px 400px 160px 20px; }
+@media (max-width: 600px) {
+  #website-editor-toolbar { width: calc(100vw - 24px); bottom: 10px; gap: 8px; }
+  #website-editor-toolbar > span { max-width: none; width: 100%; text-align: center; }
+  #website-editor-toolbar .website-editor-modes { flex: 1; }
+  #website-editor-toolbar .website-editor-modes button { flex: 1; }
+  #website-text-dialog { inset: auto 12px 12px; width: calc(100vw - 24px); max-height: 65dvh; padding: 18px; }
+}

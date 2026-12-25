@@ -1,0 +1,286 @@
+/* Shared LiquidityLens tokens. Marketing, authentication, workspace, and editor use one system. */
+:root {
+  --ll-page: #f4f7fc; --ll-surface: #ffffff; --ll-raised: #eaf0fb; --ll-selected: #dde8ff;
+  --ll-divider: rgba(20,40,80,.10); --ll-line-strong: #b4c2d9;
+  --ll-text: #111827; --ll-secondary: #56627a; --ll-accent: #2457d6; --ll-on-accent: #ffffff;
+  --ll-accent-hover: #1c48b7; --ll-green: #207047; --ll-green-dim: #e5f3eb;
+  --ll-amber: #865709; --ll-amber-dim: #faf0da; --ll-red: #b3363b; --ll-red-dim: #fbe9eb;
+  --ll-font: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  --ll-space-1: 8px; --ll-space-2: 16px; --ll-space-3: 24px; --ll-space-4: 32px; --ll-space-6: 48px; --ll-space-8: 64px;
+  --ll-type-caption: 13px; --ll-type-body: 15px; --ll-type-title: 17px; --ll-type-section: 22px; --ll-type-page: 32px; --ll-type-metric: 48px;
+  --ll-radius: 18px; --ll-input-radius: 10px; --ll-control-height: 44px; --ll-content-width: 1200px;
+}
+html[data-theme="dark"] {
+  --ll-page: #121722; --ll-surface: #1a2232; --ll-raised: #243049; --ll-selected: #2a3c63;
+  --ll-divider: rgba(160,188,251,.14); --ll-line-strong: #536783;
+  --ll-text: #f2f5fb; --ll-secondary: #a9b4c9; --ll-accent: #a0bcfb; --ll-on-accent: #121722;
+  --ll-accent-hover: #b5cbfc; --ll-green: #8fceb0; --ll-green-dim: #20362e;
+  --ll-amber: #e3bf80; --ll-amber-dim: #393122; --ll-red: #f1a3a7; --ll-red-dim: #3d2831;
+}
+:root, html[data-theme][data-surface="workspace"], html[data-theme] .marketing-site.marketing-minimal {
+  --bg-base: var(--ll-page); --bg-surface: var(--ll-surface); --bg-elevated: var(--ll-raised); --bg-subtle: var(--ll-raised);
+  --border-default: var(--ll-divider); --border-strong: var(--ll-line-strong); --border-accent: var(--ll-accent);
+  --text-primary: var(--ll-text); --text-secondary: var(--ll-secondary); --text-muted: var(--ll-secondary); --text-inverse: var(--ll-on-accent);
+  --accent: var(--ll-accent); --accent-hover: var(--ll-accent-hover); --accent-dim: var(--ll-selected);
+  --blue: var(--ll-accent); --blue-dim: var(--ll-selected);
+  --green: var(--ll-green); --green-dim: var(--ll-green-dim); --yellow: var(--ll-amber); --yellow-dim: var(--ll-amber-dim); --red: var(--ll-red); --red-dim: var(--ll-red-dim);
+  --font-body: var(--ll-font); --font-display: var(--ll-font); --font-mono: var(--ll-font);
+  --radius-sm: var(--ll-input-radius); --radius-md: var(--ll-radius); --radius-lg: var(--ll-radius);
+  --glass-panel: var(--ll-surface); --glass-panel-strong: var(--ll-surface); --glass-border: var(--ll-divider); --glass-highlight: transparent; --glass-shadow: none; --glass-blur: none;
+  --shadow-card: none; --shadow-soft: none; --shadow-glow: none; --shadow-float: 0 8px 24px #10203a12;
+}
+body { font-family: var(--ll-font); background: var(--ll-page); color: var(--ll-text); }
+:is(.marketing-minimal,.workspace-shell) :is(h1,h2,h3,h4,strong,b) { font-weight: 600; }
+:is(.marketing-minimal,.workspace-shell) :is(p,li) { max-inline-size: 70ch; }
+:is(.marketing-minimal,.workspace-shell) :is(.eyebrow,.kpi-label,.badge,.nav-group h2,th) { text-transform: none; letter-spacing: 0; }
+:is(.marketing-minimal,.workspace-shell) .eyebrow { font-size: 13px; font-weight: 500; line-height: 1.5; }
+:is(.marketing-minimal,.workspace-shell) :is(.mono,.metric-value,.plan-price,.traction-stat dd,.source-counts dd) { font-family: var(--ll-font); font-variant-numeric: tabular-nums; }
+:is(.marketing-minimal,.workspace-shell) :is(.btn-primary,.btn-ghost,.btn-secondary,.social-btn) { min-height: 44px; border-radius: 999px; padding: 10px 20px; font: 500 13px/1.5 var(--ll-font); box-shadow: none; transform: none; }
+:is(.marketing-minimal,.workspace-shell) .btn-primary { background: var(--ll-accent); border: 1px solid transparent; color: var(--ll-on-accent); }
+:is(.marketing-minimal,.workspace-shell) .btn-primary:hover { background: var(--ll-accent-hover); color: var(--ll-on-accent); box-shadow: none; transform: none; }
+.workspace-shell :is(.btn-ghost,.btn-secondary) { background: var(--ll-raised); border: 1px solid transparent; color: var(--ll-text); }
+:is(.marketing-minimal,.workspace-shell) .btn-icon { width: 44px; height: 44px; border-radius: 50%; box-shadow: none; }
+:is(.marketing-minimal,.workspace-shell) :is(.input,.select) { min-height: 44px; height: auto; border-radius: 10px; border: 1px solid var(--ll-line-strong); background: var(--ll-surface); color: var(--ll-text); font: 400 15px/1.5 var(--ll-font); box-shadow: none; }
+:is(.marketing-minimal,.workspace-shell) svg:not(.chart svg) { stroke-width: 1.75; }
+:is(.marketing-minimal,.workspace-shell) svg text { font-family: var(--ll-font); font-weight: 400; letter-spacing: 0; }
+:is(.marketing-minimal,.workspace-shell) .password-wrap { position: relative; }
+:is(.marketing-minimal,.workspace-shell) .password-toggle { position: absolute; top: 50%; right: 4px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; transform: translateY(-50%); }
+:is(.marketing-minimal,.workspace-shell) .password-toggle:hover { transform: translateY(-50%); }
+:is(.marketing-minimal,.workspace-shell) .password-toggle svg { display: block; width: 18px; height: 18px; }
+:is(.marketing-minimal,.workspace-shell) .password-wrap .input { padding-right: 48px; }
+:is(.marketing-minimal,.workspace-shell) :is(a,button,input,textarea,select,summary,[tabindex="0"]):focus-visible { outline: 2px solid var(--ll-accent); outline-offset: 4px; }
+:is(.marketing-minimal,.workspace-shell) :is(.empty-state,.auth-message,.form-status,.loading-state) { color: var(--ll-secondary); border-radius: 18px; background: var(--ll-raised); padding: 24px; font-size: 15px; line-height: 1.6; }
+:is(.marketing-minimal,.workspace-shell) :is(.input-error-msg,.form-error,.form-status--error) { color: var(--ll-red); font-size: 13px; }
+:is(.marketing-minimal,.workspace-shell) :is(.skeleton,.skel-card) { border-radius: 18px; background: var(--ll-raised); animation: none; }
+:is(.marketing-minimal,.workspace-shell) :is(.card,.marketing-card,.connection-card,.model-card,.model-diagnostic-card,.listing-card,.post-card,.analytics-metric,.analytics-metric-card,.formula-card,.assumption-chip,.profile-card,.notification-panel,.search-dropdown) { box-shadow: none; background-image: none; backdrop-filter: none; }
+:is(.marketing-minimal,.workspace-shell) :is(.marketing-main > section,.marketing-card,.card,.feature-zigzag > article) { animation: none; opacity: 1; transform: none; }
+/* Opaque top bars are the fallback where backdrop filtering is unavailable. */
+.marketing-minimal .marketing-header, .workspace-shell .topbar { background: var(--ll-page); box-shadow: none; border-bottom: 1px solid var(--ll-divider); }
+@supports (backdrop-filter: blur(20px)) {
+  .marketing-minimal .marketing-header, .workspace-shell .topbar { background: color-mix(in srgb,var(--ll-page) 86%,transparent); backdrop-filter: saturate(120%) blur(20px); -webkit-backdrop-filter: saturate(120%) blur(20px); }
+}
+/* Marketing: inventory is the primary visual; the surrounding sections stay open. */
+.marketing-minimal :is(.marketing-main,.marketing-footer) { width: min(1200px,calc(100% - 80px)); }
+.marketing-minimal .marketing-header { padding-inline: max(40px,calc((100% - 1200px)/2)); gap: 32px; }
+.marketing-minimal .marketing-nav { gap: 24px; }
+.marketing-minimal .marketing-hero { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 64px; padding: 96px 0; min-height: 0; }
+.marketing-minimal .marketing-hero h1 { max-width: 10ch; font-size: clamp(48px,4.5vw,64px); font-weight: 500; line-height: 1.06; letter-spacing: -.045em; }
+.marketing-minimal .marketing-hero-copy > p:not(.eyebrow) { max-width: 45ch; font-size: 17px; line-height: 1.65; }
+.marketing-minimal .inventory-preview { border-radius: 0; border: 0; padding: 0; background: transparent; }
+.marketing-minimal .inventory-preview-table { font-size: 13px; }
+.marketing-minimal .inventory-preview-table :is(th,td) { padding-block: 24px; border-color: var(--ll-divider); }
+.marketing-minimal .inventory-preview-table tbody th { font-size: 15px; font-weight: 500; }
+.marketing-minimal .inventory-preview-table :is(thead th,tbody th > span), .marketing-minimal .preview-action, .marketing-minimal .sample-label { font-size: 13px; }
+.marketing-minimal .inventory-preview-heading .eyebrow { font-size: 13px; }
+.marketing-minimal .inventory-preview-heading h2 { font-size: 22px; }
+.marketing-minimal .inventory-preview figcaption { font-size: 13px; }
+.marketing-minimal .traction-band { padding: 48px 0; }
+.marketing-minimal .traction-grid { margin-block: 32px 24px; gap: 32px; }
+.marketing-minimal .traction-stat dd:not(.traction-stat-detail) { font-size: 32px; font-weight: 500; }
+.marketing-minimal .traction-stat :is(dt,.traction-stat-detail) { font-size: 13px; }
+.marketing-minimal .product-overview { grid-template-columns: 1fr; gap: 40px; padding: 80px 0; }
+.marketing-minimal .product-overview-list { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 48px; }
+.marketing-minimal .product-overview-list article { display: block; }
+.marketing-minimal .overview-number { display: none; }
+.marketing-minimal .product-overview-list h3 { font-size: 22px; font-weight: 500; margin-bottom: 16px; }
+.marketing-minimal .product-overview-list p { font-size: 15px; }
+.marketing-minimal .business-collaboration { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 64px; padding: 80px 0; }
+.marketing-minimal .business-collaboration-photo { border-radius: 18px; background: var(--ll-raised); }
+.marketing-minimal .business-collaboration-photo img { width: 100%; max-height: none; height: auto; aspect-ratio: 4/3; filter: none; }
+.marketing-minimal :is(.marketing-section-head h2,.business-collaboration-copy h2,.compact-faq h2,.product-overview h2) { font-size: 32px; font-weight: 500; line-height: 1.2; }
+.marketing-minimal .compact-faq { padding-block: 80px; }
+.marketing-minimal .marketing-cta { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 96px 0; gap: 32px; }
+.marketing-minimal .marketing-cta .btn-primary { align-self: center; }
+.marketing-minimal .marketing-cta h2 { font-size: 32px; font-weight: 500; }
+.marketing-minimal .marketing-footer { padding: 48px 0; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 32px 48px; }
+.marketing-minimal .footer-main-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 32px; }
+.marketing-minimal .marketing-footer :is(a,p,summary) { font-size: 13px; }
+.marketing-minimal .marketing-page-hero { padding-block: 80px; }
+.marketing-minimal .marketing-page-hero h1 { font-size: clamp(36px,4vw,56px); font-weight: 500; }
+.marketing-minimal .marketing-card { border-radius: 0; background: transparent; padding-block: 32px; }
+.marketing-minimal .marketing-card p { max-width: 65ch; }
+.marketing-minimal .marketing-card .eyebrow { font-size: 13px; }
+.marketing-minimal .marketing-form { max-width: 560px; }
+.marketing-minimal .auth-form { max-width: 400px; }
+.marketing-minimal .auth-form h1 { font-size: 32px; }
+.marketing-minimal .auth-form .social-btn { min-height: 44px; }
+.marketing-minimal .integration-list article { padding-block: 32px; }
+.marketing-minimal .minimal-steps { gap: 32px; }
+/* Workspace shell and secondary pages share the same control and type rhythm. */
+.workspace-shell { font-size: 15px; }
+.workspace-shell .page { max-width: 1200px; gap: 24px; }
+.workspace-shell .main { padding: 96px 32px 48px; }
+.workspace-shell .sidebar { background: var(--ll-page); border-right: 1px solid var(--ll-divider); }
+.workspace-shell .sidebar-top { padding-inline: 24px; }
+.workspace-shell .store-row { padding: 24px 16px; }
+.workspace-shell .nav-group h2 { padding: 8px 16px; font-size: 13px; font-weight: 400; color: var(--ll-secondary); }
+.workspace-shell .nav-link { min-height: 44px; margin: 0; padding: 10px 16px; border: 0; border-radius: 10px; font-size: 13px; }
+.workspace-shell .nav-link.active { background: var(--ll-selected); color: var(--ll-text); font-weight: 500; }
+.workspace-shell .sidebar-nav { padding-inline: 8px; }
+.workspace-shell .sidebar-bottom { padding: 8px; background: var(--ll-page); border-top: 1px solid var(--ll-divider); }
+.workspace-shell .bottom-link { min-height: 44px; height: 44px; padding: 10px 16px; font-size: 13px; }
+.workspace-shell .topbar { padding-inline: 32px; gap: 16px; }
+.workspace-shell .topbar-search { max-width: 440px; }
+.workspace-shell .topbar-search .input { min-height: 44px; height: 44px; font-size: 13px; }
+.workspace-shell .workspace-search-icon { top: 14px; }
+.workspace-shell .avatar { width: 40px; height: 40px; font-size: 13px; background: var(--ll-raised); }
+.workspace-shell .page-head h1 { font-size: 32px; font-weight: 600; }
+.workspace-shell .page-head p, .workspace-shell .workspace-data-line { font-size: 13px; }
+.workspace-shell .text-lg { font-size: 22px; font-weight: 500; }
+.workspace-shell .text-xl { font-size: 32px; }
+.workspace-shell :is(.card,.connection-card,.listing-card,.post-card,.model-card,.model-diagnostic-card,.analytics-metric-card,.analytics-metric,.formula-card,.assumption-chip,.profile-card) { border: 0; border-radius: 18px; padding: 24px; background: var(--ll-surface); }
+.workspace-shell .card .card { background: transparent; padding: 24px 0; border-top: 1px solid var(--ll-divider); border-radius: 0; }
+.workspace-shell .badge { padding: 4px 8px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+.workspace-shell .kpi-grid { grid-template-columns: minmax(0,1.3fr) repeat(3,minmax(0,1fr)); gap: 16px; align-items: stretch; }
+.workspace-shell .kpi-card { padding: 24px; min-height: 208px; background: transparent; }
+.workspace-shell .kpi-card:first-child { background: var(--ll-surface); }
+.workspace-shell .kpi-label { font-size: 13px; max-width: none; font-weight: 500; }
+.workspace-shell .kpi-top { flex-wrap: wrap; gap: 8px; }
+.workspace-shell .kpi-top .badge { font-size: 13px; }
+.workspace-shell .metric-value { font-size: 32px; font-weight: 500; line-height: 1.1; }
+.workspace-shell .kpi-card:first-child .metric-value { font-size: 48px; }
+.workspace-shell .metric-value--text { font-size: 15px; color: var(--ll-secondary); font-weight: 400; line-height: 1.5; }
+.workspace-shell .risk-layout > svg { width: 88px; height: 88px; flex-basis: 88px; }
+.workspace-shell .trend, .workspace-shell .metric-detail, .workspace-shell .metric-detail p { font-size: 13px; }
+.workspace-shell .data-health, .workspace-shell .data-warning { border: 0; border-radius: 10px; background: var(--ll-raised); }
+.workspace-shell .data-health summary { padding: 12px 16px; font-size: 13px; }
+.workspace-shell .data-health-icon { color: var(--ll-secondary); }
+.workspace-shell .data-health-body { padding: 0 24px 16px; font-size: 13px; }
+.workspace-shell .data-warning { padding: 16px; font-size: 13px; }
+.workspace-shell .dashboard-planning { grid-template-columns: minmax(0,1.4fr) minmax(280px,1fr); gap: 24px; }
+.workspace-shell .dashboard-planning .chart { height: auto; min-height: 240px; margin-top: 24px; }
+.workspace-shell .chart svg { stroke: none; }
+.workspace-shell .chart svg text { font-size: 13px; fill: var(--ll-secondary); stroke: none; }
+.workspace-shell .chart .chart-grid { stroke: var(--ll-divider); }
+.workspace-shell .chart .confidence-band { stroke: none; fill: var(--ll-accent); opacity: .12; }
+.workspace-shell .chart-point circle:last-of-type { opacity: 0; transition: opacity .1s; }
+.workspace-shell .chart-point:is(:hover,:focus-visible,.active) circle:last-of-type { opacity: 1; }
+.workspace-shell .legend { gap: 16px; font-size: 13px; color: var(--ll-secondary); }
+.workspace-shell .chart-caption { font-size: 13px; }
+.workspace-shell .action-queue-row { align-items: start; gap: 16px; }
+.workspace-shell .action-queue-row strong { font-size: 15px; font-weight: 500; }
+.workspace-shell .action-queue-row small { display: block; margin-top: 8px; color: var(--ll-secondary); font-size: 13px; line-height: 1.5; }
+.workspace-shell .data-table { font-size: 15px; }
+.workspace-shell .data-table :is(th,td) { padding: 16px; }
+.workspace-shell .data-table th, .workspace-shell .data-table .mono { font-size: 13px; }
+.workspace-shell .account-grid { max-width: 960px; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px; }
+.workspace-shell .account-grid .form-stack { max-width: 400px; gap: 24px; }
+.workspace-shell .account-grid .form-stack > button { width: max-content; max-width: 100%; justify-self: start; }
+.workspace-shell .account-grid .security-status { padding: 0; border: 0; background: none; box-shadow: none; }
+.workspace-shell .account-grid .security-icon { background: var(--ll-selected); color: var(--ll-accent); border-radius: 10px; }
+.workspace-shell .account-grid .mfa-confirm-form { border: 0; border-radius: 0; background: transparent; padding: 24px 0 0; }
+.modal-card { max-width: min(600px,calc(100vw - 32px)); padding: 32px; border: 0; border-radius: 18px; background: var(--ll-surface); box-shadow: none; color: var(--ll-text); }
+.modal-card .steps li { border: 0; background: transparent; }
+.modal-card p { max-width: 65ch; color: var(--ll-secondary); }
+.modal-card .btn-icon { color: var(--ll-text); }
+/* Owner controls use the same shared palette. */
+#website-editor-toolbar, #website-text-dialog, html[data-theme="dark"] :is(#website-editor-toolbar,#website-text-dialog) {
+  --editor-bg: var(--ll-surface); --editor-ink: var(--ll-text); --editor-muted: var(--ll-secondary); --editor-line: var(--ll-line-strong); --editor-blue: var(--ll-accent); --editor-button-ink: var(--ll-on-accent);
+}
+#website-editor-toolbar button, #website-text-dialog button { min-height: 44px; border-radius: 999px; }
+#website-text-dialog :is(textarea,select) { border-radius: 10px; }
+#website-editor-toolbar, #website-text-dialog { border-radius: 18px; box-shadow: none; }
+@media (max-width: 1100px) {
+  .workspace-shell .kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .workspace-shell .dashboard-planning { grid-template-columns: minmax(0,1fr); }
+  .marketing-minimal .marketing-header { gap: 24px; }
+  .marketing-minimal .marketing-actions, .marketing-minimal .marketing-nav { gap: 16px; }
+}
+@media (max-width: 800px) {
+  .marketing-minimal .marketing-hero { grid-template-columns: minmax(0,1fr); gap: 48px; padding: 64px 0; }
+  .marketing-minimal .marketing-hero h1 { max-width: 14ch; }
+  .marketing-minimal .product-overview-list { gap: 24px; }
+  .marketing-minimal .business-collaboration { gap: 32px; }
+  .marketing-minimal .marketing-footer { grid-template-columns: 1fr; }
+  .workspace-shell .account-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 760px) {
+  .workspace-shell .main { padding: 88px 16px 32px; }
+  .workspace-shell .topbar { padding-inline: 8px; gap: 8px; }
+  .workspace-shell .topbar-search { min-width: 0; }
+  .workspace-shell .topbar-actions { gap: 0; }
+  .workspace-shell .topbar-actions .btn-icon { width: 36px; min-width: 36px; height: 44px; }
+  .workspace-shell .topbar-actions .workspace-export { width: 36px; min-width: 36px; padding-inline: 8px; }
+  .workspace-shell .topbar-actions .avatar { display: none; }
+  .workspace-shell .topbar .hamburger { width: 36px; min-width: 36px; }
+  .workspace-shell .page-head h1 { font-size: 32px; }
+  .workspace-shell .card { padding: 24px; }
+}
+@media (max-width: 520px) {
+  .marketing-minimal :is(.marketing-main,.marketing-footer) { width: calc(100% - 40px); }
+  .marketing-minimal .marketing-header { padding-inline: 20px; }
+  .marketing-minimal .marketing-hero { padding-block: 48px; gap: 40px; }
+  .marketing-minimal .marketing-hero h1, .marketing-minimal .marketing-page-hero h1 { font-size: 36px; max-width: none; }
+  .marketing-minimal .marketing-hero-copy > p:not(.eyebrow) { font-size: 17px; }
+  .marketing-minimal :is(.product-overview-list,.business-collaboration) { grid-template-columns: minmax(0,1fr); gap: 32px; }
+  .marketing-minimal :is(.product-overview,.business-collaboration,.compact-faq) { padding-block: 56px; }
+  .marketing-minimal .marketing-cta { padding-block: 64px; }
+  .marketing-minimal .inventory-preview-table :is(thead,tbody,tr,th,td) { display: block; }
+  .marketing-minimal .inventory-preview-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .marketing-minimal .inventory-preview-table tr { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 16px; padding: 24px 0; border-bottom: 1px solid var(--ll-divider); }
+  .marketing-minimal .inventory-preview-table tbody th { grid-column: 1/-1; }
+  .marketing-minimal .inventory-preview-table :is(th,td) { width: auto; border: 0; padding: 0; font-size: 15px; }
+  .marketing-minimal .inventory-preview-table td:nth-child(2)::before { content: 'Stock cover: '; color: var(--ll-secondary); font-size: 13px; }
+  .marketing-minimal .inventory-preview-table :is(th,td):last-child { padding-right: 0; }
+  .workspace-shell .kpi-grid { gap: 8px; }
+  .workspace-shell .kpi-card { padding: 16px; min-height: 224px; }
+  .workspace-shell .metric-value { font-size: 32px; }
+  .workspace-shell .metric-value--text { font-size: 15px; }
+  .workspace-shell .kpi-top .badge { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Older interactive previews inherit the shared controls without gradients or reveals. */
+:is(.marketing-minimal,.workspace-shell) :is(.reveal,.revealed,.chart,.chart-block,.hero-forecast,.product-frame,.screen-chart) { opacity: 1; transform: none; transition: none; animation: none; }
+.marketing-minimal :is(.model-pill-row,.hero-toggle) button { min-height: 44px; border-radius: 999px; border: 0; background: var(--ll-raised); color: var(--ll-secondary); box-shadow: none; }
+.marketing-minimal :is(.model-pill-row,.hero-toggle) button.active { background: var(--ll-selected); color: var(--ll-text); box-shadow: none; }
+.marketing-minimal :is(.page-interactive,.hero-command-surface,.product-frame,.product-frame-art,.hero-stage,.hero-stage-panel,.seo-related,.signal-tiles,.marketing-trust-list,.traction-meta,.model-pill-row,.hero-toggle) { background-image: none; box-shadow: none; backdrop-filter: none; }
+.marketing-minimal :is(.page-interactive,.hero-command-surface,.product-frame,.product-frame-art,.hero-stage,.hero-stage-panel) { background-color: transparent; border: 0; border-radius: 0; }
+.workspace-shell .map-pin-number { fill: var(--ll-on-accent); stroke: none; }
+.workspace-shell .risk-layout { display: grid; grid-template-columns: minmax(0,1fr) 72px; align-items: center; gap: 8px 16px; }
+.workspace-shell .risk-value { font-size: 48px; line-height: 1.1; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
+.workspace-shell .risk-value small { display: block; margin-top: 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--ll-secondary); }
+.workspace-shell .risk-ring svg { width: 72px; height: 72px; stroke: none; }
+.workspace-shell .risk-ring svg text { display: none; }
+.workspace-shell .risk-layout .trend { grid-column: 1/-1; max-width: none; font-size: 13px; }
+.workspace-shell .legend i { display: inline-block; width: 20px; height: 0; border-radius: 0; border-top: 2px solid var(--ll-accent); background: transparent !important; }
+.workspace-shell .legend span:nth-child(2) i { border-top-style: dotted; }
+.workspace-shell .legend span:nth-child(3) i { border-top: 2px dashed var(--ll-secondary); }
+#website-text-dialog :is(label,p,legend,button,textarea,select), #website-editor-toolbar :is(button,span) { font-size: 13px; }
+@media (max-width:520px) { .workspace-shell .risk-layout { grid-template-columns: minmax(0,1fr); } .workspace-shell .risk-ring { display: none; } }
+
+.workspace-shell .chart * { filter: none; }
+.chart-tip { background: var(--ll-surface); color: var(--ll-text); border: 1px solid var(--ll-line-strong); border-radius: 10px; box-shadow: none; font: 400 13px/1.5 var(--ll-font); }
+
+:is(.marketing-minimal,.workspace-shell) input.input, :is(.marketing-minimal,.workspace-shell) select.input, .workspace-shell .select { height: 44px; min-height: 44px; padding-block: 8px; }
+.marketing-minimal.auth-minimal .form-stack > .btn-primary { min-height: 44px; border-radius: 999px; }
+
+/* Caption and data typography across legacy app components. */
+html[data-surface="workspace"] .workspace-shell :is(span,em,small,dt,label,summary,output) { font-size: 13px; }
+html[data-surface="workspace"] .workspace-shell p { font-size: 15px; }
+.workspace-shell :is(.workspace-caption,.workspace-text-link,.source-summary,.password-policy,.text-xs,.text-sm) { font-size: 13px; }
+.workspace-shell .page-head-actions .btn-ghost { font-size: 13px; }
+.workspace-shell .data-health > summary > span:not(.data-health-icon) { font-size: 13px; }
+.workspace-shell .source-details :is(p,span,strong,summary) { font-size: 13px; }
+.workspace-shell .source-counts dd { font-size: 22px; }
+.workspace-shell .model-card strong { font-size: 32px; }
+.workspace-shell .model-card :is(span,p) { font-size: 13px; }
+.workspace-shell .risk-workbench .risk-stack-row :is(em,b) { font-size: 13px; }
+.workspace-shell .analytics-metric-card .metric-value { font-size: 32px; }
+.workspace-shell .workspace-details > summary { font-size: 17px; }
+.workspace-shell .heat-row strong, .workspace-shell .waterfall-row { font-size: 13px; }
+.workspace-shell .scenario-result strong { font-size: 32px; }
+.workspace-shell :is(.map-pin-number,.map-label) { font-size: 13px; }
+.workspace-shell .map-overlay strong { font-size: 17px; }
+.workspace-shell .map-overlay p { font-size: 13px; }
+.workspace-shell .listing-card :is(small,span,em,b) { font-size: 13px; }
+.workspace-shell .listing-card .text-md { font-size: 15px; }
+.workspace-shell .listing-logo-tile strong { font-size: 17px; }
+.workspace-shell .listing-detail-grid { font-size: 15px; }
+.workspace-shell .social-signal-stats strong { font-size: 32px; }
+html[data-surface="workspace"] .workspace-shell .connection-card :is(p,.badge) { font-size: 13px; }
+.workspace-shell .report-row { font-size: 15px; }
+.workspace-shell .post-meta, .workspace-shell .profile-avatar { font-size: 17px; }
+.workspace-shell .logo .logo-title { font-size: 18px; }

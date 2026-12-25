@@ -11,6 +11,8 @@ import { Pool } from "pg";
 import sgMail from "@sendgrid/mail";
 import { createShopifyTokenManager, shopifyTokenFields, isShopifyLegacyTokenError } from "./integrations/shopify-tokens.mjs";
 
+import { websiteContentUpdates } from "./integrations/website-design.mjs";
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -3261,17 +3263,16 @@ app.patch("/api/site-content", authUser, asyncRoute(async (req, res) => {
   if (!await websiteEditorAllowed(req)) {
     return error(res, 403, "Sign in with the verified website owner account to edit public content.", "SITE_OWNER_REQUIRED");
   }
-  const { key, value } = req.body || {};
-  if (typeof key !== "string" || key.length > 12000 || !publicSeoPaths.some(route => key.startsWith(`${route}::`)) ||
-      !(value === null || (typeof value === "string" && value.trim().length > 0 && value.length <= 10000))) {
-    return error(res, 400, "Choose website text and enter between 1 and 10,000 characters.", "INVALID_SITE_CONTENT");
+  const updates = websiteContentUpdates(req.body, publicSeoPaths);
+  if (!updates) {
+    return error(res, 400, "Choose valid website text or a supported design setting within its allowed range.", "INVALID_SITE_CONTENT");
   }
-  // Merge a single field atomically so edits to different fields cannot overwrite one another.
-  const result = value === null
-    ? await pool.query("UPDATE website_content SET overrides = overrides - $1::text, updated_at = now() WHERE id = 1 RETURNING overrides", [key])
-    : await pool.query(`INSERT INTO website_content (id, overrides) VALUES (1, $1::jsonb)
-        ON CONFLICT (id) DO UPDATE SET overrides = website_content.overrides || EXCLUDED.overrides, updated_at = now()
-        RETURNING overrides`, [JSON.stringify({ [key]: value })]);
+  const removed = updates.filter(item => item.value === null).map(item => item.key);
+  const changed = Object.fromEntries(updates.filter(item => item.value !== null).map(item => [item.key, item.value]));
+  // Text and appearance publish together. Concurrent edits to other fields are preserved.
+  const result = await pool.query(`INSERT INTO website_content (id, overrides) VALUES (1, $1::jsonb)
+    ON CONFLICT (id) DO UPDATE SET overrides = (website_content.overrides - $2::text[]) || EXCLUDED.overrides,
+      updated_at = now() RETURNING overrides`, [JSON.stringify(changed), removed]);
   apiOk(res, { overrides: result.rows[0]?.overrides || {} });
 }));
 
@@ -5158,16 +5159,17 @@ function renderShell(req) {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=46" />
-    <link rel="stylesheet" href="/marketing.css?v=46" />
-    <link rel="stylesheet" href="/workspace.css?v=46" />
+    <link rel="stylesheet" href="/styles.css?v=47" />
+    <link rel="stylesheet" href="/marketing.css?v=47" />
+    <link rel="stylesheet" href="/workspace.css?v=47" />
+    <link rel="stylesheet" href="/design-system.css?v=47" />
     ${structuredData}
   </head>
   <body>
     <div id="toastRoot" class="toast-container" aria-live="polite"></div>
     <div id="modalRoot"></div>
     <div id="app"><main class="ssr-fallback"><h1>${htmlAttr(title.split(" | ")[0])}</h1><p>${htmlAttr(description)}</p><ul><li>SKU-level demand forecasts</li><li>Stockout and overstock risk signals</li><li>Transfer marketplace and executive reports</li></ul></main></div>
-    <script src="/app.js?v=46"></script>
+    <script src="/app.js?v=47"></script>
   </body>
 </html>`;
 }
@@ -5205,7 +5207,7 @@ app.use((req, res, next) => {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
   const pathname = decodeURIComponent(new URL(req.originalUrl, appBaseUrl).pathname).replace(/^\/+/, "");
   if (!pathname || pathname.startsWith("api/")) return next();
-  const allowed = new Set(["index.html", "app.js", "styles.css", "marketing.css", "workspace.css", "_redirects"]);
+  const allowed = new Set(["index.html", "app.js", "styles.css", "marketing.css", "workspace.css", "design-system.css", "_redirects"]);
   if (allowed.has(pathname) || pathname.startsWith("assets/") || pathname.startsWith("public/")) return next();
   if (path.extname(pathname)) return res.status(404).type("text/plain").send("Not found");
   return next();
@@ -5216,14 +5218,28 @@ app.use(express.static(__dirname, {
   dotfiles: "ignore",
   extensions: false,
 }));
-app.get("*", (req, res) => {
+app.get("*", asyncRoute(async (req, res) => {
+  if (publicSeoPaths.includes(req.path) && req.query.edit === "1") {
+    res.set("Cache-Control", "no-store");
+    const token = req.signedCookies.ll_refresh;
+    const signIn = `/login?websiteEditor=1&editorPath=${encodeURIComponent(req.path)}`;
+    if (!token) return res.redirect(302, signIn);
+    const result = await pool.query(`SELECT u.email, u.email_verified FROM refresh_tokens rt
+      JOIN users u ON u.id = rt.user_id
+      WHERE rt.token_hash = $1 AND rt.revoked_at IS NULL AND rt.expires_at > now()`, [hashToken(token)]);
+    const user = result.rows[0];
+    if (!user) return res.redirect(302, signIn);
+    if (!user.email_verified || normalizeEmail(user.email) !== demoRequestOwnerEmail) {
+      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=47"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
+    }
+  }
   if (publicSeoPaths.includes(req.path) && req.query.edit !== "1") {
     const destination = new URL(req.originalUrl, publicSiteBaseUrl);
     if (destination.pathname === "/industries") destination.pathname = "/solutions";
     return res.redirect(301, destination.href);
   }
   return res.send(renderShell(req));
-});
+}));
 
 app.use((err, _req, res, _next) => {
   console.error(err);
