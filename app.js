@@ -2182,7 +2182,7 @@ function forecastsPage() {
   return pageShell("Forecasts", "Model output, confidence bands, and seasonal demand.", `
     ${quality.enoughData === false ? `<div class="data-warning"><strong>Low-confidence forecast.</strong> Flat lines reflect limited order history, not stable demand. Add at least 20 transactions across 3 selling SKUs before using this forecast for purchasing.</div>` : ""}
     <p class="muted">${esc(dataNote)}</p>
-    <section class="grid-3">
+    <section class="grid-3 forecast-summary">
       <article class="card"><p class="eyebrow">${state.salesRecords.length ? "Observed baseline" : "ARIMA"}</p><div class="metric-value">${fmt(summary.arima)}</div><p class="muted">${esc(summary.label)}</p></article>
       <article class="card"><p class="eyebrow">${state.salesRecords.length ? "Adjusted forecast" : "XGBoost"}</p><div class="metric-value">${fmt(summary.xgboost)}</div><p class="muted">${esc(summary.xgbLabel)}</p></article>
       <article class="card card--accent"><p class="eyebrow">Ensemble</p><div class="metric-value">${fmt(summary.ensemble)}</div><p class="muted">${esc(summary.ensembleLabel)}</p></article>
