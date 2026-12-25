@@ -1926,6 +1926,7 @@ async function fetchExternalJson(url, options = {}, timeoutMs = 12000) {
 const fetchOverpassJson = createOverpassClient({
   endpoints: (process.env.OVERPASS_ENDPOINTS || "https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter").split(",").map(value => value.trim()).filter(Boolean),
   userAgent: marketplaceUserAgent,
+  onFailure: (endpoint, error) => console.warn("Marketplace directory request failed.", { host: new URL(endpoint).hostname, status: error.status, code: error.code, message: error.message }),
 });
 
 async function geocodeMarketplaceLocation(location) {

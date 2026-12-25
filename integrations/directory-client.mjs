@@ -40,7 +40,7 @@ export function directoryJson(url, options = {}, timeoutMs = 12000) {
   });
 }
 
-export function createOverpassClient({ request = directoryJson, endpoints, userAgent, now = Date.now }) {
+export function createOverpassClient({ request = directoryJson, endpoints, userAgent, now = Date.now, onFailure = () => {} }) {
   const cache = new Map(), pending = new Map(), cooldown = new Map();
   return async query => {
     const cached = cache.get(query);
@@ -51,15 +51,20 @@ export function createOverpassClient({ request = directoryJson, endpoints, userA
       for (const endpoint of endpoints) {
         if ((cooldown.get(endpoint) || 0) > now()) continue;
         try {
-          const data = await request(endpoint, {
-            method: 'POST', headers: { 'User-Agent': userAgent, Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({ data: query }).toString(),
+          // Compact read-only GET requests can be cached by provider edges and
+          // avoid shared-host egress POST filtering on the main public endpoint.
+          const useGet = endpoint.includes('overpass-api.de');
+          const target = useGet ? `${endpoint}?${new URLSearchParams({ data: query })}` : endpoint;
+          const data = await request(target, {
+            method: useGet ? 'GET' : 'POST', headers: { 'User-Agent': userAgent, Accept: 'application/json', ...(!useGet ? {'Content-Type': 'application/x-www-form-urlencoded'} : {}) },
+            ...(!useGet ? {body: new URLSearchParams({ data: query }).toString()} : {}),
           }, 12000);
           if (!Array.isArray(data?.elements) || data.remark) throw new Error('The directory query did not finish.');
           if (cache.size >= 200) cache.delete(cache.keys().next().value);
           cache.set(query, { data, expires: now() + 10 * 60 * 1000 });
           return data;
         } catch (error) {
+          onFailure(endpoint, error);
           lastError = error;
           cooldown.set(endpoint, now() + Math.max(30, Math.min(300, error.retryAfter || 30)) * 1000);
         }
