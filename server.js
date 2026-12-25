@@ -12,7 +12,7 @@ import sgMail from "@sendgrid/mail";
 import { createShopifyTokenManager, shopifyTokenFields, isShopifyLegacyTokenError } from "./integrations/shopify-tokens.mjs";
 
 import { validateDemoRequest, validateGuidedInquiry, minimizePlanningRow, transactionalEmail, CONTACT_NOTICE_VERSION } from "./integrations/privacy-controls.mjs";
-import { sourceBackedBusinesses } from "./integrations/public-directory.mjs";
+import { sourceBackedBusinesses, photonShopElements } from "./integrations/public-directory.mjs";
 import { directoryJson, createOverpassClient, nearbyShopQuery } from "./integrations/directory-client.mjs";
 import { websiteContentUpdates } from "./integrations/website-design.mjs";
 import { integrationReturnDestination } from "./integrations/app-routing.mjs";
@@ -1902,25 +1902,24 @@ function haversineMiles(a, b) {
   return earthMiles * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
 
-const directoryResponseCache = new Map();
-let nextNominatimRequestAt = 0;
+const directoryResponseCache = new Map(), directoryPending = new Map();
+let nextPlaceRequestAt = 0;
 async function fetchExternalJson(url, options = {}, timeoutMs = 12000) {
-  const host = new URL(url).hostname;
-  const directoryRequest = /(?:nominatim|overpass)/.test(host) || host === new URL(process.env.NOMINATIM_BASE_URL || 'https://nominatim.openstreetmap.org').hostname;
-  const cacheKey = directoryRequest ? String(url) + '::' + String(options.body || '') : null;
-  const cached = cacheKey && directoryResponseCache.get(cacheKey);
+  const cacheKey = String(url) + "::" + String(options.body || "");
+  const cached = directoryResponseCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return cached.data;
-  if (host === new URL(process.env.NOMINATIM_BASE_URL || 'https://nominatim.openstreetmap.org').hostname) {
-    const start = Math.max(Date.now(), nextNominatimRequestAt);
-    nextNominatimRequestAt = start + 1100;
-    if (start > Date.now()) await new Promise(resolve => setTimeout(resolve, start-Date.now()));
-  }
-  const data = await directoryJson(url, options, timeoutMs);
-  if (cacheKey) {
+  if (directoryPending.has(cacheKey)) return directoryPending.get(cacheKey);
+  const lookup = (async () => {
+    const start = Math.max(Date.now(), nextPlaceRequestAt);
+    nextPlaceRequestAt = start + 1100;
+    if (start > Date.now()) await new Promise(resolve => setTimeout(resolve, start - Date.now()));
+    const data = await directoryJson(url, options, timeoutMs);
     if (directoryResponseCache.size >= 200) directoryResponseCache.delete(directoryResponseCache.keys().next().value);
-    directoryResponseCache.set(cacheKey, { data, expiresAt: Date.now() + 10 * 60 * 1000 });
-  }
-  return data;
+    directoryResponseCache.set(cacheKey, {data, expiresAt:Date.now() + 10 * 60 * 1000});
+    return data;
+  })();
+  directoryPending.set(cacheKey, lookup);
+  try { return await lookup; } finally { directoryPending.delete(cacheKey); }
 }
 
 const fetchOverpassJson = createOverpassClient({
@@ -1938,73 +1937,22 @@ async function geocodeMarketplaceLocation(location) {
       return { lat, lon, label: "Your current location" };
     }
   }
-  const url = new URL("/search", process.env.NOMINATIM_BASE_URL || "https://nominatim.openstreetmap.org");
-  url.searchParams.set("format", "jsonv2");
-  url.searchParams.set("limit", "1");
+  const url = new URL("/api/", process.env.PHOTON_BASE_URL || "https://photon.komoot.io");
   url.searchParams.set("q", location);
-  url.searchParams.set("countrycodes", "us");
-  const data = await fetchExternalJson(url, {
-    headers: {
-      "User-Agent": marketplaceUserAgent,
-      "Accept-Language": "en",
-    },
-  });
-  const match = Array.isArray(data) ? data[0] : null;
+  url.searchParams.set("countrycode", "US");
+  url.searchParams.set("limit", "5");
+  const data = await fetchExternalJson(url, { headers: { "User-Agent": marketplaceUserAgent, "Accept-Language": "en" } });
+  const match = data?.features?.find(place => String(place.properties?.countrycode).toUpperCase() === "US");
   if (!match) return null;
-  return {
-    lat: Number(match.lat),
-    lon: Number(match.lon),
-    label: match.display_name || location,
-  };
+  const props = match.properties;
+  return { lat: Number(match.geometry?.coordinates?.[1]), lon: Number(match.geometry?.coordinates?.[0]),
+    label: [...new Set([props.name, props.city, props.state, props.postcode].filter(Boolean))].join(", ") || location };
 }
 
 async function searchNearbyOsmShops({ lat, lon, radiusMiles, category, business = "" }) {
   const shopFilter = category === "all" || category === "retail" ? '["shop"]' : overpassShopFilter(category);
   const data = await fetchOverpassJson(nearbyShopQuery({ lat, lon, radiusMiles, shopFilter, business }));
   return data.elements;
-}
-
-function marketplaceSearchTerms(category) {
-  const terms = {
-    food: "grocery OR bakery OR supermarket",
-    apparel: "clothing OR shoes OR sporting goods",
-    electronics: "electronics OR mobile phone",
-    home: "hardware OR furniture OR home goods",
-    health: "pharmacy OR beauty supply",
-    retail: "retail store",
-    all: "retail store",
-  };
-  return terms[category] || terms.all;
-}
-
-function inferShopFromPlace(place = {}, category = "all") {
-  const type = String(place.type || place.category || "").toLowerCase();
-  if (/supermarket|grocery|bakery|food|convenience/.test(type)) return "supermarket";
-  if (/clothes|clothing|shoe|apparel|sport|outdoor/.test(type)) return "clothes";
-  if (/electronics|mobile|computer|phone/.test(type)) return "electronics";
-  if (/hardware|furniture|home|garden/.test(type)) return "hardware";
-  if (/pharmacy|chemist|beauty|health/.test(type)) return "pharmacy";
-  const defaults = {
-    food: "supermarket",
-    apparel: "clothes",
-    electronics: "electronics",
-    home: "hardware",
-    health: "pharmacy",
-  };
-  return defaults[category] || "retail";
-}
-
-function buildNominatimAddress(place = {}) {
-  const address = place.address || {};
-  const parts = [
-    address.house_number,
-    address.road,
-    address.neighbourhood || address.suburb,
-    address.city || address.town || address.village,
-    address.state,
-    address.postcode,
-  ].filter(Boolean);
-  return parts.join(", ") || place.display_name || "";
 }
 
 function businessMatchesQuery(business, query) {
@@ -2014,65 +1962,32 @@ function businessMatchesQuery(business, query) {
 }
 
 
-async function searchNearbyNominatimBusinesses({ location, origin, radiusMiles, category, business = "" }) {
-  // Geocoding is not a category/POI directory. Only use a specific named-place search.
-  if (!String(business).trim()) return [];
-  const url = new URL("/search", process.env.NOMINATIM_BASE_URL || "https://nominatim.openstreetmap.org");
-  url.searchParams.set("format", "jsonv2");
-  url.searchParams.set("addressdetails", "1");
-  url.searchParams.set("extratags", "1");
-  url.searchParams.set("namedetails", "1");
+async function searchNearbyPlaceBusinesses({ origin, radiusMiles, category, business = "" }) {
+  const endpoint = business ? "/api/" : "/reverse";
+  const url = new URL(endpoint, process.env.PHOTON_BASE_URL || "https://photon.komoot.io");
+  url.searchParams.set("lat", origin.lat);
+  url.searchParams.set("lon", origin.lon);
   url.searchParams.set("limit", "24");
-  url.searchParams.set("q", business ? `${business} near ${location}` : `${marketplaceSearchTerms(category)} near ${location}`);
-  url.searchParams.set("countrycodes","us");
-  const data = await fetchExternalJson(url, {
-    headers: {
-      "User-Agent": marketplaceUserAgent,
-      "Accept-Language": "en",
-    },
-  }, 12000);
-  if (!Array.isArray(data)) return [];
+  url.searchParams.set("osm_tag", "shop");
+  url.searchParams.set("lang", "en");
+  if (business) {
+    url.searchParams.set("q", business);
+    url.searchParams.set("countrycode", "US");
+    const dy = radiusMiles / 69;
+    const dx = Math.min(180, dy / Math.max(.05, Math.cos(origin.lat * Math.PI / 180)));
+    url.searchParams.set("bbox", [origin.lon - dx, origin.lat - dy, origin.lon + dx, origin.lat + dy].join(","));
+  } else url.searchParams.set("radius", String(radiusMiles * 1.609344));
+  const data = await fetchExternalJson(url, {headers:{"User-Agent":marketplaceUserAgent,"Accept-Language":"en"}});
   const seen = new Set();
-  return data.map((place, index) => {
-    const lat = Number(place.lat);
-    const lon = Number(place.lon);
-    const shop = inferShopFromPlace(place, category);
-    const name = place.namedetails?.name || place.name || String(place.display_name || "").split(",")[0] || titleCase(shop);
-    const distance = Number.isFinite(lat) && Number.isFinite(lon)
-      ? Math.round(haversineMiles(origin, { lat, lon }) * 10) / 10
-      : null;
-    const website = sanitizeExternalUrl(place.extratags?.website || place.extratags?.["contact:website"] || place.extratags?.url);
-    const email = String(place.extratags?.email || place.extratags?.["contact:email"] || "").trim();
-    const imageUrl = sanitizeExternalUrl(place.extratags?.image || place.extratags?.logo);
-    return {
-      id: `nominatim-${place.osm_type || "place"}-${place.osm_id || index}`,
-      retailer: name,
-      brand: place.namedetails?.brand || "",
-      dist: distance,
-      type: "directory",
-      cat: marketplaceCategory(shop),
-      product: `${titleCase(shop)} retailer`,
-      qty: null,
-      price: null,
-      urgency: "low",
-      source: "OpenStreetMap Search",
-      address: buildNominatimAddress(place),
-      phone: place.extratags?.phone || place.extratags?.["contact:phone"] || "",
-      email,
-      website,
-      imageUrl,
-      lat,
-      lon,
-      osmUrl: place.osm_type && place.osm_id ? `https://www.openstreetmap.org/${place.osm_type}/${place.osm_id}` : "",
-      osmTags: { shop, brand: place.namedetails?.brand || "", operator: "", openingHours: "" },
-    };
-  }).filter(business => {
-    if (!business.retailer || business.dist === null || business.dist > radiusMiles) return false;
-    const key = `${business.retailer}|${business.address}|${business.lat}|${business.lon}`.toLowerCase();
+  return photonShopElements(data?.features).map((element, index) => ({
+    ...normalizeOsmBusiness(element, origin, index), source:"OpenStreetMap Search",
+  })).filter(row => {
+    if (!row || row.dist === null || row.dist > radiusMiles || !businessMatchesQuery(row, business)) return false;
+    if (category !== "all" && category !== "retail" && row.cat !== category) return false;
+    const key = `${row.retailer}|${row.address}`.toLowerCase();
     if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  }).sort((a, b) => a.dist - b.dist || a.retailer.localeCompare(b.retailer));
+    seen.add(key); return true;
+  }).sort((a,b) => a.dist-b.dist);
 }
 
 function normalizeOsmBusiness(element, origin, index) {
@@ -4147,14 +4062,14 @@ app.get("/api/marketplace/nearby", authUser, marketplaceLimiter, asyncRoute(asyn
     const businessNeedle = businessQuery.toLowerCase();
     const hasBusinessMatch = businessNeedle && businesses.some(business => businessMatchesQuery(business, businessNeedle));
     if (!businesses.length || (businessNeedle && !hasBusinessMatch)) {
-      const fallbackBusinesses = await searchNearbyNominatimBusinesses({
+      const fallbackBusinesses = await searchNearbyPlaceBusinesses({
         location,
         origin,
         radiusMiles,
         category: selectedCategory,
         business: businessQuery,
       }).catch(err => {
-        console.warn("Marketplace Nominatim fallback failed:", err.message);
+        console.warn("Marketplace place-search fallback failed:", err.message);
         return [];
       });
       if (fallbackBusinesses.length) {
@@ -4163,7 +4078,7 @@ app.get("/api/marketplace/nearby", authUser, marketplaceLimiter, asyncRoute(asyn
         source = "OpenStreetMap Search";
         note = businessNeedle
           ? `Showing public directory search results for ${businessQuery}. Private inventory is available only after a business connects to LiquidityLink.`
-          : "Showing public directory search results because the nearby map index returned no matching shops. Private inventory is available only after a business connects to LiquidityLink.";
+          : "Showing available OpenStreetMap place-search results. This is not an exhaustive directory. Private inventory is available only after a business connects to LiquidityLink.";
       }
     }
     businesses = sourceBackedBusinesses(businesses, businessQuery);
@@ -4183,14 +4098,14 @@ app.get("/api/marketplace/nearby", authUser, marketplaceLimiter, asyncRoute(asyn
     });
   } catch (err) {
     console.error("Marketplace lookup failed.", {code:err.code||err.name});
-    const fallbackBusinesses = await searchNearbyNominatimBusinesses({
+    const fallbackBusinesses = await searchNearbyPlaceBusinesses({
       location,
       origin,
       radiusMiles,
       category: selectedCategory,
       business: businessQuery,
     }).catch(fallbackErr => {
-      console.warn("Marketplace Nominatim fallback failed:", fallbackErr.message);
+      console.warn("Marketplace place-search fallback failed:", fallbackErr.message);
       return [];
     });
     if (fallbackBusinesses.length) {
@@ -4202,7 +4117,7 @@ app.get("/api/marketplace/nearby", authUser, marketplaceLimiter, asyncRoute(asyn
         count: sourceBackedBusinesses(fallbackBusinesses, businessQuery).length,
         businesses: sourceBackedBusinesses(fallbackBusinesses, businessQuery).slice(0, 24),
         source: "OpenStreetMap Search",
-        note: "The live map index was temporarily unavailable, so LiquidityLink used public directory search results. Private inventory is available only after a business connects to LiquidityLink.",
+        note: "Showing available OpenStreetMap place-search results while the detailed map index is busy. This is not an exhaustive directory. Private inventory is available only after a business connects to LiquidityLink.",
       });
     }
     res.set("Retry-After", "30");
@@ -5097,17 +5012,17 @@ function renderShell(req) {
     <meta name="google-site-verification" content="hACdu8dNNbQ3uvcgqv4Hux00TU1oxYM8nw8RiBgEoj0" />
     <link rel="canonical" href="${htmlAttr(canonical)}" />
     <link rel="icon" href="/assets/liquiditylink-logo.png" />
-    <link rel="stylesheet" href="/styles.css?v=53" />
-    <link rel="stylesheet" href="/marketing.css?v=53" />
-    <link rel="stylesheet" href="/workspace.css?v=53" />
-    <link rel="stylesheet" href="/design-system.css?v=53" />
+    <link rel="stylesheet" href="/styles.css?v=54" />
+    <link rel="stylesheet" href="/marketing.css?v=54" />
+    <link rel="stylesheet" href="/workspace.css?v=54" />
+    <link rel="stylesheet" href="/design-system.css?v=54" />
     ${structuredData}
   </head>
   <body>
     <div id="toastRoot" class="toast-container" aria-live="polite"></div>
     <div id="modalRoot"></div>
     <div id="app"><main class="ssr-fallback"><h1>${htmlAttr(title.split(" | ")[0])}</h1><p>${htmlAttr(description)}</p><ul><li>SKU-level demand forecasts</li><li>Stockout and overstock risk signals</li><li>Transfer marketplace and executive reports</li></ul></main></div>
-    <script src="/app.js?v=53"></script>
+    <script src="/app.js?v=54"></script>
   </body>
 </html>`;
 }
@@ -5168,7 +5083,7 @@ app.get("*", asyncRoute(async (req, res) => {
     const user = result.rows[0];
     if (!user) return res.redirect(302, signIn);
     if (!user.email_verified || normalizeEmail(user.email) !== demoRequestOwnerEmail) {
-      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=53"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
+      return res.status(403).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/design-system.css?v=54"><main style="max-width:600px;margin:80px auto;padding:24px"><h1>Website owner sign-in required</h1><p>This account does not have permission to edit the public website.</p><a href="/profile">Open your account</a></main></html>');
     }
   }
   if (publicSeoPaths.includes(req.path) && req.query.edit !== "1") {

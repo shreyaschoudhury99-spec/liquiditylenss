@@ -9,3 +9,17 @@ export function sourceBackedBusinesses(rows, query = '') {
     return !needle||`${row.retailer||''} ${row.address||''} ${row.brand||''}`.toLowerCase().includes(needle);
   });
 }
+
+export function photonShopElements(features) {
+  return (Array.isArray(features) ? features : []).flatMap(feature => {
+    const p = feature.properties || {};
+    const type = { N:'node', W:'way', R:'relation' }[p.osm_type];
+    const coordinates = feature.geometry?.coordinates;
+    if (p.osm_key !== 'shop' || String(p.countrycode).toUpperCase() !== 'US' || !String(p.name || '').trim() || !type || !/^\d+$/.test(String(p.osm_id))) return [];
+    if (feature.geometry?.type !== 'Point' || !Array.isArray(coordinates) || coordinates.length < 2 || !coordinates.slice(0,2).every(Number.isFinite) || Math.abs(coordinates[0]) > 180 || Math.abs(coordinates[1]) > 90) return [];
+    return [{ type, id:p.osm_id, lat:coordinates[1], lon:coordinates[0], tags:{
+      name:p.name, shop:p.osm_value, 'addr:housenumber':p.housenumber,
+      'addr:street':p.street, 'addr:city':p.city, 'addr:state':p.state, 'addr:postcode':p.postcode,
+    } }];
+  });
+}

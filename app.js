@@ -670,19 +670,19 @@ function modelDiagnostics(chartData, products) {
 }
 
 function modelDiagnosticsGrid(chartData, products) {
-  return `<p class="model-disclosure">Connected planning uses Holt smoothing. Other model labels are comparison views, not independently fitted ARIMA or XGBoost outputs. Risk indicators are not calibrated probabilities.</p><section class="model-diagnostics-grid">
+  return `<details class="secondary-analysis" data-desktop-open open><summary>Model comparisons and assumptions</summary><p class="model-disclosure">Connected planning uses Holt smoothing. Other model labels are comparison views, not independently fitted ARIMA or XGBoost outputs. Risk indicators are not calibrated probabilities.</p><section class="model-diagnostics-grid">
     ${modelDiagnostics(chartData, products).map((model, index) => `<article class="model-card ${index === 4 ? "model-card--active" : ""}">
       <div><p class="eyebrow">${esc(model.name)}</p><strong>${esc(model.value)}</strong></div>
       <span>${esc(model.confidence)}</span>
       <p>${esc(model.detail)}</p>
     </article>`).join("")}
-  </section>`;
+  </section></details>`;
 }
 
 function riskModelWorkbench(products) {
   const rows = products.slice(0, 5);
   if (!rows.length) return "";
-  return `<section class="card risk-workbench">
+  return `<details class="secondary-analysis" data-desktop-open open><summary>SKU risk breakdown</summary><section class="card risk-workbench">
     <div>
       <p class="eyebrow">Risk analysis models</p>
       <h2 class="text-lg">SKU decision stack</h2>
@@ -705,7 +705,7 @@ function riskModelWorkbench(products) {
         </div>`;
       }).join("")}
     </div>
-  </section>`;
+  </section></details>`;
 }
 
 function seasonalDemandData() {
@@ -969,7 +969,7 @@ function socialLinkStrip() {
 
 function tractionBand({ eyebrow = "Our community", title = "Growing alongside retailers.", live = false } = {}) {
   return `<section class="traction-band" aria-label="${attr(eyebrow)}"${live ? " data-live-statistics" : ""}>
-    <div class="traction-heading"><h2>${esc(title)}</h2>${live ? '<p class="traction-meta" data-live-stat-status>Historical launch snapshot supplied by the team; not independently verified.</p>' : ""}</div>
+    <div class="traction-heading"><h2>${esc(title)}</h2></div>
     <dl class="traction-grid">${juneJulyMetrics.map(item => `<div class="traction-stat"><dt>${esc(item.label)}</dt><dd${live ? ` data-live-stat-value="${attr(item.key)}"` : ""}>${esc(item.value)}</dd><dd class="traction-stat-detail"${live ? ` data-live-stat-detail="${attr(item.key)}"` : ""}>${esc(item.detail)}</dd></div>`).join("")}</dl>
     ${socialLinkStrip()}
   </section>`;
@@ -1699,7 +1699,7 @@ function policyPage(path) {
     <p>Provide business information needed for the task. Do not upload customer contact lists, payment card details, passwords or unrelated sensitive information.</p>
     <h2>How we use it</h2><p>We use this information to provide accounts and workspaces, import and analyze authorized retail data, respond to your request, send requested authentication messages, prevent abuse and maintain the service. Selecting a phone reply permits a response about that request; it does not enroll you in automated calls, texts or a marketing list. Contact forms do not take payment.</p>
     <h2>Services and connections</h2><p>Render hosts the website, app and database. Depending on configuration and your choices, SendGrid delivers transactional email, Twilio supports phone verification, Google or Microsoft provides sign-in, and Shopify or Clover supplies connected store data. Their services have their own terms and privacy practices. Disconnect a store or contact us if you no longer authorize a connection.</p>
-    <p>Marketplace searches send the entered location and search criteria to OpenStreetMap-related geocoding and directory services. Loading a map requests map tiles from OpenStreetMap, which can receive your IP address and browser information. Browser location is requested only when you select Use my location and permit it; entering a city or ZIP is an alternative. Public listings do not reveal private inventory.</p>
+    <p>Marketplace searches send the entered location and search criteria to OpenStreetMap-related geocoding and directory services, including Photon (Komoot) and Overpass. These services may process search text, coordinates, and our server’s request metadata. Loading a map requests map tiles from OpenStreetMap, which can receive your IP address and browser information. Browser location is requested only when you select Use my location and permit it; entering a city or ZIP is an alternative. Public listings do not reveal private inventory.</p>
     <p>The reviewed application does not use advertising pixels or behavioral analytics scripts. Transactional email open/click tracking is disabled in application requests. External social or business links open services governed by their own policies. See our <a href="/cookies" data-route="/cookies">cookie policy</a> for sign-in and preference storage.</p>
     <h2>Retention and security</h2><p>We retain information as needed to provide the service, respond to requests, meet legal obligations and address legitimate security or dispute needs. Retention can differ between account data, retail records, enquiries, logs and backups. We do not promise immediate or automatic deletion on a fixed schedule. We use access controls and protected authentication, but no system guarantees absolute security.</p>
     <h2>Your choices and rights</h2><p>You can edit account details, choose integrations and manage authorized workspace access. Email ${contact} to request access, correction, export, deletion or information about processing. We may verify identity and authority before acting. Depending on applicable U.S. state law, you may have additional rights concerning processing, opt-outs or an appeal of our response. Reply to the same contact to request an appeal. We respond as required by applicable law. For records controlled by your employer or retailer, that organization may need to handle your request.</p>
@@ -1880,7 +1880,7 @@ function forecastMockup(activeModel = "ensemble") {
   const plotArea = `${bandTop.map((value,index) => `${index ? 'L' : 'M'}${px(index)},${py(value)}`).join(' ')} ${[...bandBottom].reverse().map((value,index) => `L${px(7-index)},${py(value)}`).join(' ')} Z`;
   return `<figure class="forecast-demo" aria-label="Illustrative ${attr(selected.label)} forecast">
     <figcaption><div><strong>8-week demand forecast</strong><span>${esc(selected.label)} · Illustrative model comparison</span></div><p class="demo-readout">Wk 6: ${fmt(selected.values[5])}K<br><span>${active === 'arima' ? 'Baseline example' : `${selected.values[5]-baseline.values[5]>=0?'+':''}${fmt(selected.values[5]-baseline.values[5])}K vs ARIMA example`}</span></p></figcaption>
-    <div class="forecast-demo-scroll" role="region" aria-label="Scrollable sample forecast chart" tabindex="0"><svg class="forecast-mockup-svg" viewBox="0 0 ${w} ${plotHeight}" role="img" aria-label="${attr(selected.label)} sample forecast, weeks 1 to 8"><title>${esc(selected.label)} sample forecast</title><desc>Synthetic model comparison, not retailer results or independently fitted model output.</desc>
+    <div class="forecast-demo-scroll chart-desktop" role="region" aria-label="Scrollable sample forecast chart" tabindex="0"><svg class="forecast-mockup-svg" viewBox="0 0 ${w} ${plotHeight}" role="img" aria-label="${attr(selected.label)} sample forecast, weeks 1 to 8"><title>${esc(selected.label)} sample forecast</title><desc>Synthetic model comparison, not retailer results or independently fitted model output.</desc>
       ${Array.from({length: chartMax / 50 + 1}, (_, i) => i * 50).map(value=>{return `<line class="chart-grid" x1="${chartPad.l}" x2="${w-chartPad.r}" y1="${py(value)}" y2="${py(value)}"/><text x="${chartPad.l-8}" y="${py(value)+4}" text-anchor="end" fill="var(--text-muted)">${fmtDecimal(value,1)}</text>`;}).join('')}
       <path d="${plotArea}" fill="var(--accent)" opacity=".12" stroke="none"/>
       ${active!=='arima'?`<path d="${plotPath(baseline.values)}" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="5 6"/>`:''}
@@ -1888,6 +1888,7 @@ function forecastMockup(activeModel = "ensemble") {
       ${selected.values.map((value,index)=>`<g class="chart-point" tabindex="0" data-chart-tip="${attr(`<strong>Wk ${index+1} · ${selected.label}</strong><span>Sample demand: ${fmt(value)}K units</span>`)}" aria-label="Week ${index+1}, ${fmt(value)} thousand sample units"><circle cx="${px(index)}" cy="${py(value)}" r="12" fill="transparent"/><circle cx="${px(index)}" cy="${py(value)}" r="4" fill="var(--accent)"/></g>`).join('')}
       ${[0,2,4,7].map(index=>`<text x="${px(index)}" y="${plotHeight-9}" text-anchor="middle" fill="var(--text-muted)">W${index+1}</text>`).join('')}
     </svg></div>
+    ${mobileChartView('', { title: 'Sample weekly demand', columns: ['Week', 'Units (K)'], rows: selected.values.map((value, i) => [`Week ${i+1}`, fmt(value)]), metrics: [['Week 1', `${fmt(selected.values[0])}K units`], ['Week 8', `${fmt(selected.values[7])}K units`]], trend: selected.values }).replace('<div class="chart-desktop"></div>', '').replace(/<details class="mobile-chart-full">[\s\S]*?<\/details>/, '')}
     <div class="demo-legend"><span><i></i>${esc(selected.label)}</span>${active!=='arima'?'<span><i class="baseline"></i>ARIMA example</span>':''}<span>Sample data</span></div>
   </figure>`;
 }
@@ -1956,7 +1957,7 @@ function dashboard() {
     <p class="workspace-data-line">${esc(dataSourceCopy)}</p>
     <section class="kpi-grid" aria-label="Inventory summary">${cards.map((c, i) => kpiCard(c, i)).join("")}</section>
     <section class="grid-2 dashboard-planning">
-      <article class="card"><div class="toolbar-spread"><h2 class="text-lg">Demand outlook</h2><span class="muted text-sm">Next 8 weeks</span></div><div class="chart">${lineChart(chartData, 640, 250)}</div><div class="legend"><span><i style="background:var(--accent)"></i>Ensemble</span><span><i style="background:var(--blue)"></i>XGBoost</span><span><i style="background:var(--text-muted)"></i>ARIMA</span></div><p class="chart-caption">Weekly unit forecast. The shaded band shows the confidence range.</p></article>
+      <article class="card"><div class="toolbar-spread"><h2 class="text-lg">Demand outlook</h2><span class="muted text-sm">Next 8 weeks</span></div><div class="chart">${lineChart(chartData, 640, 250)}</div><div class="legend"><span><i style="background:var(--accent)"></i>Ensemble</span><span><i style="background:var(--blue)"></i>XGBoost</span><span><i style="background:var(--text-muted)"></i>ARIMA</span></div><p class="chart-caption">Weekly unit forecast. Open the full chart for its confidence range and model comparisons.</p></article>
       <article class="card"><div class="toolbar-spread"><h2 class="text-lg">Action queue</h2><a class="workspace-text-link" href="/inventory" data-route="/inventory">View inventory</a></div><div class="report-list">${products.slice(0, 5).map(s => `<div class="report-row action-queue-row"><div><strong>${esc(s.product)}</strong><small>${esc([s.sku, s.location].filter(Boolean).join(" · "))}</small><small>${fmt(s.current)} on hand · ${s.recommendedQty != null ? `${fmt(s.recommendedQty)} recommended units · ` : ""}${s.rationale ? esc(s.rationale) : `${fmt(s.forecast)} projected demand`}</small></div><span class="badge badge--${s.action}">${s.action}</span></div>`).join("")}</div></article>
     </section>
     ${shopifyOperatingHub(products)}
@@ -2261,9 +2262,9 @@ function forecastsPage() {
       <article class="card"><p class="eyebrow">${state.salesRecords.length ? "Adjusted forecast" : "XGBoost"}</p><div class="metric-value">${fmt(summary.xgboost)}</div><p class="muted">${esc(summary.xgbLabel)}</p></article>
       <article class="card card--accent"><p class="eyebrow">Ensemble</p><div class="metric-value">${fmt(summary.ensemble)}</div><p class="muted">${esc(summary.ensembleLabel)}</p></article>
     </section>
-    ${modelDiagnosticsGrid(chartData, products)}
     <section class="card"><div class="toolbar-spread"><div><p class="eyebrow">8-week demand forecast</p><h2 class="text-lg">Forecast blend</h2></div><div class="legend"><span><i style="background:var(--accent)"></i>Ensemble</span><span><i style="background:var(--blue)"></i>Adjusted</span><span><i style="background:var(--text-muted)"></i>Baseline</span></div></div><div id="forecastChart" class="chart">${lineChart(chartData, 900, 280)}</div><p class="chart-caption"><strong>Unit forecast</strong> The x-axis is forecast week and the y-axis is projected demand units.</p></section>
     <section class="grid-2"><article class="card"><p class="eyebrow">${state.salesRecords.length ? "Forecast confidence" : "Monte Carlo simulation"}</p><div id="mcChart" class="chart chart-small">${areaChart(chartData)}</div><p class="chart-caption"><strong>Uncertainty band</strong> ${state.salesRecords.length < 20 ? "Limited order history widens the range; treat the forecast as directional." : "Range is estimated from observed weekly demand variance."}</p></article><article class="card"><p class="eyebrow">Seasonal demand</p><div id="seasonChart" class="chart chart-tiny">${barChart(seasonalDemandData())}</div><p class="chart-caption"><strong>Monthly demand</strong> Bars show units by month so buyers can see seasonal lift and troughs.</p></article></section>
+    ${modelDiagnosticsGrid(chartData, products)}
     ${riskModelWorkbench(products)}
     <section class="card"><p class="eyebrow">How each model works</p><div class="accordion">${modelNotes}</div></section>
   `);
@@ -2324,7 +2325,7 @@ function marketplacePage() {
   return pageShell('Marketplace',sample?'Illustrative transfer workflow — sample partners':'Find nearby storefronts using public OpenStreetMap data.',`
     <div class="market-mode" role="group" aria-label="Marketplace view"><button type="button" class="btn-ghost" data-market-mode="directory" aria-pressed="${!sample}">Public businesses</button><button type="button" class="btn-ghost" data-market-mode="sample" aria-pressed="${sample}">Sample transfers</button></div>
     ${!sample?`<form class="marketplace-search market-search-compact" data-marketplace-search><label class="field">City, state or ZIP<input class="input" name="location" value="${attr(state.marketplaceLocation)}" maxlength="200" placeholder="For example, Denton, TX" required autocomplete="off"></label><label class="field">Business name (optional)<input class="input" name="business" value="${attr(state.marketplaceBusinessQuery)}" maxlength="120" placeholder="Name to search" autocomplete="off"></label><label class="field">Category<select class="select" name="category">${categories.map(([value,label])=>`<option value="${value}" ${state.catFilter===value?'selected':''}>${label}</option>`).join('')}</select></label><label class="field">Radius<select class="select" name="radius">${[10,25,50,100].map(value=>`<option value="${value}" ${Number(state.distFilter)===value?'selected':''}>${value} miles</option>`).join('')}</select></label><div class="hero-actions"><button class="btn-primary" type="submit" ${state.marketplaceSearchBusy?'disabled':''}>${state.marketplaceSearchBusy?'Searching…':'Search nearby'}</button><button class="btn-ghost" type="button" data-use-location>${icon('map-pin')} Use my location</button></div><details class="market-extra-filters"><summary>More location filters</summary><div><label class="field">City filter<input class="input" name="city" value="${attr(state.marketplaceCityFilter)}" placeholder="Optional city"></label><label class="field">State filter<input class="input" name="state" value="${attr(state.marketplaceStateFilter)}" placeholder="Optional state"></label></div></details></form>
-    <p class="marketplace-note">Searches and map tiles use OpenStreetMap services. <a href="/privacy" data-route="/privacy">Privacy details</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>. Public details may be incomplete or outdated; private inventory is not included.</p>
+    <p class="marketplace-note">Search uses OpenStreetMap data through Photon and Overpass. <a href="/privacy" data-route="/privacy">Privacy details</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>. Public details may be incomplete or outdated; private inventory is not included.</p>
     ${state.marketplaceError?`<p class="form-error" role="alert">${esc(state.marketplaceError)}</p>`:''}
     ${state.marketplaceDirectoryNote?`<p class="marketplace-note">${esc(state.marketplaceDirectoryNote)}</p>`:''}
     <section class="public-directory-layout"><div class="market-map-area"><div id="public-business-map" class="public-business-map" role="region" aria-label="Map of public business locations" tabindex="0">${state.marketplaceSearchBusy?'<p role="status">Looking up public storefronts…</p>':state.marketplaceOrigin?'<p>Loading the map…</p>':'<div class="map-empty">'+icon('map-pin')+'<h2>Start with a place.</h2><p>Search a city or ZIP to load a street map and public storefront information.</p></div>'}</div><p class="marketplace-note"><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">Report a map issue</a></p></div><div class="public-directory-results"><h2>${rows.length?`${rows.length} public ${rows.length===1?'business':'businesses'}`:state.marketplaceOrigin?'No matching public listings':'Business results'}</h2>${rows.length?rows.map((item,index)=>`<details class="public-business-row" data-business-id="${attr(item.id)}"><summary><span class="business-number">${index+1}</span><span><strong>${esc(item.retailer)}</strong><small>${esc(item.address||displayCategory(item.cat))}</small></span><span class="business-distance">${Number.isFinite(Number(item.dist))?`${Number(item.dist)} mi`:'Nearby'}</span></summary><div>${listingDetails(item,true)}${item.osmTags?.openingHours?`<p>Listed hours: ${esc(item.osmTags.openingHours)}</p>`:''}<p class="marketplace-note">Source: ${esc(item.source)}. Availability and inventory are not verified.</p>${listingActions(item,true)}</div></details>`).join(''):`<p class="muted">${state.marketplaceOrigin?'Try another category or a more specific location. We do not create placeholder businesses when the directory has no match.':'Names, addresses, contact links and listed hours will appear here when available.'}</p>`}</div></section>`:
@@ -2774,7 +2775,7 @@ function analyticsDecisionVisuals(data) {
   const excess = [...skus].filter(item => Number(item.excessCost) > 0).sort((a,b) => b.excessCost-a.excessCost).slice(0, 6);
   const maxExcess = Math.max(1, ...excess.map(item => Number(item.excessCost) || 0));
   return `<section class="analytics-visual-grid">
-    <article class="card"><p class="eyebrow">Risk heatmap</p><h2 class="text-lg">SKU risk across the next 8 weeks</h2><div class="risk-heatmap">${skus.map(item => `<div class="heat-row"><strong title="${attr(item.product)}">${esc(item.sku)}</strong>${Array.from({length:8},(_,week) => { const risk=Math.min(100, Number(item.riskScore||0)*(0.72+week*0.04)); return `<span class="heat-cell" style="--risk:${risk}%" title="Week ${week+1}: ${Math.round(risk)}% risk"></span>`; }).join("")}</div>`).join("")}</div><p class="chart-caption"><strong>Risk percent by week</strong> Darker cells indicate higher stockout or excess exposure for each SKU.</p></article>
+    <article class="card"><p class="eyebrow">Risk heatmap</p><h2 class="text-lg">SKU risk across the next 8 weeks</h2><div class="risk-heatmap">${skus.map(item => `<div class="heat-row"><strong title="${attr(item.product)}">${esc(item.sku)}</strong>${Array.from({length:8},(_,week) => { const risk=Math.min(100, Number(item.riskScore||0)*(0.72+week*0.04)); return `<span class="heat-cell" style="--risk:${risk}%" title="Week ${week+1}: ${Math.round(risk)}% risk"><b>W${week+1}</b><em>${Math.round(risk)}%</em></span>`; }).join("")}</div>`).join("")}</div><p class="chart-caption"><strong>Risk percent by week</strong> Darker cells indicate higher stockout or excess exposure for each SKU.</p></article>
     <article class="card"><p class="eyebrow">Excess cost waterfall</p><h2 class="text-lg">What is driving carrying cost</h2>${excess.length ? `<div class="waterfall">${excess.map(item => `<div class="waterfall-row"><span>${esc(item.product)}</span><i style="width:${Math.max(4,(item.excessCost/maxExcess)*100)}%"></i><strong>${moneyShort(item.excessCost)}</strong></div>`).join("")}</div><p class="chart-caption"><strong>Carrying cost dollars</strong> Bar width is scaled to the largest excess-cost SKU in this view.</p>` : `<p class="muted">Insufficient cost data. Sync Shopify inventory-item cost or add costs manually.</p>`}</article>
     <article class="card scenario-card"><p class="eyebrow">Scenario planner</p><h2 class="text-lg">Discount elasticity what-if</h2><label class="field"><span>Discount <strong data-discount-output>10%</strong></span><input type="range" min="0" max="50" value="10" step="5" data-discount-slider></label><div class="scenario-result"><span>Estimated demand lift</span><strong data-demand-lift>8%</strong></div><p class="muted">Uses a configurable demonstration elasticity of 0.8 until promotion-response history is available.</p></article>
     <article class="card"><p class="eyebrow">Peer benchmark</p><h2 class="text-lg">Operating context</h2><div class="benchmark-list"><div><span>Service level</span><strong>${analyticsValue(data.summary?.serviceLevel, v => fmtPercent(v))}</strong><small>Peer target 95%</small></div><div><span>GMROI</span><strong>${analyticsValue(data.summary?.gmroi, v => fmtDecimal(v,2), "x")}</strong><small>Illustrative peer 2.5x</small></div><div><span>Turnover</span><strong>${analyticsValue(data.summary?.inventoryTurnover, v => fmtDecimal(v,2), "x")}</strong><small>Illustrative peer 4.0x</small></div></div><p class="muted">Peer values are labeled illustrative until a licensed anonymized benchmark dataset is connected.</p></article>
@@ -2810,7 +2811,7 @@ function marketingPricingPage() {
   ];
   return `${pageHero("Pricing", "A plan for your next stage.", "Compare monthly subscriptions. We’ll confirm your data connections, scope, and plan together before you start.", "", "pricing")}
     <section class="subscription-section" aria-label="Subscription comparison">
-      <p class="comparison-hint">On smaller screens, scroll across to compare all four plans.</p>
+      <p class="comparison-hint">Choose a plan to view its included benefits.</p>
       <div class="subscription-scroll" role="region" aria-label="Plan prices and benefits" tabindex="0">
         <table class="subscription-table"><caption class="sr-only">Monthly subscription prices in USD and included benefits</caption>
           <thead><tr><th scope="col">Monthly, USD</th>${plans.map(([name, price, size]) => `<th scope="col"><span class="plan-name">${name}</span><strong class="plan-price">${price}</strong><span class="plan-cadence">${price === "Custom" ? "Let’s talk" : "/ month"}</span><span class="plan-size">${size}</span></th>`).join("")}</tr></thead>
@@ -2818,6 +2819,7 @@ function marketingPricingPage() {
           <tfoot><tr><th scope="row">Discuss your plan</th>${plans.map(([name]) => `<td><a class="text-link" href="mailto:${companyLinks.email}?subject=${encodeURIComponent("LiquidityLink " + name + " plan")}">Ask about ${name}</a></td>`).join("")}</tr></tfoot>
         </table>
       </div>
+      <div class="mobile-plan-benefits">${plans.map(([name, price, size], index) => `<details><summary><span class="mobile-plan-heading"><strong>${name}</strong><span>${price}${price === "Custom" ? "" : " / month"}</span></span><small>${size}</small></summary><ul>${benefits.map(([label, ...included]) => `<li><span class="benefit-${included[index] ? "yes" : "no"}" aria-label="${included[index] ? "Included" : "Not included"}">${included[index] ? "✓" : "—"}</span><span>${label}${included[index] ? "" : ' <small>(not included)</small>'}</span></li>`).join("")}</ul><a class="text-link" href="mailto:${companyLinks.email}?subject=${encodeURIComponent("LiquidityLink " + name + " plan")}">Ask about ${name}</a></details>`).join("")}</div>
       <p class="pricing-note">Monthly prices in USD. Payment, service scope, renewal, cancellation and refund terms are discussed and confirmed in writing before a subscription. This website does not take payments or start automatic subscriptions.</p>
     </section>
     <section class="marketing-cta"><div><h2>Not sure where to start?</h2><p>Tell us about your stores and the inventory decisions you want to improve.</p></div><a class="btn-primary" href="/book-demo" data-route="/book-demo">Talk through a plan</a></section>`;
@@ -3162,6 +3164,19 @@ function syncWorkspaceNavigation() {
 }
 
 function bind() {
+  if (!window.llDisclosureMedia) {
+    window.llDisclosureMedia = window.matchMedia('(min-width:761px)');
+    window.llDisclosureMedia.addEventListener('change', event => document.querySelectorAll('[data-desktop-open]').forEach(panel => { panel.open = event.matches; }));
+  }
+  document.querySelectorAll('[data-desktop-open]').forEach(panel => { panel.open = window.llDisclosureMedia.matches; });
+  document.querySelectorAll('.workspace-shell .data-table').forEach(table => {
+    const headings = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    if (!headings.length || table.querySelector('[colspan]')) return;
+    table.classList.add('mobile-data-rows');
+    table.querySelectorAll('tbody tr').forEach(row => [...row.children].forEach((cell, index) => {
+      cell.dataset.label = headings[index] || '';
+    }));
+  });
   bindWelcome();
   document.querySelectorAll('[data-market-mode]').forEach(button=>button.addEventListener('click',()=>{state.marketplaceMode=button.dataset.marketMode;state.selectedRetailer=null;state.typeFilter='all';render();}));
   renderMarketplaceMap();
@@ -3366,7 +3381,6 @@ async function loadLiveStatistics() {
   const container = document.querySelector("[data-live-statistics]");
   if (!container || window.llLiveStatsLoading) return;
   window.llLiveStatsLoading = true;
-  const status = container.querySelector("[data-live-stat-status]");
   try {
     const response = await fetch("/api/live-statistics", { credentials: "same-origin" });
     const payload = await response.json().catch(() => ({}));
@@ -3379,13 +3393,8 @@ async function loadLiveStatistics() {
         ? `Current follower count from ${companyLinks.instagram}. Updated ${new Date(stats.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`
         : "Followers since the first LiquidityLink Instagram launch posts in July.";
     }
-    if (status) {
-      status.textContent = stats.instagramFollowersSource === "instagram_graph_api"
-        ? "Instagram follower count is current."
-        : "Historical launch snapshot supplied by the team; not independently verified.";
-    }
   } catch {
-    if (status) status.textContent = "Historical launch snapshot supplied by the team; not independently verified.";
+    // Keep the existing team-supplied count when the live channel is unavailable.
   } finally {
     window.llLiveStatsLoading = false;
   }
@@ -4470,6 +4479,7 @@ async function searchMarketplaceBusinesses(e) {
   state.marketplaceSearchBusy = true;
   state.marketplaceListings=[];state.marketplaceOrigin=null;
   state.marketplaceError = "";
+  state.marketplaceDirectoryNote = "";
   state.marketplaceLocation = locationValue;
   state.marketplaceBusinessQuery = String(values.business || "").trim();
   state.marketplaceCityFilter = String(values.city || "").trim();
@@ -4711,6 +4721,18 @@ function scrollHighlighted() {
   document.getElementById(`sku-${state.highlightedSku}`)?.scrollIntoView({ block: "center" });
 }
 
+function mobileChartView(graphic, { title, rows, columns, metrics = [], trend = [], comparison = "" }) {
+  const fullWidth = Number(graphic.match(/viewBox="0 0 ([\d.]+) [\d.]+"/)?.[1]) || 640;
+  const max = Math.max(1, ...trend);
+  const points = trend.map((value, i) => `${12 + i * (296 / Math.max(1, trend.length - 1))},${82 - value / max * 64}`).join(' ');
+  return `<div class="responsive-chart"><div class="chart-desktop">${graphic}</div><div class="chart-mobile">
+    <dl class="mobile-chart-metrics">${metrics.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+    ${trend.length ? `<div class="mobile-trend"><p>${esc(title)}</p><svg viewBox="0 0 320 96" aria-hidden="true"><line x1="12" y1="84" x2="308" y2="84" stroke="var(--ll-divider)"/><polyline points="${points}" fill="none" stroke="var(--ll-accent)" stroke-width="3" stroke-linejoin="round"/>${[0, trend.length - 1].map(i => `<circle cx="${12 + i * (296 / Math.max(1, trend.length - 1))}" cy="${82 - trend[i] / max * 64}" r="4" fill="var(--ll-accent)"/>`).join('')}</svg><div><span>${esc(rows[0]?.[0] || '')}</span><span>${esc(rows.at(-1)?.[0] || '')}</span></div></div>` : ''}
+    <details class="mobile-chart-values"><summary>View ${esc(title.toLowerCase())} values</summary><table><caption class="sr-only">${esc(title)}</caption><thead><tr>${columns.map(label => `<th scope="col">${esc(label)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map((value, i) => i ? `<td>${esc(value)}</td>` : `<th scope="row">${esc(value)}</th>`).join('')}</tr>`).join('')}</tbody></table></details>
+    <details class="mobile-chart-full"><summary>Open full chart</summary><p class="muted text-sm">Swipe across to compare the chart. Tap a point for its values.</p><div class="mobile-chart-scroll" style="--full-chart-width:${fullWidth}px" tabindex="0" role="region" aria-label="${attr(title)} full chart">${graphic}</div>${comparison ? `<p class="mobile-chart-key">${esc(comparison)}</p>` : ""}</details>
+  </div></div>`;
+}
+
 function lineChart(data, w, h) {
   const pad = { l: 56, r: 20, t: 40, b: 40 };
   const cleanData = (data?.length ? data : forecastData).map(safeForecastPoint);
@@ -4739,9 +4761,15 @@ function lineChart(data, w, h) {
     const tip = `<strong>${d.week} · ${label}</strong><span>Projected demand: ${fmt(d[key])} units</span><span>Confidence band: ${fmt(d.lower)}-${fmt(d.upper)} units (${variance}% width)</span><span>${note}</span>`;
     return `<g class="chart-point" tabindex="0" data-chart-tip="${attr(tip)}" aria-label="${attr(`${d.week} ${label}: ${fmt(d[key])} units`)}"><circle cx="${x(i)}" cy="${y(d[key])}" r="12" fill="var(--bg-base)" opacity="0.001"/><circle cx="${x(i)}" cy="${y(d[key])}" r="${key === "ensemble" ? 4.5 : 3.5}" fill="${color}"/></g>`;
   }).join("")).join("");
-  return `<svg viewBox="0 0 ${w} ${h}"><text x="${pad.l}" y="14" fill="var(--text-muted)">Projected units</text>${ticks.map(value => `<line class="chart-grid" x1="${pad.l}" x2="${w - pad.r}" y1="${y(value)}" y2="${y(value)}"/><text x="8" y="${y(value) + 4}" fill="var(--text-muted)">${fmtDecimal(value, step < 1 ? Math.max(0, -Math.floor(Math.log10(step))) : 0)}</text>`).join("")}<path class="confidence-band" d="${area}" fill="var(--accent-dim)" stroke="none"/><path d="${path("arima")}" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="5 5"/><path d="${path("xgboost")}" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="2 4"/><path d="${path("ensemble")}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${cleanData.map((d, i) => `<line x1="${x(i)}" x2="${x(i)}" y1="${pad.t}" y2="${h - pad.b}" class="chart-hit-line"/>`).join("")}${points}${cleanData.map((d, i) => `<text x="${x(i)}" y="${h - 10}" text-anchor="middle">${d.week}</text>`).join("")}</svg>`;
+  const graphic = `<svg viewBox="0 0 ${w} ${h}"><text x="${pad.l}" y="14" fill="var(--text-muted)">Projected units</text>${ticks.map(value => `<line class="chart-grid" x1="${pad.l}" x2="${w - pad.r}" y1="${y(value)}" y2="${y(value)}"/><text x="8" y="${y(value) + 4}" fill="var(--text-muted)">${fmtDecimal(value, step < 1 ? Math.max(0, -Math.floor(Math.log10(step))) : 0)}</text>`).join("")}<path class="confidence-band" d="${area}" fill="var(--accent-dim)" stroke="none"/><path d="${path("arima")}" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="5 5"/><path d="${path("xgboost")}" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="2 4"/><path d="${path("ensemble")}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${cleanData.map((d, i) => `<line x1="${x(i)}" x2="${x(i)}" y1="${pad.t}" y2="${h - pad.b}" class="chart-hit-line"/>`).join("")}${points}${cleanData.map((d, i) => `<text x="${x(i)}" y="${h - 10}" text-anchor="middle">${d.week}</text>`).join("")}</svg>`;
+  return mobileChartView(graphic, {
+    title: "Weekly demand", columns: ["Week", "Units", "Range"],
+    rows: cleanData.map(d => [d.week, fmtDecimal(d.ensemble), `${fmtDecimal(d.lower)}–${fmtDecimal(d.upper)}`]),
+    metrics: [["Next week", `${fmtDecimal(cleanData[0].ensemble)} units`], [cleanData.at(-1).week, `${fmtDecimal(cleanData.at(-1).ensemble)} units`]],
+    trend: cleanData.map(d => d.ensemble),
+    comparison: "Solid: Ensemble · Dotted: Adjusted · Dashed: Baseline",
+  });
 }
-
 function areaChart(data = null) {
   if (data && state.salesRecords.length) {
     const w = 520, h = 220, p = 34;
@@ -4750,28 +4778,35 @@ function areaChart(data = null) {
     const x = i => p + i * ((w - p * 2) / Math.max(1, confidence.length - 1));
     const y = v => h - p - (v / max) * (h - p * 2);
     const d = confidence.map((point, i) => `${i ? "L" : "M"}${x(i)},${y(point.band)}`).join(" ");
-    return `<svg viewBox="0 0 ${w} ${h}" aria-label="Forecast uncertainty by week"><path d="${d} L${w - p},${h - p} L${p},${h - p}Z" fill="var(--blue-dim)"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2"/>${confidence.map((point, i) => {
+    const graphic = `<svg viewBox="0 0 ${w} ${h}" aria-label="Forecast uncertainty by week"><path d="${d} L${w - p},${h - p} L${p},${h - p}Z" fill="var(--blue-dim)"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2"/>${confidence.map((point, i) => {
       const tip = `<strong>${point.week} forecast confidence</strong><span>Band width: ${point.band}%</span><span>${state.salesRecords.length < 12 ? "Needs more history for stronger confidence." : "Based on synced sales variance."}</span>`;
       return `<g class="chart-point" tabindex="0" data-chart-tip="${attr(tip)}"><circle cx="${x(i)}" cy="${y(point.band)}" r="12" fill="var(--bg-base)" opacity="0.001"/><circle cx="${x(i)}" cy="${y(point.band)}" r="4" fill="var(--blue)"/></g><text x="${x(i)}" y="${Math.max(18, y(point.band) - 10)}" text-anchor="middle" fill="var(--text-muted)">${point.band}%</text><text x="${x(i)}" y="${h - 8}" text-anchor="middle">${point.week.replace("Wk ", "W")}</text>`;
     }).join("")}</svg>`;
+    return mobileChartView(graphic, { title: "Weekly uncertainty", columns: ["Week", "Band width"],
+      rows: confidence.map(d => [d.week, `${d.band}%`]),
+      metrics: [["Narrowest band", `${Math.min(...confidence.map(d => d.band))}%`], ["Widest band", `${Math.max(...confidence.map(d => d.band))}%`]],
+    });
   }
   const w = 520, h = 220, p = 34, max = 28;
   const x = i => p + i * ((w - p * 2) / (monteCarloData.length - 1));
   const y = v => h - p - (v / max) * (h - p * 2);
   const d = monteCarloData.map((m, i) => `${i ? "L" : "M"}${x(i)},${y(m.probability)}`).join(" ");
   const thresholdX = x(monteCarloData.findIndex(m => m.outcome === 40));
-  return `<svg viewBox="0 0 ${w} ${h}"><path d="${d} L${w - p},${h - p} L${p},${h - p}Z" fill="var(--blue-dim)"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2"/><line x1="${thresholdX}" x2="${thresholdX}" y1="${p}" y2="${h - p}" stroke="var(--red)" stroke-dasharray="4 4"/><text x="${thresholdX + 8}" y="${p + 14}" fill="var(--red)">Risk threshold</text><text x="${p}" y="${p + 14}" fill="var(--blue)">Safe range</text><text x="${thresholdX + 70}" y="${p + 34}" fill="var(--red)">High risk</text>${monteCarloData.map((m, i) => {
+  const graphic = `<svg viewBox="0 0 ${w} ${h}"><path d="${d} L${w - p},${h - p} L${p},${h - p}Z" fill="var(--blue-dim)"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2"/><line x1="${thresholdX}" x2="${thresholdX}" y1="${p}" y2="${h - p}" stroke="var(--red)" stroke-dasharray="4 4"/><text x="${thresholdX + 8}" y="${p + 14}" fill="var(--red)">Risk threshold</text><text x="${p}" y="${p + 14}" fill="var(--blue)">Safe range</text><text x="${thresholdX + 70}" y="${p + 34}" fill="var(--red)">High risk</text>${monteCarloData.map((m, i) => {
     const zone = m.outcome >= 40 ? "High risk" : "Safe range";
     const tip = `<strong>${m.outcome >= 0 ? "+" : ""}${m.outcome}% demand outcome</strong><span>Probability: ${m.probability}%</span><span>Risk zone: ${zone}</span><span>Planning note: ${m.outcome >= 40 ? "Prepare transfer or emergency buy options." : "Covered by current stock buffer."}</span>`;
     return `<g class="chart-point" tabindex="0" data-chart-tip="${attr(tip)}"><circle cx="${x(i)}" cy="${y(m.probability)}" r="12" fill="var(--bg-base)" opacity="0.001"/><circle cx="${x(i)}" cy="${y(m.probability)}" r="4" fill="var(--blue)"/></g><text x="${x(i)}" y="${Math.max(18, y(m.probability) - 10)}" text-anchor="middle" fill="var(--text-muted)">${m.probability}%</text>`;
   }).join("")}</svg>`;
+  return mobileChartView(graphic, { title: "Demand scenarios", columns: ["Demand change", "Scenario weight"],
+    rows: monteCarloData.map(d => [`${d.outcome}%`, `${d.probability}%`]),
+    metrics: [["Data", "Sample scenarios"], ["Interpretation", "Illustrative only"]],
+  });
 }
-
 function barChart(data = seasonalData) {
   const w = 520, h = 180, p = 28, max = Math.max(1, ...data.map(m => m.demand)), bw = (w - p * 2) / data.length - 8;
   const avg = data.reduce((sum, m) => sum + m.demand, 0) / Math.max(1, data.length);
   const currentMonth = new Date().toLocaleString("en-US", { month: "short" });
-  return `<svg viewBox="0 0 ${w} ${h}">${data.map((m, i) => {
+  const graphic = `<svg viewBox="0 0 ${w} ${h}">${data.map((m, i) => {
     const bh = (m.demand / max) * (h - p * 2);
     const current = m.month === currentMonth;
     const xPos = p + i * (bw + 8);
@@ -4780,8 +4815,12 @@ function barChart(data = seasonalData) {
     const tip = `<strong>${m.month} seasonal demand</strong><span>Demand: ${fmt(m.demand)} units</span><span>${lift >= 0 ? "+" : ""}${lift}% vs annual average</span><span>${state.salesRecords.length ? "From synced order history." : current ? "Current month: watch stockouts weekly." : "Use for buying and transfer timing."}</span>`;
     return `<g class="chart-bar" tabindex="0" data-chart-tip="${attr(tip)}"><rect x="${xPos - 3}" y="${p}" width="${bw + 6}" height="${h - p * 2}" fill="var(--bg-base)" opacity="0.001"/><rect x="${xPos}" y="${yPos}" width="${bw}" height="${bh}" rx="3" fill="var(--accent)" opacity="${current ? "1" : ".6"}" ${current ? 'filter="drop-shadow(0 0 8px var(--accent))"' : ""}/></g><text x="${xPos + bw / 2}" y="${Math.max(14, yPos - 7)}" text-anchor="middle" fill="var(--text-muted)">${fmt(m.demand)}</text><text x="${xPos + bw / 2}" y="${h - 8}" text-anchor="middle">${m.month}</text>`;
   }).join("")}</svg>`;
+  const peak = data.reduce((best, row) => row.demand > best.demand ? row : best, data[0] || {month: "No history", demand: 0});
+  return mobileChartView(graphic, { title: "Monthly demand", columns: ["Month", "Units"],
+    rows: data.map(d => [d.month, fmtDecimal(d.demand)]),
+    metrics: [["Highest month", peak.month], ["Demand", `${fmtDecimal(peak.demand)} units`]],
+  });
 }
-
 function drawForecastCharts() {}
 
 function bindChartTips() {
