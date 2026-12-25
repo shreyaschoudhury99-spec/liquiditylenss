@@ -499,7 +499,7 @@ html[data-theme="dark"] .integration-identity img { filter: brightness(0) invert
 .csv-symbol svg { width: 32px; height: 36px; stroke: var(--accent); }
 .subscription-section { padding-bottom: 60px; }
 .subscription-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
-.marketing-minimal .subscription-table { width: 100%; min-width: 760px; border-collapse: collapse; table-layout: fixed; color: var(--text-primary); }
+.marketing-minimal .subscription-table { width: 100%; min-width: 860px; border-collapse: collapse; table-layout: fixed; color: var(--text-primary); }
 .marketing-minimal .subscription-table :is(th,td) { padding: 20px 16px; border: 0; border-bottom: 1px solid var(--border-default); background: none; text-align: center; font-size: 14px; font-weight: 400; vertical-align: middle; }
 .marketing-minimal .subscription-table :is(th,td):first-child { width: 28%; padding-left: 0; text-align: left; }
 .marketing-minimal .subscription-table thead th { padding-top: 0; padding-bottom: 30px; vertical-align: bottom; }
@@ -542,3 +542,5 @@ html[data-theme="dark"] .integration-identity img { filter: brightness(0) invert
 @media (prefers-reduced-motion: reduce) {
   .marketing-minimal *, .marketing-minimal *::before, .marketing-minimal *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.marketing-minimal .subscription-table :is(.plan-name,.plan-price,.plan-cadence,.plan-size) { white-space: nowrap; overflow-wrap: normal; }
